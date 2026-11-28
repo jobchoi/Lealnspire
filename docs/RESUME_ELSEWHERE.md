@@ -1,3 +1,11 @@
+# 2026-11-29 갱신 — 가장 먼저 읽기 (다른 PC에서 이어 가기)
+
+- **기준 브랜치는 `develop`**(= `master` v1.26.0 + 문서). 진행 중 작업 브랜치: **`feature/T84-8-sync-model`**(T84-8-가·나, GPT가 이 집 PC에서 구현 중 — 끝나면 커밋·push 예정. 아직 커밋이 없으면 집 PC 작업 트리에만 있음).
+- 재개 순서: `git fetch origin --prune` → `git switch develop` → `git pull` → `bash scripts/setup.sh`(E2E용 Chromium 포함) → Claude Code 재시작·MCP 승인 → **`docs/NEXT_SESSION.md`** 읽기.
+- **월요일(KST) 할 일 = 다른 PC에서 검증**: NEXT_SESSION.md "월요일 검증 목록" 그대로.
+- GPT(Codex)는 `scripts/codex-run.sh`로 실행(진행 기록 `~/project/_progress/PROGRESS.md`는 PC마다 따로 — 이 PC의 GPT 보고 원문은 저장소 `docs/design/*`·`docs/handoff/*`에 옮겨 둠).
+- 아래 11-26 이전 내용은 옛 기록입니다(원격 develop·master는 이제 최신 웹 코드).
+
 # 2026-11-26 갱신 — 가장 먼저 읽기
 
 - **Lealnspire 최신 브랜치는 `feature/T52-logic-ui`**(6단원 논리까지, T50 → T58 → T51 → T52로 쌓임)입니다. 아래 2절 표의 `feature/T1-engine`은 11-20 기준이라 오래됐습니다. 최신 상태는 그 브랜치의 `docs/NEXT_SESSION.md`를 보세요.
