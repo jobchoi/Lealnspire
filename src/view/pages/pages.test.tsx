@@ -594,7 +594,7 @@ it('T74 renders both focus steps for all stages without changing editor or progr
       }
     }
   } finally { i18n.locale = 'ko' }
-})
+}, 30_000) // 45개 스테이지 전체 렌더링: 느린 PC에서 기본 5초를 넘겨 간헐 실패(2026-11-30 직장 PC) → 제한 시간만 늘림
 
 it('T77 highlights every function body for workspace hints and preserves editing and playback', () => {
   for (const stage of [...unit4Stages, ...unit7Stages]) {
@@ -732,7 +732,7 @@ for (const locale of ['ko', 'en']) {
         controller.dispose()
       }
     } finally { i18n.locale = previous }
-  })
+  }, 30_000) // 45개 스테이지 전체 렌더링: 느린 PC에서 기본 5초를 넘겨 간헐 실패(2026-11-30 직장 PC) → 제한 시간만 늘림
 }
 
 it('renders completion stamps and optional challenge entry only after completion, with no empty rewards', () => {

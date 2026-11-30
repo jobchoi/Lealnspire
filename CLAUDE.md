@@ -120,6 +120,29 @@ Claude Code는 세션마다 이 파일을 자동으로 읽습니다.
   4. 실제로 실행한 검증과 결과(미검증 항목 포함)
   5. 사용자 결정이 필요한 것, 다음 작업
 
+## 6-1. PC 이동 루틴 (자리 뜨기 전·새 PC에서)
+
+사용자는 장소마다 다른 PC에서 작업합니다. Claude 대화 기록과 메모리는 PC마다 따로 저장되어 옮겨지지 않으므로, **이어 갈 맥락은 대화가 아니라 저장소 문서에 남기고 push합니다.**
+
+**자리 뜨기 전** — 사용자가 이렇게 말하면 아래를 수행합니다.
+
+> "NEXT_SESSION.md 갱신하고 지금 작업 브랜치에 커밋, push해 줘"
+
+1. `git status`로 커밋 안 된 변경과 새 파일을 모두 확인합니다(`docs/handoff/` 지시서, GPT·Codex 산출물 포함). 작업 폴더가 여러 개(git worktree)면 폴더마다 확인합니다.
+2. `npm run verify`를 실행합니다. 실패하면 실패 내용을 NEXT_SESSION.md에 적고, 커밋할지 사용자에게 확인받습니다.
+3. 덜 끝난 작업은 TASKS.md 상태를 `진행 중`으로 두고 남은 일(예: "QC 전", "E2E 미실행")을 적습니다. 완료로 표시하지 않습니다.
+4. NEXT_SESSION.md를 덮어씁니다: 지금 작업 브랜치, 하던 작업과 남은 단계, 마지막 검증 결과(어느 PC에서 실행했는지), 다음에 할 일.
+5. WORK_HISTORY.md 맨 위에 짧은 기록을 추가합니다.
+6. 작업 브랜치(`feature/*`)에 커밋하고 push합니다. 미완성 작업은 `develop`에 병합하지 않습니다.
+7. push 뒤 `git log --branches --not --remotes`로 올라가지 않은 커밋이 없는지 확인하고 보고합니다.
+
+**새 PC에서**
+
+1. `git fetch origin --prune` → NEXT_SESSION.md의 작업 브랜치로 `git switch` → `git pull --ff-only`
+2. 이 PC에 커밋 안 된 옛 변경이 남아 있으면 원격 최신과 겹치는지 먼저 확인합니다. 이미 다른 PC에서 대체됐으면 지우지 말고 `git stash push -u -m "<이유>"`로 보관한 뒤 사용자에게 알립니다.
+3. 처음 쓰는 PC면 [docs/RESUME_ELSEWHERE.md](docs/RESUME_ELSEWHERE.md)의 환경 구성(`scripts/setup.sh`)을 따릅니다.
+4. NEXT_SESSION.md → TASKS.md를 읽고 이어 갑니다(`/next-task`).
+
 ## 7. 하지 않는 것(사용자 요청 없이)
 
 - pull request 병합, `hotfix/*` 브랜치 생성(develop·master 반영, release 브랜치, 버전 태그는 2026-11-26부터 허용 — 5절)
