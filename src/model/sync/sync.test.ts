@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { HistoryEvent } from '../history'
 import { parseHistory, summarizeVisit } from '../historySummary'
 import { emptyData, syncLimits } from './types'
-import type { Bundle, BundleData, Json, QueueState, ServerState } from './types'
+import type { Bundle, BundleData, Json, QueueState, ServerState, SyncSummary } from './types'
 import { applyDeletion, bundleBytes, canonical, copy, emptyServer, mergeBundle, projectState } from './merge'
 import { emptyQueue, enqueue, nextTransmission, receive } from './client'
 
@@ -221,6 +221,14 @@ describe('T84-8 proposed server merge', () => {
       bundle('context', { events: [{ ...events[0], activityId: '3' }] }, 'device-a', 2),
     ]
     for (const b of cases) expect(mergeBundle(withSummary, b).rejection).toBe('inconsistent')
+    // Contract: revisions of one visit summary must agree on whether fromSequence is present, in either arrival order.
+    const compacted: SyncSummary = { ...summary, revision: 2 }
+    delete compacted.fromSequence
+    const withStart = bundle('with-start', { summaries: [summary] }), withoutStart = bundle('without-start', { summaries: [compacted] }, 'device-a', 2)
+    for (const [first, second] of [[withStart, withoutStart], [{ ...withoutStart, deviceSequence: 1 }, { ...withStart, deviceSequence: 2 }]]) {
+      const before = frozen(mergeAll([first])), result = mergeBundle(before, second)
+      expect(result.rejection).toBe('inconsistent'); expect(result.state).toBe(before)
+    }
   })
 
   it('enforces identity, version, JSON, depth and byte/event bounds without partial changes', () => {
@@ -230,11 +238,17 @@ describe('T84-8 proposed server merge', () => {
     expect(mergeBundle(initial, bundle('100', { events: hundred })).rejection).toBeNull()
     expect(mergeBundle(initial, bundle('101', { events: [...hundred, { ...hundred[0], id: 'e-100', sequence: 101 }] })).rejection).toBe('tooLarge')
     const small = bundle('utf8')
-    const overhead = bundleBytes(small)
-    const exact = { ...small, id: 'a'.repeat(syncLimits.bytes - overhead + small.id.length) }
+    // A structurally valid bundle grown with unique parent ids (missing parents are allowed) to exactly the byte limit.
+    const big = (parents: string[]) => bundle('big', { revisions: [{ id: 'r', target: 'code', targetId: '2', parents, content: code() }] })
+    const parents: string[] = []
+    while (syncLimits.bytes - bundleBytes(big([...parents, 'x'])) > 110) parents.push(`p${parents.length}-`.padEnd(100, 'a'))
+    const last = 'z'.repeat(syncLimits.bytes - bundleBytes(big([...parents, ''])))
+    const exact = big([...parents, last]), over = big([...parents, `${last}a`])
     expect(bundleBytes(exact)).toBe(syncLimits.bytes)
-    expect(mergeBundle(initial, exact).rejection).toBe('invalid')
-    expect(mergeBundle(initial, { ...exact, id: `${exact.id}a` }).rejection).toBe('tooLarge')
+    expect(bundleBytes(over)).toBe(syncLimits.bytes + 1)
+    expect(mergeBundle(initial, exact).rejection).toBeNull()
+    const rejected = mergeBundle(initial, over)
+    expect(rejected.rejection).toBe('tooLarge'); expect(rejected.state).toBe(initial)
     expect(bundleBytes({ text: '한😀' })).toBe(18)
     const cases: [unknown, string][] = [
       [{ ...small, schemaVersion: 99 }, 'schemaVersion'], [{ ...small, learnerId: 'other' }, 'learner'],
