@@ -59,7 +59,7 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 
 ## 라즈베리파이 실제 배포 (2026-12-02, DEPLOY1)
 
-- 주소: **https://lealnspire.tail1a38c1.ts.net** — tailnet only(Funnel 끔). 이 주소가 기록 저장 출처이므로 바꾸지 않습니다(위 "기록의 저장 범위")
+- 주소: **https://lealnspire.tail1a38c1.ts.net** — **공개(Funnel, 2026-12-02 사용자 승인: 정적 앱·서버 개인정보 없음·상시 운영 아님)**. 처음엔 tailnet only였음. 되돌리기: `serve.json`의 `AllowFunnel`을 false → `docker compose restart ts`. 이 주소가 기록 저장 출처이므로 바꾸지 않습니다(위 "기록의 저장 범위")
 - 파이: `raspberry-m5`(Pi 5 8GB, Debian 13 aarch64, microSD 32GB, Docker 29). SSH 별칭 `raspberry-posting`(계정 `jobchoi`, 키 로그인)
 - 분리: DuctTape(`raspberry-m5.…ts.net`, Funnel)·블로그 자동화와 폴더·컨테이너·Tailscale 기기를 나눔. 호스트 포트를 열지 않음
 - 구성(`deploy/pi/`): `ts`(tailscale/tailscale v1.104.7, 별도 기기 `lealnspire`, 사용자 공간 모드) + `web`(nginx 1.29-alpine, ts 네트워크 공유). `serve.json`이 443 → 127.0.0.1:80. HTML no-cache, `assets/` 1년 캐시
@@ -68,3 +68,5 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 - 설정 변경 반영: 파일을 `~/lealnspire/`에 복사 → `docker compose up -d`. `ts`가 다시 시작되면 `web`도 따라 재시작(`depends_on.restart`) — 없으면 네트워크 공유가 끊겨 502(실제로 겪음)
 - Tailscale(무료 Personal: 사용자 6명·사용자 기기 무제한·비상업). 인증 키는 첫 등록에만 쓰임(일회용·1일 권장). **관리 화면 Machines → lealnspire → Disable key expiry**를 해 두면 180일 재인증 불필요
 - 미검증: 파이 재부팅 후 자동 기동(DuctTape 등 다른 서비스가 있어 재부팅 시험 안 함), 실제 휴대폰·태블릿 접속
+- 공개 확인(2026-12-02): DNS-over-HTTPS로 받은 공개 중계 IP(103.84.155.x 2곳)로 `/`·`/guide.html` 200. 이 PC는 Tailscale이 DNS를 가로채 일반 nslookup은 100.x를 돌려줌 — 공개 경로 시험은 DoH 또는 휴대폰 LTE(Tailscale 끔)로
+- **T84-8 서버(`/api`)를 붙일 때 주의**: 아이 기록이 서버에 저장되므로 API는 별도 포트(tailnet only)에 두거나, 인증·동의 절차를 갖춘 뒤 공개. Funnel은 포트 단위(443·8443·10000)로 켜짐
