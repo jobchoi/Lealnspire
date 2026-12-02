@@ -6,7 +6,7 @@ export type Generation = number
 export const syncLimits = { events: 100, bytes: 256 * 1024, projects: 20, snapshots: 5 } as const
 export type Metrics = { attempts: number; activityMs: number; hint1Attempts: number; hint2Attempts: number }
 export type SyncSummary = {
-  id: string; visitId: string; revision: number; fromSequence: number; throughSequence: number
+  id: string; visitId: string; revision: number; fromSequence?: number; throughSequence: number; from: string; to: string
   summary: PuzzleHistorySummary
 }
 export type ProgressChange = {

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { HistoryEvent } from '../history'
-import { summarizeVisit } from '../historySummary'
+import { parseHistory, summarizeVisit } from '../historySummary'
 import { emptyData, syncLimits } from './types'
-import type { Bundle, BundleData, QueueState, ServerState } from './types'
+import type { Bundle, BundleData, Json, QueueState, ServerState } from './types'
 import { applyDeletion, bundleBytes, canonical, copy, emptyServer, mergeBundle, projectState } from './merge'
 import { emptyQueue, enqueue, nextTransmission, receive } from './client'
 
+const code = (type?: 'turnLeft' | 'turnRight') => ({ main: type ? [{ id: 'block', type }] : [], functions: [] })
+const snapshot = (id: string, sequence = 1) => ({ id, sequence, documentVersion: 1, rulesVersion: 1, savedAt: '2026-11-20T00:00:00.000Z', input: { start: { belt: [], piles: { leaf: [], moon: [], sun: [] } }, program: code(), orders: [], target: 0, signals: [] } })
 const bundle = (id: string, data: Partial<BundleData> = {}, deviceId = 'device-a', sequence = 1): Bundle => ({
   schemaVersion: 1, id, learnerId: 'server-learner', deviceId, originId: `origin-${deviceId}`, generation: 1, deviceSequence: sequence, ...emptyData(), ...data,
 })
@@ -26,7 +28,7 @@ function visit(origin = 'origin-device-a', visitId = 'visit-1', offset = 0): His
   return events
 }
 const rollup = (events: HistoryEvent[], revision = 1) => ({ id: `summary-${events[0].visitId}`, visitId: events[0].visitId, revision,
-  fromSequence: events[0].sequence, throughSequence: events[events.length - 1].sequence, summary: summarizeVisit(events) })
+  from: events[0].recordedAt, to: events[events.length - 1].recordedAt, fromSequence: events[0].sequence, throughSequence: events[events.length - 1].sequence, summary: summarizeVisit(events) })
 const progress = (completed = true, partial: string[] = [], achieved = false, ruleVersion = 1) => ({ stageId: '2', completed,
   legacyStars: { evaluationVersion: 1, value: 2 }, challenges: [{ id: 'both-turns', ruleVersion, achieved, partial }] })
 function mergeAll(bundles: Bundle[], initial = emptyServer('server-learner')): ServerState {
@@ -43,6 +45,33 @@ const frozen = <T,>(v: T): T => {
 }
 
 describe('T84-8 proposed server merge', () => {
+  it('round trips compacted v3 rollups without a starting sequence in either arrival order', () => {
+    const events = visit()
+    const parsed = parseHistory(JSON.stringify({ version: 3, events: [], rollups: [{ visitId: events[0].visitId, from: events[0].recordedAt, to: events[8].recordedAt, throughSequence: events[8].sequence, summary: summarizeVisit(events) }] }))
+    expect(parsed.rollups).toHaveLength(1)
+    const summary = bundle('compact', { summaries: [{ id: 'rollup', revision: 1, ...parsed.rollups[0] }] })
+    const detail = { ...bundle('import', { events }, 'device-b'), originId: summary.originId }
+    const other = bundle('other-device', { events: visit('origin-device-b') }, 'device-b', 2)
+    const result = projectState(mergeAll([summary, detail, other, summary]))
+    expect(result).toEqual(projectState(mergeAll([other, detail, summary])))
+    expect(result.metrics.attempts).toBe(2)
+    expect(result.history.find(v => v.originId === summary.originId)?.coverage).toMatchObject({ from: parsed.rollups[0].from, to: parsed.rollups[0].to })
+  })
+
+  it('rejects corrupted or unsupported code and snapshots atomically', () => {
+    const state = frozen(emptyServer('server-learner'))
+    const good = snapshot('s')
+    expect(mergeBundle(state, bundle('good', { revisions: [{ id: 'r', target: 'code', targetId: '2', parents: [], content: code() }], snapshots: [{ projectId: 'p', id: 's', content: good }] })).rejection).toBeNull()
+    for (const content of [null, {}, { ...good, documentVersion: 999 }, { ...good, rulesVersion: 999 }]) {
+      const result = mergeBundle(state, bundle('bad', { snapshots: [{ projectId: 'p', id: 's', content }] }))
+      expect(result.rejection).toBe('invalid'); expect(result.state).toBe(state)
+    }
+    for (const content of [null, {}, { main: [], functions: [], documentVersion: 999 }] as Json[]) {
+      const result = mergeBundle(state, bundle('bad', { revisions: [{ id: 'r', target: 'code', targetId: '2', parents: [], content }] }))
+      expect(result.rejection).toBe('invalid'); expect(result.state).toBe(state)
+    }
+  })
+
   it('reflects ten retries and a lost receipt exactly once, including summaries', () => {
     const events = visit(), b = bundle('retry', { events, summaries: [rollup(events)], progress: [progress()] })
     const state = mergeAll(Array.from({ length: 10 }, () => b))
@@ -59,10 +88,10 @@ describe('T84-8 proposed server merge', () => {
   })
 
   it('preserves concurrent documents, completion and challenge evidence despite clock skew', () => {
-    const a = bundle('a', { events: visit(), progress: [progress(true, ['turnLeft'])], revisions: [{ id: 'edit-a', target: 'code', targetId: '2', parents: ['base'], content: { main: ['left'], functions: [] } }] })
+    const a = bundle('a', { events: visit(), progress: [progress(true, ['turnLeft'])], revisions: [{ id: 'edit-a', target: 'code', targetId: '2', parents: ['base'], content: code('turnLeft') }] })
     const events = visit('origin-device-b').map(e => ({ ...e, recordedAt: '2026-11-19T00:00:00.000Z' }))
-    const b = bundle('b', { events, progress: [progress(false, ['turnRight'])], revisions: [{ id: 'edit-b', target: 'code', targetId: '2', parents: ['base'], content: { main: ['right'], functions: [] } }] }, 'device-b')
-    const base = bundle('base', { revisions: [{ id: 'base', target: 'code', targetId: '2', parents: [], content: { main: [], functions: [] } }] }, 'device-a', 2)
+    const b = bundle('b', { events, progress: [progress(false, ['turnRight'])], revisions: [{ id: 'edit-b', target: 'code', targetId: '2', parents: ['base'], content: code('turnRight') }] }, 'device-b')
+    const base = bundle('base', { revisions: [{ id: 'base', target: 'code', targetId: '2', parents: [], content: code() }] }, 'device-a', 2)
     const state = mergeAll([b, a, base]), view = projectState(state)
     expect(view.progress[0].completed).toBe(true)
     expect(view.progress[0].challenges[0]).toEqual({ id: 'both-turns', ruleVersion: 1, achieved: true, partial: ['turnLeft', 'turnRight'] })
@@ -121,7 +150,7 @@ describe('T84-8 proposed server merge', () => {
   })
 
   it('rejects old generations after deletion and reapplies a deletion ledger to a restored backup', () => {
-    const b = bundle('a', { events: visit(), progress: [progress()], snapshots: [{ projectId: 'p', id: 's', content: ['code'] }] })
+    const b = bundle('a', { events: visit(), progress: [progress()], snapshots: [{ projectId: 'p', id: 's', content: snapshot('s') }] })
     const backup = mergeAll([b]), deletion = { id: 'delete-1', learnerId: 'server-learner', generation: 2 }
     const state = applyDeletion(backup, deletion)
     expect(state.bundles).toEqual([])
@@ -135,7 +164,7 @@ describe('T84-8 proposed server merge', () => {
   })
 
   it('requests cleanup for six snapshots or 21 projects, then lets project deletion dominate old uploads', () => {
-    const snapshots = Array.from({ length: 6 }, (_, i) => ({ projectId: 'p', id: `s-${i}`, content: { code: i } }))
+    const snapshots = Array.from({ length: 6 }, (_, i) => ({ projectId: 'p', id: `s-${i}`, content: snapshot(`s-${i}`, i + 1) }))
     const a = bundle('a', { snapshots: snapshots.slice(0, 3) }), b = bundle('b', { snapshots: snapshots.slice(3) }, 'device-b')
     const state = mergeAll([a, b]), view = projectState(state)
     expect(view.snapshots).toHaveLength(6)
@@ -143,7 +172,7 @@ describe('T84-8 proposed server merge', () => {
     const d = bundle('delete', { projectDeletions: [{ projectId: 'p' }] }, 'device-a', 2)
     expect(projectState(mergeAll([d, b, a])).snapshots).toEqual([])
     expect(projectState(mergeAll([a, b, d]))).toEqual(projectState(mergeAll([d, b, a])))
-    const many = bundle('many', { snapshots: Array.from({ length: 21 }, (_, i) => ({ projectId: `p-${i}`, id: 'save', content: null })) })
+    const many = bundle('many', { snapshots: Array.from({ length: 21 }, (_, i) => ({ projectId: `p-${i}`, id: 'save', content: snapshot('save') })) })
     expect(mergeBundle(emptyServer('server-learner'), many).cleanup).toEqual(['projects'])
   })
 
@@ -156,15 +185,15 @@ describe('T84-8 proposed server merge', () => {
   })
 
   it('rejects identity reuse with different content atomically, including conflicts within one bundle', () => {
-    const events = visit(), base = bundle('base', { events, summaries: [rollup(events)], revisions: [{ id: 'r', target: 'code', targetId: '2', parents: [], content: [] }], snapshots: [{ projectId: 'p', id: 's', content: [] }] })
+    const events = visit(), base = bundle('base', { events, summaries: [rollup(events)], revisions: [{ id: 'r', target: 'code', targetId: '2', parents: [], content: code() }], snapshots: [{ projectId: 'p', id: 's', content: snapshot('s') }] })
     const state = frozen(mergeAll([base]))
     const cases: Bundle[] = [
       { ...base, progress: [progress()] },
       bundle('sequence', {}, 'device-a', 1),
       bundle('event', { events: [{ ...events[0], recordedAt: '2026-11-21T00:00:00.000Z' }] }, 'device-a', 2),
       bundle('event-sequence', { events: [{ ...events[0], id: 'different-event' }] }, 'device-a', 2),
-      bundle('revision', { revisions: [{ ...base.revisions[0], content: ['changed'] }] }, 'device-a', 2),
-      bundle('snapshot', { snapshots: [{ ...base.snapshots[0], content: ['changed'] }] }, 'device-a', 2),
+      bundle('revision', { revisions: [{ ...base.revisions[0], content: code('turnLeft') }] }, 'device-a', 2),
+      bundle('snapshot', { snapshots: [{ ...base.snapshots[0], content: snapshot('s', 2) }] }, 'device-a', 2),
       bundle('summary', { summaries: [{ ...base.summaries[0], summary: { ...base.summaries[0].summary, attempts: 99 } }] }, 'device-a', 2),
       bundle('within', { events: [events[0], { ...events[0], id: 'other' }] }, 'device-a', 2),
     ]
@@ -178,10 +207,10 @@ describe('T84-8 proposed server merge', () => {
 
   it('rejects revision cycles, wrong-target parents and inconsistent visit summary coverage', () => {
     const events = visit(), summary = rollup(events)
-    const a = bundle('a', { revisions: [{ id: 'a', target: 'code', targetId: '2', parents: ['b'], content: [] }] })
+    const a = bundle('a', { revisions: [{ id: 'a', target: 'code', targetId: '2', parents: ['b'], content: code() }] })
     const state = mergeAll([a])
     const bad = [
-      bundle('cycle', { revisions: [{ id: 'b', target: 'code', targetId: '2', parents: ['a'], content: [] }] }, 'device-a', 2),
+      bundle('cycle', { revisions: [{ id: 'b', target: 'code', targetId: '2', parents: ['a'], content: code() }] }, 'device-a', 2),
       bundle('target', { revisions: [{ id: 'b', target: 'name', targetId: 'p', parents: [], content: 'Name' }] }, 'device-a', 2),
     ]
     for (const b of bad) expect(mergeBundle(state, b).rejection).toBe('inconsistent')
@@ -200,12 +229,12 @@ describe('T84-8 proposed server merge', () => {
     const hundred = Array.from({ length: 100 }, (_, i) => ({ ...events[0], id: `e-${i}`, visitId: `v-${i}`, sequence: i + 1 }))
     expect(mergeBundle(initial, bundle('100', { events: hundred })).rejection).toBeNull()
     expect(mergeBundle(initial, bundle('101', { events: [...hundred, { ...hundred[0], id: 'e-100', sequence: 101 }] })).rejection).toBe('tooLarge')
-    const small = bundle('utf8', { snapshots: [{ projectId: 'p', id: 's', content: '' }] })
+    const small = bundle('utf8')
     const overhead = bundleBytes(small)
-    const exact = { ...small, snapshots: [{ ...small.snapshots[0], content: 'a'.repeat(syncLimits.bytes - overhead) }] }
+    const exact = { ...small, id: 'a'.repeat(syncLimits.bytes - overhead + small.id.length) }
     expect(bundleBytes(exact)).toBe(syncLimits.bytes)
-    expect(mergeBundle(initial, exact).rejection).toBeNull()
-    expect(mergeBundle(initial, { ...exact, snapshots: [{ ...exact.snapshots[0], content: `${exact.snapshots[0].content}a` }] }).rejection).toBe('tooLarge')
+    expect(mergeBundle(initial, exact).rejection).toBe('invalid')
+    expect(mergeBundle(initial, { ...exact, id: `${exact.id}a` }).rejection).toBe('tooLarge')
     expect(bundleBytes({ text: '한😀' })).toBe(18)
     const cases: [unknown, string][] = [
       [{ ...small, schemaVersion: 99 }, 'schemaVersion'], [{ ...small, learnerId: 'other' }, 'learner'],
@@ -225,14 +254,14 @@ describe('T84-8 proposed server merge', () => {
   })
 
   it('owns output copies and treats object key order as equal content', () => {
-    const b = bundle('a', { snapshots: [{ projectId: 'p', id: 's', content: { a: 1, b: 2 } }] })
+    const b = bundle('a', { snapshots: [{ projectId: 'p', id: 's', content: snapshot('s') }] })
     const initial = frozen(emptyServer('server-learner')), state = mergeAll([b], initial)
     b.snapshots[0].content = ['mutated']
-    expect(projectState(state).snapshots[0].content).toEqual({ a: 1, b: 2 })
-    const result = mergeBundle(state, { ...b, snapshots: [{ projectId: 'p', id: 's', content: { b: 2, a: 1 } }] })
+    expect(projectState(state).snapshots[0].content).toEqual(snapshot('s'))
+    const result = mergeBundle(state, { ...b, snapshots: [{ projectId: 'p', id: 's', content: snapshot('s') }] })
     expect(result.rejection).toBeNull()
     const view = projectState(state); view.snapshots[0].content = null
-    expect(projectState(state).snapshots[0].content).toEqual({ a: 1, b: 2 })
+    expect(projectState(state).snapshots[0].content).toEqual(snapshot('s'))
   })
 
   it('has order-independent projections over 120 fixed-seed random permutations', () => {
@@ -242,10 +271,10 @@ describe('T84-8 proposed server merge', () => {
       bundle('summary', { summaries: [rollup(events)] }, 'device-a', 3),
       bundle('summary-v2', { summaries: [rollup(events, 2)] }, 'device-a', 4),
       bundle('other', { events: visit('origin-device-b'), progress: [progress(false, ['turnRight'])] }, 'device-b'),
-      bundle('root', { revisions: [{ id: 'root', target: 'code', targetId: '2', parents: [], content: [] }] }, 'device-a', 5),
-      bundle('left', { revisions: [{ id: 'left', target: 'code', targetId: '2', parents: ['root'], content: ['left'] }] }, 'device-a', 6),
-      bundle('right', { revisions: [{ id: 'right', target: 'code', targetId: '2', parents: ['root'], content: ['right'] }] }, 'device-b', 2),
-      bundle('saves', { snapshots: [{ projectId: 'p', id: 's', content: ['save'] }], revisions: [{ id: 'name', target: 'name', targetId: 'p', parents: [], content: 'Work' }] }, 'device-b', 3),
+      bundle('root', { revisions: [{ id: 'root', target: 'code', targetId: '2', parents: [], content: code() }] }, 'device-a', 5),
+      bundle('left', { revisions: [{ id: 'left', target: 'code', targetId: '2', parents: ['root'], content: code('turnLeft') }] }, 'device-a', 6),
+      bundle('right', { revisions: [{ id: 'right', target: 'code', targetId: '2', parents: ['root'], content: code('turnRight') }] }, 'device-b', 2),
+      bundle('saves', { snapshots: [{ projectId: 'p', id: 's', content: snapshot('s') }], revisions: [{ id: 'name', target: 'name', targetId: 'p', parents: [], content: 'Work' }] }, 'device-b', 3),
       bundle('deleted', { projectDeletions: [{ projectId: 'p' }], missingRanges: [{ fromSequence: 50, throughSequence: 99 }] }, 'device-a', 7),
     ]
     const expected = projectState(mergeAll(batches))

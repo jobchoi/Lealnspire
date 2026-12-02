@@ -1,4 +1,8 @@
 /** T84-8 [제안·잠정]. Trusted in-memory state, untrusted JSON bundle input. */
+import { validStageDocument } from '../ProgressRepository'
+import { validInput } from '../factory/program'
+import { validDate } from '../history'
+import { allStages } from '../stages'
 import { challenges } from '../challenges'
 import { isRecord, validHistoryEvent } from '../history'
 import { parseHistory, summarizeVisit } from '../historySummary'
@@ -45,14 +49,15 @@ export function validateBundle(input: unknown): Rejection | null {
       || !['events', 'summaries', 'progress', 'revisions', 'snapshots', 'projectDeletions', 'missingRanges'].every(k => Array.isArray(input[k]))) return 'invalid'
     const b = input as unknown as Bundle
     if (!b.events.every(e => validHistoryEvent(e) && e.learnerId === b.originId && e.deviceId === b.originId)) return 'invalid'
-    if (!b.summaries.every(s => isRecord(s) && exact(s, 'id visitId revision fromSequence throughSequence summary') && token(s.id) && token(s.visitId) && positive(s.revision) && positive(s.fromSequence) && positive(s.throughSequence) && s.fromSequence <= s.throughSequence
-      && parseHistory(JSON.stringify({ version: 3, events: [], rollups: [{ visitId: s.visitId, throughSequence: s.throughSequence, from: '2000-01-01T00:00:00.000Z', to: '2000-01-01T00:00:00.000Z', summary: s.summary }] })).rollups.length === 1)) return 'invalid'
+    if (!b.summaries.every(s => isRecord(s) && exact(s, 'id visitId revision fromSequence throughSequence from to summary') && token(s.id) && token(s.visitId) && positive(s.revision) && (s.fromSequence === undefined || positive(s.fromSequence) && positive(s.throughSequence) && s.fromSequence <= s.throughSequence) && positive(s.throughSequence)
+      && parseHistory(JSON.stringify({ version: 3, events: [], rollups: [{ visitId: s.visitId, throughSequence: s.throughSequence, from: s.from, to: s.to, summary: s.summary }] })).rollups.length === 1)) return 'invalid'
     if (!b.progress.every(p => isRecord(p) && exact(p, 'stageId completed legacyStars challenges') && token(p.stageId) && typeof p.completed === 'boolean'
       && (p.legacyStars === undefined || isRecord(p.legacyStars) && exact(p.legacyStars, 'evaluationVersion value') && positive(p.legacyStars.evaluationVersion) && nonnegative(p.legacyStars.value) && p.legacyStars.value <= 3)
       && Array.isArray(p.challenges) && p.challenges.every(c => isRecord(c) && exact(c, 'id ruleVersion achieved partial') && token(c.id) && positive(c.ruleVersion) && typeof c.achieved === 'boolean' && Array.isArray(c.partial) && c.partial.every(token)))) return 'invalid'
     if (!b.revisions.every(r => isRecord(r) && exact(r, 'id target targetId parents content') && token(r.id) && ['code', 'name'].includes(r.target) && token(r.targetId) && Array.isArray(r.parents) && r.parents.every(token) && new Set(r.parents).size === r.parents.length && !r.parents.includes(r.id) && json(r.content)
+      && (r.target !== 'code' || allStages.some(stage => stage.id === r.targetId) && isRecord(r.content) && exact(r.content, 'main functions') && validStageDocument(r.content, r.targetId))
       && (r.target !== 'name' || typeof r.content === 'string' && r.content.length > 0 && Array.from(r.content).length <= 20))) return 'invalid'
-    if (!b.snapshots.every(s => isRecord(s) && exact(s, 'projectId id content') && token(s.projectId) && token(s.id) && json(s.content))) return 'invalid'
+    if (!b.snapshots.every(s => isRecord(s) && exact(s, 'projectId id content') && token(s.projectId) && token(s.id) && isRecord(s.content) && exact(s.content, 'id sequence documentVersion rulesVersion savedAt input') && s.content.id === s.id && positive(s.content.sequence) && s.content.documentVersion === 1 && s.content.rulesVersion === 1 && validDate(s.content.savedAt) && validInput(s.content.input))) return 'invalid'
     if (!b.projectDeletions.every(d => isRecord(d) && exact(d, 'projectId') && token(d.projectId))) return 'invalid'
     if (!b.missingRanges.every(r => isRecord(r) && exact(r, 'fromSequence throughSequence') && positive(r.fromSequence) && positive(r.throughSequence) && r.fromSequence <= r.throughSequence)) return 'invalid'
     return null
@@ -102,8 +107,8 @@ function checkFacts(bundles: Bundle[]): Rejection | null {
     const first = v.summaries[0]
     if (first) {
       const context = (s: PuzzleHistorySummary) => key(s.activityKind, s.activityId, s.unit)
-      if (v.summaries.some(s => s.id !== first.id || s.fromSequence !== first.fromSequence || s.throughSequence !== first.throughSequence || context(s.summary) !== context(first.summary))) return 'inconsistent'
-      if (events.some(e => e.sequence < first.fromSequence || e.sequence > first.throughSequence || key(e.activityKind, e.activityId, e.unit) !== context(first.summary))) return 'inconsistent'
+      if (v.summaries.some(s => s.id !== first.id || s.fromSequence !== first.fromSequence || s.throughSequence !== first.throughSequence || s.from !== first.from || s.to !== first.to || context(s.summary) !== context(first.summary))) return 'inconsistent'
+      if (events.some(e => (first.fromSequence !== undefined && e.sequence < first.fromSequence) || e.sequence > first.throughSequence || key(e.activityKind, e.activityId, e.unit) !== context(first.summary))) return 'inconsistent'
     }
   }
   const done = new Set<string>(), active = new Set<string>()
@@ -184,7 +189,7 @@ export function projectState(state: ServerState) {
   const history = sort([...visits.values()].map(v => {
     const summary = [...v.summaries].sort((a, b) => b.revision - a.revision)[0]
     return { originId: v.originId, visitId: v.visitId, summarized: !!summary,
-      coverage: summary ? { id: summary.id, revision: summary.revision, fromSequence: summary.fromSequence, throughSequence: summary.throughSequence } : null,
+      coverage: summary ? { id: summary.id, revision: summary.revision, ...(summary.fromSequence === undefined ? {} : { fromSequence: summary.fromSequence }), throughSequence: summary.throughSequence, from: summary.from, to: summary.to } : null,
       summary: summary ? summary.summary : summarizeVisit([...v.events.values()]) }
   }))
   const metrics = history.reduce<Metrics>((a, v) => ({ attempts: a.attempts + v.summary.attempts, activityMs: a.activityMs + v.summary.activityMs, hint1Attempts: a.hint1Attempts + v.summary.hint1Attempts, hint2Attempts: a.hint2Attempts + v.summary.hint2Attempts }), { attempts: 0, activityMs: 0, hint1Attempts: 0, hint2Attempts: 0 })
