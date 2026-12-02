@@ -17,6 +17,7 @@
 - **1~12단원 전 과정 완성**(정규 퍼즐 45개 + 보너스 2개), 영어 전체, T84 학습자 히스토리·대시보드 1~7단계(v1.21.0~v1.26.0)
 - **T84-8-가·나 완료(2026-12-02, develop 병합, 릴리스 없음)**: 서버 계약 문서 `docs/design/server-contract.md` + 가상 자료 동기화 모형 `src/model/sync/`(순수 TS, 서버·의존성 없음). GPT 검토 3회(마지막: 병합 가능, 필수 0). 기록은 WORK_HISTORY 2026-12-02
 - 작업 방식(사용자): 구현 Codex, 기획·교차 검토 GPT 읽기 전용, Claude는 지시·E2E·QC·화면 수정·기록. develop·master·release·태그 push는 Claude가 전체 검증 통과 버전만
+- **라즈베리파이 배포(2026-12-02)**: v1.26.0을 **https://lealnspire.tail1a38c1.ts.net** (tailnet only)에 게시. 새 버전은 `deploy/pi/deploy.sh <태그>`, 절차·되돌리기는 `docs/DEPLOY.md` 마지막 절. 사용자 할 일: Tailscale 관리 화면에서 lealnspire 기기 Disable key expiry
 - **Codex 실행**: 회사 PC에 Codex CLI 0.172.0 설치(conda `lealnspire` 환경 bin, 브라우저 로그인 완료). **T84-8 관련 Codex 실행은 사용자 사전 승인(2026-12-02)** — 그 밖의 작업은 기존대로 작업마다 승인. 읽기 전용 검토는 `codex exec -s read-only -C <저장소> -o <결과파일> "<지시>" < /dev/null`(이 샌드박스에서는 vitest가 EROFS로 못 돎 → 테스트는 Claude가 실행). 로그인 확인은 `codex login status`만(로그인 명령을 시작했다 끊으면 기존 로그인이 지워짐)
 
 ## 마지막 검증 결과 (2026-12-02, 회사 PC WSL, Claude 실행, 커밋 1b87a80)

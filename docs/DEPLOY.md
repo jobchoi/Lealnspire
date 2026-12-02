@@ -56,3 +56,15 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 - 하위 경로(예: `http://<파이>/lealnspire/`)로 내면 빌드 때 `--base=/lealnspire/`를 꼭 맞춥니다.
 - 기록은 출처(주소·포트)마다 따로 저장되므로, 파이의 주소나 포트를 바꾸면 아이들 기록이 안 보입니다. 처음 정한 주소를 유지하세요.
 - 같은 집·교실 네트워크 안에서만 쓰면 오프라인(PWA)은 필요 없습니다(T32 보류).
+
+## 라즈베리파이 실제 배포 (2026-12-02, DEPLOY1)
+
+- 주소: **https://lealnspire.tail1a38c1.ts.net** — tailnet only(Funnel 끔). 이 주소가 기록 저장 출처이므로 바꾸지 않습니다(위 "기록의 저장 범위")
+- 파이: `raspberry-m5`(Pi 5 8GB, Debian 13 aarch64, microSD 32GB, Docker 29). SSH 별칭 `raspberry-posting`(계정 `jobchoi`, 키 로그인)
+- 분리: DuctTape(`raspberry-m5.…ts.net`, Funnel)·블로그 자동화와 폴더·컨테이너·Tailscale 기기를 나눔. 호스트 포트를 열지 않음
+- 구성(`deploy/pi/`): `ts`(tailscale/tailscale v1.104.7, 별도 기기 `lealnspire`, 사용자 공간 모드) + `web`(nginx 1.29-alpine, ts 네트워크 공유). `serve.json`이 443 → 127.0.0.1:80. HTML no-cache, `assets/` 1년 캐시
+- 파이 폴더 `~/lealnspire/`: `compose.yaml`·`serve.json`·`nginx.conf`·`.env`(600, 키는 등록 후 비움)·`ts-state/`(기기 인증 상태 — 지우면 재등록 필요)·`site/releases/<태그>/`·`site/current` → 사용할 버전
+- 새 버전 배포: `deploy/pi/deploy.sh v1.xx.y` (태그를 임시 작업 트리로 빌드 → rsync → `current` 링크 원자 전환, 컨테이너 재시작 불필요). 되돌리기: `ssh raspberry-posting 'cd ~/lealnspire/site && ln -sfn releases/<이전태그> current'`
+- 설정 변경 반영: 파일을 `~/lealnspire/`에 복사 → `docker compose up -d`. `ts`가 다시 시작되면 `web`도 따라 재시작(`depends_on.restart`) — 없으면 네트워크 공유가 끊겨 502(실제로 겪음)
+- Tailscale(무료 Personal: 사용자 6명·사용자 기기 무제한·비상업). 인증 키는 첫 등록에만 쓰임(일회용·1일 권장). **관리 화면 Machines → lealnspire → Disable key expiry**를 해 두면 180일 재인증 불필요
+- 미검증: 파이 재부팅 후 자동 기동(DuctTape 등 다른 서비스가 있어 재부팅 시험 안 함), 실제 휴대폰·태블릿 접속

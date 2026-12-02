@@ -1,5 +1,13 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-02 — DEPLOY1 라즈베리파이 배포(v1.26.0), 주소 lealnspire.tail1a38c1.ts.net (Claude, 회사 PC)
+
+- 사용자 요청: DuctTape와 같은 파이를 쓰되 주소를 나눠서 → Tailscale 별도 기기 방식(사이드카) 선택, 무료 요금제 범위만. tailnet only
+- 파이 점검(읽기 전용): Pi 5 8GB·microSD·Docker, 기존 Funnel은 DuctTape(:8000). 구성은 `docs/DEPLOY.md` "라즈베리파이 실제 배포"
+- 시행착오: ① 사용자가 관리 화면의 키 ID를 넣음 → 시작 전 `tskey-` 형식 검사로 걸러 재발급 ② `ts`만 재시작하자 `web`이 옛 네트워크에 남아 502 → `depends_on.restart: true`로 해결, 재시험 200
+- 확인(이 PC에서 tailnet 경유): `/` 200, guide·guide-en·favicon 200, 없는 경로 404, HTML no-cache, assets 1년 캐시. 키 제거 후 재시작해도 연결 유지. DuctTape 주소 응답 불변(307)
+- 미검증: 파이 재부팅 후 자동 기동, 실제 모바일 기기
+
 ## 2026-12-02 — T84-8-가·나 서버 계약·가상 동기화 모형 QC 완료, develop 병합 (구현 Codex, 검토 GPT, 검증·QC Claude, 회사 PC)
 
 - GPT 1차 교차 검토 필수 2건: 정리된 이력 v3 요약을 계약에 맞게 옮길 수 없음(시작 순번 없음, from/to 유실), 코드·작품 저장본의 손상·미지원 판본을 정상 수신 → QC 1차 지시서 `docs/handoff/T84-8a-qc1.md` → Codex 수정(`fromSequence` 선택·from/to 보존, `validStageDocument`·projects.v1 판본 1 검사, ProgressRepository는 export만)
