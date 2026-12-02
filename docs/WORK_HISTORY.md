@@ -1,5 +1,14 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-02 — T84-8-가·나 서버 계약·가상 동기화 모형 QC 완료, develop 병합 (구현 Codex, 검토 GPT, 검증·QC Claude, 회사 PC)
+
+- GPT 1차 교차 검토 필수 2건: 정리된 이력 v3 요약을 계약에 맞게 옮길 수 없음(시작 순번 없음, from/to 유실), 코드·작품 저장본의 손상·미지원 판본을 정상 수신 → QC 1차 지시서 `docs/handoff/T84-8a-qc1.md` → Codex 수정(`fromSequence` 선택·from/to 보존, `validStageDocument`·projects.v1 판본 1 검사, ProgressRepository는 export만)
+- GPT 2차 재검토(`T84-8a-qc1-review.md`) 필수 2건: 크기 상한 테스트가 긴 id로 `invalid`만 확인해 경계를 증명 못 함, `fromSequence` 유무 혼재 거부가 계약에 없음 → Claude 수정(유효한 256KiB 묶음 수신·1바이트 초과 tooLarge·상태 불변, 혼재 거부 계약 명시·양방향 테스트). `>`→`>=` 변이 시 테스트 실패 확인 후 되돌림
+- GPT 3차 재검토(Claude가 `codex exec -s read-only`로 실행): 병합 가능, 필수·권장 0. 읽기 전용 샌드박스라 vitest는 EROFS로 미실행(테스트 통과는 Claude 실행 결과)
+- 회사 PC에 Codex CLI 0.172.0 설치(conda `lealnspire` 환경). 로그인: `--device-auth`는 ChatGPT 보안 설정상 막혀 있음 → 일반 `codex login`(브라우저, localhost:1455)으로 성공. 내 실수: 이미 로그인된 상태에서 `--device-auth`를 시작했다 중단해 기존 로그인이 지워짐 → 먼저 `codex login status`만 확인할 것
+- 사용자 승인(2026-12-02): T84-8 관련 Codex 실행은 작업마다 묻지 않음
+- 검증(회사 PC WSL): verify 555 통과, e2e 702 통과·3 시간 초과(synthesis phone, Codex 설치와 겹친 부하 — 단독 재실행 33/33 통과, 59.8분), e2e:prod 4 통과. 권장(후속): 저장본 봉투 검사와 ProgressRepository 검사 공통화
+
 ## 2026-11-30 — PC 이동 루틴 규칙화, 옛 T72 휴대폰 맵 시도 보관 (Claude, 직장 PC)
 
 - CLAUDE.md 6-1절 "PC 이동 루틴" 추가(사용자 요청): "NEXT_SESSION.md 갱신하고 지금 작업 브랜치에 커밋, push해 줘" → 변경 확인·verify·TASKS/NEXT_SESSION/WORK_HISTORY 갱신·작업 브랜치 push. 대화 기록·메모리는 PC마다 따로라 맥락은 문서에 남김
