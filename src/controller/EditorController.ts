@@ -1,6 +1,6 @@
 import { hasBody, blockAt, listAt } from '../model/editor'
 import { Observable } from './Observable'
-import { MAX_PROGRAM_BLOCKS, normalizeLogicProgram, normalizeLogicCondition, FunctionProgram, Program as ProgramModel } from '../model/program'
+import { MAX_PROGRAM_BLOCKS, normalizeLogicProgram, normalizeLogicCondition, FunctionProgram, validDocument, type InsertionTarget, Program as ProgramModel } from '../model/program'
 import type { Block, Program, ProgramDocument, FunctionDef, Condition } from '../model/types'
 export class EditorController extends Observable<{ selectedId: string | null; targetId: string | null; addedId: string | null }> {
   searchEnabled = false
@@ -152,15 +152,11 @@ export class EditorController extends Observable<{ selectedId: string | null; ta
     }
     this.select(id)
   }
-  add = (type: Block['type'], fn = this.functions[0]?.id) => {
-    if (this.locked || this.atLimit || !this.prepareEdit()) return
-    if (this.searchEnabled && (!['forward', 'forEach', 'if', 'breakForEach'].includes(type) || type === 'forward' && (!!this.targetPath || this.addingToFunction) || (type === 'if' || type === 'breakForEach') && !this.targetPath?.some((_, index) => blockAt(this.editProgram, this.targetPath!.slice(0, index + 1))?.type === 'forEach'))) return
-    if (type === 'breakForEach' && !this.searchEnabled) return
-    if (type === 'forEach' && !this.listsEnabled) return
-    if (type === 'on' && (!this.eventsEnabled || this.functionId || this.targetPath)) return
-    if (type === 'return' && (!this.returnsEnabled || !this.addingToFunction)) return
-    if (type === 'call' && this.addingToFunction) return
-    const block = new FunctionProgram(this.doc).create(type, fn)
+  private createBlock(model: FunctionProgram, type: Block['type'], fn: string | undefined, target: InsertionTarget) {
+    if (type === 'on' && (!this.eventsEnabled || target.functionId || target.parentId)) return
+    if (type === 'return' && (!this.returnsEnabled || !target.functionId)) return
+    if (type === 'call' && (target.functionId || !this.functions.some(def => def.id === fn))) return
+    const block = model.create(type, fn)
     if (this.searchEnabled && block.type === 'forEach') block.direction = 'front'
     if (this.searchEnabled && block.type === 'if') block.condition = { kind: 'atom', atom: 'matchesTarget' }
     if (block.type === 'on') {
@@ -172,15 +168,95 @@ export class EditorController extends Observable<{ selectedId: string | null; ta
       const atom = { kind: 'atom' as const, atom: 'blockedAhead' as const }
       block.condition = block.type === 'if' ? atom : { kind: 'not', operand: atom }
     }
-    if (type === 'call' && !this.functions.length) return
+    return block
+  }
+  private validPlacement(doc: ProgramDocument) {
+    const palette: Block['type'][] | undefined = this.searchEnabled ? ['forward', 'forEach', 'if', 'breakForEach'] : undefined
+    return validDocument(doc, palette, true, this.logicEnabled, this.paramsEnabled, this.returnsEnabled, this.eventsEnabled, this.listsEnabled, this.searchEnabled)
+  }
+  private addition(type: Block['type'], target: InsertionTarget, index: number, fn?: string) {
+    if (this.locked || this.atLimit) return
+    const model = new FunctionProgram(this.doc)
+    const block = this.createBlock(model, type, fn, target)
+    if (!block) return
+    const next = model.addAt(block, target, index)
+    if (next !== model && this.validPlacement(next.toDocument())) return { next, block }
+  }
+  private relocation(id: string, target: InsertionTarget, index: number) {
+    if (this.locked) return
+    const model = new FunctionProgram(this.doc)
+    const next = model.moveTo(id, target, index)
+    if (next !== model && this.validPlacement(next.toDocument())) return next
+  }
+  canAddAt = (type: Block['type'], target: InsertionTarget, index: number, fn = this.functions[0]?.id) =>
+    !!this.addition(type, target, index, fn)
+  canMoveTo = (id: string, target: InsertionTarget, index: number) => !!this.relocation(id, target, index)
+
+  private commitPlacement(model: FunctionProgram, id: string | null, target?: InsertionTarget) {
+    const doc = model.toDocument()
+    const functionsChanged = JSON.stringify(doc.functions) !== JSON.stringify(this.functions)
+    this.program = doc.main
+    this.functions = doc.functions
+    if (target) {
+      this.targetReturns = []
+      this.functionId = target.functionId
+      this.functionTarget = !!target.functionId && !target.parentId
+      this.targetElse = !!target.alternative
+      this.update({ selectedId: target.parentId ?? null, targetId: target.parentId ?? null, addedId: id })
+    } else {
+      this.reconcile(doc.main)
+    }
+    if (functionsChanged) this.onDocumentChange(doc)
+    else this.onChange(doc.main)
+  }
+
+  addAt = (type: Block['type'], target: InsertionTarget, index: number, fn = this.functions[0]?.id) => {
+    const result = this.addition(type, target, index, fn)
+    if (!result || !this.prepareEdit()) return false
+    this.commitPlacement(result.next, result.block.id, target)
+    return true
+  }
+  moveTo = (id: string, target: InsertionTarget, index: number) => {
+    const next = this.relocation(id, target, index)
+    if (!next || !this.prepareEdit()) return false
+    this.commitPlacement(next, id, target)
+    return true
+  }
+  removeById = (id: string) => {
+    if (this.locked) return false
+    const model = new FunctionProgram(this.doc)
+    const next = model.removeById(id)
+    if (next === model || !this.prepareEdit()) return false
+    this.commitPlacement(next, null)
+    return true
+  }
+
+  add = (type: Block['type'], fn = this.functions[0]?.id) => {
     const functionId = this.addingToFunction ? this.functionId : undefined
-    const program = functionId ? this.editProgram : this.program
-    const targetPath = this.targetPath
+    if (type === 'on' && this.functionId) return
+    const path = this.targetPath
+    const target = { functionId, parentId: path ? this.state.targetId ?? undefined : undefined, alternative: this.targetElse && !!path }
+    const root = functionId ? this.editProgram : this.program
+    const list = path ? listAt(root, [...path, ...(target.alternative ? [-1] : [])]) : root
+    const result = this.addition(type, target, list.length, fn)
+    if (!result || !this.prepareEdit()) return
     const leavingFunction = !!this.functionId && !functionId
     this.functionId = functionId
     if (!functionId) this.functionTarget = false
-    this.update({ selectedId: leavingFunction ? null : this.state.selectedId, targetId: leavingFunction ? null : this.state.targetId, addedId: block.id })
-    this.change(new ProgramModel(program).add(block, targetPath ? [...targetPath, ...(this.targetElse ? [-1] : [])] : []).toBlocks(), functionId ?? null)
+    this.update({ selectedId: leavingFunction ? null : this.state.selectedId, targetId: leavingFunction ? null : this.state.targetId, addedId: result.block.id })
+    const doc = result.next.toDocument()
+    this.change(functionId ? doc.functions.find(def => def.id === functionId)!.body : doc.main, functionId ?? null)
+  }
+  chooseBody = (target: InsertionTarget) => {
+    if (this.locked || !target.parentId) return
+    const root = target.functionId ? this.functions.find(fn => fn.id === target.functionId)?.body : this.program
+    const path = root && new ProgramModel(root).find(target.parentId)
+    const block = root && path && blockAt(root, path)
+    if (!block || !hasBody(block) || target.alternative && (block.type !== 'if' || !block.else)) return
+    if (this.functionId !== target.functionId) this.chooseFunction(target.functionId)
+    if (this.state.targetId === block.id && this.targetElse === !!target.alternative) return
+    this.update({ ...this.state, selectedId: block.id })
+    this.toggleTarget(!!target.alternative)
   }
   setSignal = (signal: import('../model/types').EventSignal) => { if (this.eventsEnabled && this.selectedPath && this.selectedBlock?.type === 'on' && this.prepareEdit()) this.change(ProgramModel.setSignal(this.program, this.selectedPath, signal), null) }
   move = (direction: 'up' | 'down') => { if (this.selectedPath && this.prepareEdit()) this.change(new ProgramModel(this.editProgram).move(this.selectedPath, direction).toBlocks()) }

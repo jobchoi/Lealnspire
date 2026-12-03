@@ -2,7 +2,7 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신: 2026-12-02 (회사 PC) · 기준 브랜치 develop(master보다 T84-8-가·나만큼 앞섬, 화면 변화 없음) · 배포 버전 **v1.26.0**
+마지막 갱신: 2026-12-03 (회사 PC) · 기준 브랜치 develop(master보다 T84-8-가·나 + **T7 끌어 놓기**만큼 앞섬) · 배포 버전 **v1.26.0**
 
 ## 시작하는 법
 
@@ -14,19 +14,20 @@
 
 ## 현재 상태
 
+- **T7 블록 끌어 놓기 + T89 1차 완료(2026-12-03, develop 병합, 릴리스·파이 배포는 사용자 확인 후)**: dnd-kit 6.3.1, 빈 반복 '여기에 넣기' 48px 버튼. 기록은 WORK_HISTORY 2026-12-03
 - **1~12단원 전 과정 완성**(정규 퍼즐 45개 + 보너스 2개), 영어 전체, T84 학습자 히스토리·대시보드 1~7단계(v1.21.0~v1.26.0)
 - **T84-8-가·나 완료(2026-12-02, develop 병합, 릴리스 없음)**: 서버 계약 문서 `docs/design/server-contract.md` + 가상 자료 동기화 모형 `src/model/sync/`(순수 TS, 서버·의존성 없음). GPT 검토 3회(마지막: 병합 가능, 필수 0). 기록은 WORK_HISTORY 2026-12-02
 - 작업 방식(사용자): 구현 Codex, 기획·교차 검토 GPT 읽기 전용, Claude는 지시·E2E·QC·화면 수정·기록. develop·master·release·태그 push는 Claude가 전체 검증 통과 버전만
 - **라즈베리파이 배포(2026-12-02)**: v1.26.0을 **https://lealnspire.tail1a38c1.ts.net** 에 게시 — **공개(Funnel)**, 앱 설치 없이 접속. 서버 API를 붙일 땐 공개 범위 재결정(DEPLOY.md 마지막 절). 새 버전은 `deploy/pi/deploy.sh <태그>`, 절차·되돌리기는 `docs/DEPLOY.md` 마지막 절. 기기 키 만료 해제 완료(사용자)
 - **Codex 실행**: 회사 PC에 Codex CLI 0.172.0 설치(conda `lealnspire` 환경 bin, 브라우저 로그인 완료). **T84-8 관련 Codex 실행은 사용자 사전 승인(2026-12-02)** — 그 밖의 작업은 기존대로 작업마다 승인. 읽기 전용 검토는 `codex exec -s read-only -C <저장소> -o <결과파일> "<지시>" < /dev/null`(이 샌드박스에서는 vitest가 EROFS로 못 돎 → 테스트는 Claude가 실행). 로그인 확인은 `codex login status`만(로그인 명령을 시작했다 끊으면 기존 로그인이 지워짐)
 
-## 마지막 검증 결과 (2026-12-02, 회사 PC WSL, Claude 실행, 커밋 1b87a80)
+## 마지막 검증 결과 (2026-12-03, 회사 PC WSL, Claude 실행, T7)
 
 | 항목 | 결과 |
 |---|---|
-| `npm run verify` | 통과(테스트 555개, lint 0) |
-| `E2E_WORKERS=3 npm run e2e` | 702 통과 · 3 시간 초과(synthesis phone, Codex 설치와 겹친 부하) → `synthesis.e2e.ts` 단독 재실행 33/33 통과. 59.8분 |
-| `npm run e2e:prod` | 4개 통과 |
+| `npm run verify` | 통과(테스트 560개, lint 0) |
+| `E2E_WORKERS=3 npm run e2e` | 715 통과 · 5 실패(`ERR_NETWORK_CHANGED`·시간 초과, PC 네트워크 변동) → 실패 4개 파일 단독 재실행 50/50 통과. 1.1시간 |
+| `npm run e2e:prod` | 이번엔 미실행(릴리스 때 실행) |
 | GitHub Actions | 확인 못 함(`gh` 없음) |
 | 알려진 제한 | 실제 모바일 기기·사파리·파이어폭스 미검증 |
 
@@ -39,7 +40,9 @@
 - 결정되면: GPT 읽기 전용으로 T84-8-다 지시서 초안 → Claude 확정 → Codex 구현(사전 승인 범위)
 
 ### 그 밖
-- **T85(사용자 결정 2026-12-02)**: '앞으로' 블록 기호를 로봇이 앞으로 움직이는 모양으로. GPT 시안 검토 → Codex 구현(T84-8 밖이라 Codex 실행 승인 필요)
+- **T7 릴리스·배포**: v1.27.0 태그 → `deploy/pi/deploy.sh v1.27.0` (사용자 확인 후). 실제 휴대폰 손맛 확인 요청
+- **T85(Codex 승인됨)**: 사용자 선택 F8 Tabler robot(앞으로), R5·R6 Lucide rotate-ccw/cw(돌기), L4 Lucide repeat-2(반복, "N4" 확인 필요), T1 로켓·T5 돛단배(기차 대체 — 뜻 확인 필요). THIRD_PARTY_NOTICES·정보 화면 출처 표기
+- **T89**: 사용자 반복 체험 의견 받으면 반복 사용 단계 수정. T86·T88은 Codex 승인 필요
 - 후속 권장(GPT): `src/model/sync/merge.ts` 저장본 봉투 검사와 `ProgressRepository` 검사 공통화(리팩터링 범위 허용 시)
 - 실제 기기 확인, 아동 관찰(T76, 보류), 기록 백업 방식(T75), T65 PixiJS(연출용 — 학습 기능 뒤로 권장), 선택 도전 확장 범위(지금 샘플 3개, `src/model/challenges.ts`)
 - develop이 master보다 앞섬(화면 변화 없는 모형·문서). 다음 화면 기능 릴리스 때 함께 내보내도 됨

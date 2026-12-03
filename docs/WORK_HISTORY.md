@@ -1,5 +1,13 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-03 — T7 블록 끌어 놓기 + T89 1차, develop 병합 (결정 사용자, 구현 Codex, E2E·QC Claude, 회사 PC)
+
+- 사용자: 반복 안에 블록을 못 넣겠다(T89) → 체험 샘플(지금/A 끌어 놓기/B 칸 눌러 넣기) 중 A 선택, dnd-kit(MIT) 승인. Blockly·MakeCode·Scratch 동작 방식 벤치마킹(지시서 `docs/handoff/T7.md`)
+- Codex: `FunctionProgram.addAt/moveTo`·`EditorController.addAt/moveTo`(자기·자손 몸체, 상한, 함수·신호·탐색 단원 규칙, 잠금, 깊이 그대로), `EditorDrag.tsx`(dnd-kit 마우스 7px·터치 180ms/8px·키보드 Shift+Space), 빈 몸체 '여기에 넣기' 48px 버튼, `e2e/drag.e2e.ts`. Codex 샌드박스는 localhost 차단이라 브라우저 시험은 Claude가 실행
+- Claude QC: 3월드 × 데스크톱·휴대폰 끌기 도중·후 화면 육안 확인(임시 스크립트, 커밋 안 함). 문제없음. 후속: 게임기 테마 '여기에 넣기' 글자 작고 대비 낮음, 터치 미리 보기가 놓일 자리를 가림
+- 검증: verify 560 통과, drag.e2e 15/15, 전체 e2e 715 통과·5 실패(4개는 `ERR_NETWORK_CHANGED` 콘솔 오류·시간 초과 — PC 네트워크 변동) → 실패 4개 파일 단독 재실행 50/50 통과. 1.1시간
+- 같은 날 T85 기호 후보(오픈소스 Tabler·Lucide 비교) 선택, T86·T88·T89·T90 등록(TASKS)
+
 ## 2026-12-02 — DEPLOY1 라즈베리파이 배포(v1.26.0), 주소 lealnspire.tail1a38c1.ts.net (Claude, 회사 PC)
 
 - 사용자 요청: DuctTape와 같은 파이를 쓰되 주소를 나눠서 → Tailscale 별도 기기 방식(사이드카) 선택, 무료 요금제 범위만. tailnet only

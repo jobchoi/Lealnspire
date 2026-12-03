@@ -1040,5 +1040,17 @@
       "indexRange": "주문 리스트의 범위를 벗어난 번호를 읽음",
       "stepLimit": "계산 또는 반복 안전 상한에 도달함"
     }
+  },
+  "drag": {
+    "instructions": "Shift와 스페이스를 함께 눌러 블록을 집으세요. 화살표로 놓을 자리를 고르고 스페이스나 Enter로 놓으세요. Esc로 취소할 수 있어요.",
+    "start": "{name} 블록을 집었어요.",
+    "over": "{place}에 놓을 수 있어요.",
+    "end": "{place}에 놓았어요.",
+    "cancel": "끌기를 취소했어요.",
+    "noPlace": "놓을 수 있는 자리를 고르세요.",
+    "trash": "블록 상자(삭제)",
+    "before": "{order}번 블록 앞",
+    "after": "{order}번 블록 뒤",
+    "inside": "{order}번 블록 안"
   }
 }
