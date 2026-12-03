@@ -67,6 +67,7 @@ E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 �
 | `view/components/Editor.interaction.test.tsx` | 선택 해제·이동·삭제·횟수·반복 대상·잠금 이벤트 |
 | `view/components/Editor.test.tsx` | 중첩·aria·상한·잠금·타일·빈 반복 렌더링 |
 | `view/components/Editor.tsx` | 편집 컨트롤 표시, 이벤트 전달, 타일 스크롤 처리 |
+| `view/components/EditorDrag.tsx` | 놀이 편집기의 끌기 센서·놓을 자리·가장자리 스크롤·낭독 안내 |
 | `view/components/ResultModal.test.tsx` | 성공·실패·별·다음·마지막 안내 렌더링 |
 | `view/components/ResultModal.tsx` | 결과 표시, 모달 포커스·Tab·Escape 처리 |
 | `view/hooks/useController.ts` | React useSyncExternalStore 구독 어댑터(SSR snapshot 포함) |
@@ -184,6 +185,7 @@ T12에서 새로 참고한 API 공식 문서(Context7 도구 없음):
 | `save-notice.e2e.ts` | T78 플레이 중 저장 실패(setItem 실패 주입) 알림·결과 창 한 줄·반복 없음·정상 저장 무안내·360 배치 |
 | `demos-integration.e2e.ts` | T73-3 시범 통합: 360 14종, 낭독 ko/en, Tab 갇힘, 시범 뒤 풀이, 번호 0부터 |
 | `hint-focus.e2e.ts` | T74 단계별 볼 곳 강조(리스트·비교·신호·상자 A·작업 공간·블록 상자), 힌트가 코드를 안 바꿈, 키보드, 화면 3크기 |
+| `drag.e2e.ts` | T7 마우스·터치·키보드 끌기, 몸체 안팎 이동·삭제·되돌리기·빈 몸체 버튼 |
 | `loop.e2e.ts` | T18 반복 회차(중첩 포함) |
 | `undo.e2e.ts` | T19 되돌리기 1회 |
 | `privacy.e2e.ts` | T20 기록 안내·삭제(다른 키 보존) |

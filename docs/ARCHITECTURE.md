@@ -138,7 +138,8 @@ type Frame = {
 - 작업 공간 레이아웃은 교체 가능한 컴포넌트 `src/view/components/BlockTiles.tsx`와 `BlockTiles.css`로 분리합니다. `--tile-size`, `--tile-gap`으로 타일 크기와 간격을 조절합니다.
 - EditorController는 선택 블록 ID와 repeat/if 추가 대상 ID를 따로 관리합니다. 타일 선택 후 고정 작업 막대에서 앞/뒤 이동·삭제·횟수 변경을 하고, 반복의 안에 넣기를 켜면 해당 몸체 끝에 추가합니다.
 - `program.ts`의 `MAX_PROGRAM_BLOCKS = 10`과 `addBlock`이 repeat/if 몸체를 포함한 전체 추가 상한을 지킵니다. 실행기는 기존 저장 프로그램의 실행 의미를 유지합니다.
-
+- T7의 `EditorDrag.tsx`는 dnd-kit core 6.3.1(MIT)의 마우스 포인터·터치·키보드 센서를 사용합니다. View는 몸체 ID·분기·함수 ID와 삽입 인덱스를 Controller에 전달합니다. 함수 탭에 놓으면 해당 본문의 끝에 삽입합니다.
+- `FunctionProgram.addAt/moveTo`는 문서 전체를 검증하고 이동 전 목록의 삽입 인덱스를 받습니다. `EditorController`는 현재 단원과 편집 상태의 제약을 추가로 적용하고 성공한 변경을 기존 GameController 편집 경로로 전달합니다.
 
 ## E2E 테스트 의존성 (2026-11-21)
 

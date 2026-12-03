@@ -20,7 +20,7 @@ describe('terminology and locale contracts', () => {
       'parameters.call.star', 'parameters.call.moon', 'returns.tile',
       'returns.repeat.star', 'returns.repeat.moon', 'events.tile', 'events.target',
       'lists.tile', 'lists.target', 'lists.repeat.current', 'lists.repeat.listAtA',
-      'lists.repeat.listLength',
+      'lists.repeat.listLength', 'drag.before', 'drag.after', 'drag.inside',
     ]
     const base = leaves(korean)
     const english = leaves(locales['./locales/en.json'])
