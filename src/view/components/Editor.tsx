@@ -105,7 +105,7 @@ export function Editor({ hintPalette = false, hintWorkspace = false, searchEnabl
           <button disabled={locked || (selectedBlock.count ?? 3) >= 10} aria-label={label(t('increase'))} onClick={() => controller.setCount((selectedBlock.count ?? 3) + 1)}>+</button>
         </>}
         {hasBody(selectedBlock) && <>
-          <button disabled={locked} aria-pressed={targetId === selectedId && !controller.targetElse} aria-label={label(targetId === selectedId ? t('deselect') : t('select'))} onClick={() => controller.toggleTarget()}><span aria-hidden="true"><Symbol name="repeat" /></span></button>
+          <button disabled={locked} aria-pressed={targetId === selectedId && !controller.targetElse} aria-label={label(targetId === selectedId ? t('deselect') : t('select'))} onClick={() => controller.toggleTarget()}><span aria-hidden="true"><Symbol name="repeatTarget" /></span></button>
         </>}
       </> : <small>{t('chooseTile')}</small>}
     {logicEnabled && tree && left && <div className="logic-editor"><label>{t('logic.operator')} <select disabled={locked} value={tree.kind === AND || tree.kind === OR ? tree.kind : 'atom'} onChange={event => controller.setCondition(event.target.value === 'atom' ? left : { kind: event.target.value as 'and' | 'or', left, right })}><option value="atom">{t('logic.single')}</option><option value="and">{AND}</option><option value="or">{OR}</option></select></label>{leafControls(left, 'left')}{(tree.kind === AND || tree.kind === OR) && leafControls(right, 'right')}</div>}

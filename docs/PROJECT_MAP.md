@@ -79,6 +79,7 @@ E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 �
 | `view/theme/train.ts`, `train.css` | 기차 칸·순환 선로와 마을 테마 |
 | `view/theme/handheld.ts`, `handheld.css` | 게임기·도트 화면·카트리지 테마 |
 | `view/theme/themes.ts`, `themes.test.tsx` | 월드 등록·완료 조건에 따른 선택과 렌더링 회귀 테스트 |
+| `view/theme/iconRegistry.ts` | 기본 테마의 SVG·출처 등록부. 등록된 기호로 교체할 때는 블록 종류 → 기호 ID 대응표만 바꿉니다(T90 대비). |
 | `view/theme/Symbols.tsx` | 공통 SVG 명령·월드 아이콘, 방향별 로봇 |
 | `view/theme/TrainMap.tsx`, `isometric.ts` | SVG 섬 지도와 순수 이소메트릭 좌표 변환 |
 | `view/theme/defaultTheme.ts` | Theme 인터페이스와 기본 기호·이름·색 클래스·반복·버튼·방향 표현 |

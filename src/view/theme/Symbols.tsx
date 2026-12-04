@@ -1,8 +1,16 @@
 import type { Dir } from '../../model/types'
+import { getDefaultBlockIcon } from './iconRegistry'
 export function Symbol({ name, pixel = false, world }: { name: string; pixel?: boolean; world?: string }) {
   const kind = world ?? (pixel ? 'handheld' : undefined)
   const command = ({ forward: 'up', turnLeft: 'left', turnRight: 'right', repeat: 'loop' } as Record<string, string>)[name]
   if (kind && command) return <svg className="theme-symbol" viewBox={kind === 'sketchbook' ? '0 0 60 60' : kind === 'handheld' ? '0 0 8 8' : '0 0 24 24'} aria-hidden="true"><use href={`#${kind}-${kind === 'handheld' ? ({ up: 'pu', left: 'pl', right: 'pr', loop: 'pp' } as Record<string, string>)[command] : command}`} /></svg>
+  const icon = kind ? undefined : getDefaultBlockIcon(name)
+  if (icon) {
+    const { viewBox, fill, stroke, strokeWidth, strokeLinecap, strokeLinejoin, paths } = icon
+    return <svg className="theme-symbol" viewBox={viewBox} aria-hidden="true" fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap={strokeLinecap} strokeLinejoin={strokeLinejoin}>
+      {paths.map(path => <path key={path} d={path} />)}
+    </svg>
+  }
   const paths: Record<string, string> = {
     target: 'M29 16a13 13 0 1 1-26 0 13 13 0 0 1 26 0M24 16a8 8 0 1 1-16 0 8 8 0 0 1 16 0M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     breakForEach: 'M3 8h18v16H3zM27 5v22M8 12l9 8M17 12l-9 8',
@@ -25,8 +33,7 @@ export function Symbol({ name, pixel = false, world }: { name: string; pixel?: b
     yes: 'M5 17l7 7L28 6', no: 'M7 7l18 18M25 7 7 25', skip: 'M5 8l12 8L5 24zM23 7v18',
     prediction: 'M9 22C2 22 1 14 5 11 3 5 11 2 15 6c5-5 13-1 12 4 6 4 2 13-4 12H9zM8 26h1M4 30h1',
     fix: 'M6 23l-1 5 5-1L27 10l-4-4zM19 10l4 4',
-    forward: 'M16 28V5M6 15L16 5l10 10', turnLeft: 'M27 27V17Q27 8 17 8H5m8-6L5 8l8 7',
-    turnRight: 'M5 27V17Q5 8 15 8h12m-8-6 8 6-8 7', repeat: 'M5 12a12 12 0 0 1 22-3m0-6v7h-7M27 20A12 12 0 0 1 5 23m0 6v-7h7',
+    repeatTarget: 'M5 12a12 12 0 0 1 22-3m0-6v7h-7M27 20A12 12 0 0 1 5 23m0 6v-7h7',
     sketchbook: 'M7 3h22v26H7zM3 8h8M3 16h8M3 24h8M15 10h9M15 17h9',
     train: 'M6 22V11h12v11H3v-8h6V5h7v6m2 3h9v8h-9M8 27h1m13 0h1',
     handheld: 'M5 3h22v26H5zM9 7h14v10H9zM9 23h6m-3-3v6m9-4h1',
@@ -35,7 +42,7 @@ export function Symbol({ name, pixel = false, world }: { name: string; pixel?: b
     nextStage: 'M4 16h24M18 5l11 11-11 11', close: 'M6 6l20 20M26 6 6 26',
     goal: 'M16 2l4 9 10 1-8 7 3 11-9-6-9 6 3-11-8-7 10-1z',
   }
-  return <svg className="theme-symbol" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" filter={kind === 'sketchbook' ? 'url(#sketchbook-rough)' : undefined} shapeRendering={kind === 'handheld' ? 'crispEdges' : undefined} strokeWidth={kind === 'train' ? 4 : kind === 'handheld' ? 3.5 : 2.6} strokeLinecap={pixel ? 'square' : 'round'} strokeLinejoin={pixel ? 'miter' : 'round'}><path d={paths[name] ?? paths.repeat} /></svg>
+  return <svg className="theme-symbol" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" filter={kind === 'sketchbook' ? 'url(#sketchbook-rough)' : undefined} shapeRendering={kind === 'handheld' ? 'crispEdges' : undefined} strokeWidth={kind === 'train' ? 4 : kind === 'handheld' ? 3.5 : 2.6} strokeLinecap={pixel ? 'square' : 'round'} strokeLinejoin={pixel ? 'miter' : 'round'}><path d={paths[name] ?? paths.repeatTarget} /></svg>
 }
 export function Robot({ world, direction }: { world?: string; direction: Dir }) {
  return <svg className="robot-art" viewBox={world === 'handheld' ? '-2 -2 12 12' : '-3 -8 75 65'} aria-hidden="true" style={{transform:`rotate(${{E:0,S:90,W:180,N:270}[direction]}deg)`}}><g fill="#0f380f" filter={world === 'sketchbook' ? 'url(#sketchbook-rough)' : undefined} dangerouslySetInnerHTML={{__html:world === 'handheld' ? "<path d=\"M3 0h2v1H3zM1 1h6v5H1zM0 3h1v2H0zM7 3h1v2H7zM1 6h2v2H1zM5 6h2v2H5z\"/><path d=\"M2 2h1v1H2zM5 2h1v1H5z\" fill=\"#9bbc0f\"/>" : "\n          <rect x=\"6\" y=\"8\" width=\"48\" height=\"38\" rx=\"10\" fill=\"#bfe3ff\" stroke=\"#3b3a36\" stroke-width=\"3\"/>\n          <circle cx=\"22\" cy=\"26\" r=\"4\" fill=\"#3b3a36\"/><circle cx=\"38\" cy=\"26\" r=\"4\" fill=\"#3b3a36\"/>\n          <path d=\"M24 37 q6 5 12 0\" stroke=\"#3b3a36\" stroke-width=\"3\" fill=\"none\"/>\n          <path d=\"M30 8 V0\" stroke=\"#3b3a36\" stroke-width=\"3\"/><circle cx=\"30\" cy=\"0\" r=\"4\" fill=\"#b44320\"/>\n          <path d=\"M56 22 l10 6 -10 6z\" fill=\"#b44320\"/>\n        "}} /></svg>

@@ -2,10 +2,37 @@ import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { selectTheme, themes, worlds } from './themes'
 import { ConceptDefs, Symbol, Engine } from './Symbols'
+import { defaultTheme } from './defaultTheme'
+import { defaultBlockIcons, iconRegistry } from './iconRegistry'
 import { isometric } from './isometric'
 import { Editor } from '../components/Editor'
 import { Board } from '../components/Board'
 import { stages } from '../../model/stages'
+
+it.each([
+  ['forward', 'tabler-robot'],
+  ['turnLeft', 'lucide-rotate-ccw'],
+  ['turnRight', 'lucide-rotate-cw'],
+  ['repeat', 'lucide-repeat-2'],
+] as const)('renders the registered default artwork for %s', (block, id) => {
+  expect(defaultBlockIcons[block]).toBe(id)
+  const icon = iconRegistry[id]
+  const html = renderToString(defaultTheme.blockSymbol(block))
+  expect(html).toContain('viewBox="0 0 24 24"')
+  expect(html).toContain('stroke-width="2"')
+  expect(html.match(/<path /g)).toHaveLength(icon.paths.length)
+  for (const path of icon.paths) expect(html).toContain(`d="${path}"`)
+})
+
+it('records the source of every registered icon', () => {
+  for (const [id, icon] of Object.entries(iconRegistry)) {
+    expect(icon.id).toBe(id)
+    expect(icon.source.package).toBeTruthy()
+    expect(icon.source.name).toBeTruthy()
+    expect(icon.source.version).toBeTruthy()
+    expect(['MIT', 'ISC']).toContain(icon.source.license)
+  }
+})
 
 describe('world presentation', () => {
   it('uses the assigned world and permits overrides only after completion', () => {
@@ -36,7 +63,11 @@ it('includes all concept symbols with isolated IDs and the original crayon filte
   const html = renderToString(<ConceptDefs />)
   for (const world of worlds) {
     const symbols = world === 'handheld' ? ['pu', 'pl', 'pr', 'pp'] : ['up', 'left', 'right', 'loop']
-    for (const symbol of symbols) expect(html).toContain(`id="${world}-${symbol}"`)
+    for (const [index, block] of defaultTheme.blockTypes.entries()) {
+      const id = `${world}-${symbols[index]}`
+      expect(html).toContain(`id="${id}"`)
+      expect(renderToString(themes[world].blockSymbol(block))).toContain(`href="#${id}"`)
+    }
   }
   expect(html).toContain('baseFrequency=".04"')
   expect(html).toContain('scale="3"')
