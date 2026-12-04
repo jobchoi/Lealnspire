@@ -1,5 +1,12 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-04 — T85 이동 블록 기호 교체, v1.27.0 릴리스·파이 배포, 블로그 연계 (결정 사용자, 구현 Codex, 검증·QC·배포 Claude, 회사 PC)
+
+- T85 1차(Codex): 기호 등록부 `src/view/theme/iconRegistry.ts`(블록 종류 → 기호 id, 출처·라이선스), THIRD_PARTY_NOTICES.md, 홈 '오픈소스 출처'. QC에서 발견: 모든 스테이지가 3월드 테마라 기본 테마 기호는 화면에 안 보임(지시서 작성 전 사용처 확인 누락 — 내 실수) → 사용자 결정 (가) 3월드 그대로 적용
+- T85-2(Codex): 3월드 4블록을 Tabler robot·Lucide rotate-ccw/cw·repeat-2로, 색·선만 월드별(스케치북 기존 색·거친 필터 생략, 기차 2.5, 게임기 square/miter), 옛 월드 이동 기호 12개 제거. 3월드×데스크톱·휴대폰 화면 QC(로봇 눈 보임)
+- v1.27.0(T7·T89 1차·T85): verify 569, e2e:prod 4, 전체 e2e 707·19 실패(거의 시간 초과 — 블로그 프로젝트 설정 작업과 겹친 부하) → 실패 9개 파일 단독 재실행 179/179(20.7분). master·develop·태그 push, `deploy/pi/deploy.sh v1.27.0` → 파이 web 컨테이너가 새 묶음 제공, 파이에서 공개 경로 200. 이 PC에서는 tailnet 접속 시간 초과(네트워크 불안정)로 외부 확인 못 함
+- 블로그 연계(사용자 결정): 블로그는 별도 프로젝트 `~/workspace/blog-lealnspire`(로컬 git). 배포 확인 후 Claude가 `docs/blog-inbox/v<버전>.md`를 `status: ready`로 develop에 올리고 '블로그 자동화' 세션에 신호. 블로그 쪽은 자체 미러만 fetch, 초안까지 자동·발행은 사용자 승인. 첫 브리프 v1.27.0(연재 #8)
+
 ## 2026-12-03 — T7 블록 끌어 놓기 + T89 1차, develop 병합 (결정 사용자, 구현 Codex, E2E·QC Claude, 회사 PC)
 
 - 사용자: 반복 안에 블록을 못 넣겠다(T89) → 체험 샘플(지금/A 끌어 놓기/B 칸 눌러 넣기) 중 A 선택, dnd-kit(MIT) 승인. Blockly·MakeCode·Scratch 동작 방식 벤치마킹(지시서 `docs/handoff/T7.md`)
