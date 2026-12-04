@@ -69,6 +69,7 @@
   },
   "success": "You did it!",
   "retry": "Try again",
+  "openSourceCredits": "Open-source credits",
   "close": "Close",
   "failures": {
     "collision": "The robot hit a wall",

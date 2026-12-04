@@ -2,7 +2,7 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신: 2026-12-03 (회사 PC) · 기준 브랜치 develop(master보다 T84-8-가·나 + **T7 끌어 놓기**만큼 앞섬) · 배포 버전 **v1.26.0**
+마지막 갱신: 2026-12-04 (회사 PC) · 기준 브랜치 develop(master보다 T84-8-가·나 + **T7 끌어 놓기**만큼 앞섬) · 배포 버전 **v1.26.0**
 
 ## 시작하는 법
 
@@ -41,7 +41,10 @@
 
 ### 그 밖
 - **T7 릴리스·배포**: v1.27.0 태그 → `deploy/pi/deploy.sh v1.27.0` (사용자 확인 후). 실제 휴대폰 손맛 확인 요청
-- **T85(Codex 승인됨)**: 사용자 선택 F8 Tabler robot(앞으로), R5·R6 Lucide rotate-ccw/cw(돌기), L4 Lucide repeat-2(반복, "N4" 확인 필요), T1 로켓·T5 돛단배(기차 대체 — 뜻 확인 필요). THIRD_PARTY_NOTICES·정보 화면 출처 표기
+- **T85 진행 중(브랜치 `feature/T85-icons`, develop 미병합)**: F8 Tabler robot·R5/R6 Lucide rotate-ccw/cw·L4 Lucide repeat-2(확정). Codex 구현 완료(기호 등록부 `src/view/theme/iconRegistry.ts`, THIRD_PARTY_NOTICES, 홈 '오픈소스 출처'), verify 565·credits.e2e 6/6. **사용자 결정 대기**: 기본 테마 기호는 학습 화면에 안 보임 → (가) 고른 아이콘을 스케치북·기차·게임기에 그대로 적용(추천) / (나) 월드 기호 유지. (가)면 Codex 수정 지시(T85 승인 범위) → 화면 QC → 전체 e2e → develop
+- **T91(사용자 결정 2026-12-03)**: 기차 월드를 우주(로켓)·바다(돛단배) 두 월드로 나눔 → GPT 기획안 먼저
+- **T90**: 기호 바꾸기 놀이터는 기획 문서 뒤 반영(관리 대시보드·편집 창 필요). 지금은 등록부 구조만
+- 빌드 경고: JS 묶음 633kB(500kB 초과) — 코드 분할 후보
 - **T89**: 사용자 반복 체험 의견 받으면 반복 사용 단계 수정. T86·T88은 Codex 승인 필요
 - 후속 권장(GPT): `src/model/sync/merge.ts` 저장본 봉투 검사와 `ProgressRepository` 검사 공통화(리팩터링 범위 허용 시)
 - 실제 기기 확인, 아동 관찰(T76, 보류), 기록 백업 방식(T75), T65 PixiJS(연출용 — 학습 기능 뒤로 권장), 선택 도전 확장 범위(지금 샘플 3개, `src/model/challenges.ts`)

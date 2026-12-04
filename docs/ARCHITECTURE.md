@@ -148,6 +148,7 @@ type Frame = {
 ## T13 월드 표현
 
 - Theme의 블록 기호는 ReactNode이며 접근성 이름은 공통 리소스, 보이는 이름·반복·실행 문구는 월드 리소스로 분리합니다. 팔레트·타일·맵에 같은 Theme를 전달합니다. Model/Controller는 변경하지 않습니다.
+- 기본 테마와 모든 월드의 앞으로·회전·반복 기호와 출처는 `src/view/theme/iconRegistry.ts`에 등록합니다. 월드별 블록 종류 → 기호 ID 대응표와 선·색 설정을 두고, 같은 SVG 경로를 재사용합니다(T90 대비).
 - 기차 지도는 순수 `isometric` 좌표 변환을 사용하는 SVG입니다. 스케치북은 SVG 거친 선 필터, 게임기는 픽셀 로봇과 CSS 주사선을 사용합니다.
 - 의존성 추가(T13, Claude가 설치): `@fontsource/{gaegu, gamja-flower, do-hyeon, black-han-sans, press-start-2p}` 5.3.0. 이유: 월드별 손글씨·간판·도트 글꼴을 어느 기기에서나 같게 보이도록 외부 CDN 없이 자체 포함(오프라인·개인정보 요청 없음). 로컬 CSS로 import하며 한국어 subset과 Press Start 2P latin subset만 사용합니다.
 - 전체 화면 장식은 모바일에서 패딩·테두리를 줄이고 기존 고정 맵/하단 실행 행을 유지합니다. 애니메이션은 전역 prefers-reduced-motion 규칙을 따릅니다.
