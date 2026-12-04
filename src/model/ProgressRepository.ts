@@ -73,7 +73,7 @@ function stagePolicy(id: string) {
     ['forward', 'turnLeft', 'turnRight', 'repeat', ...(id.startsWith('u2-') ? ['if' as const] : [])]
   return { palette, allowVariableCount: !!stage?.lists || id.startsWith('u5-') || stage?.params === true }
 }
-function validStageDocument(value: unknown, id: string): value is ProgramDocument {
+export function validStageDocument(value: unknown, id: string): value is ProgramDocument {
   const { palette, allowVariableCount } = stagePolicy(id)
   return validDocument(value, palette, allowVariableCount, id.startsWith('u6-'), stages.find(stage => stage.id === id)?.params === true, stages.find(stage => stage.id === id)?.returns === true, stages.find(stage => stage.id === id)?.events === true, !!stages.find(stage => stage.id === id)?.lists, !!stages.find(stage => stage.id === id)?.search)
 }

@@ -1,11 +1,38 @@
 import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { selectTheme, themes, worlds } from './themes'
-import { ConceptDefs, Symbol, Engine } from './Symbols'
+import { ConceptDefs, Engine } from './Symbols'
+import { defaultTheme } from './defaultTheme'
+import { defaultBlockIcons, iconRegistry } from './iconRegistry'
 import { isometric } from './isometric'
 import { Editor } from '../components/Editor'
 import { Board } from '../components/Board'
 import { stages } from '../../model/stages'
+
+it.each([
+  ['forward', 'tabler-robot'],
+  ['turnLeft', 'lucide-rotate-ccw'],
+  ['turnRight', 'lucide-rotate-cw'],
+  ['repeat', 'lucide-repeat-2'],
+] as const)('renders the registered default artwork for %s', (block, id) => {
+  expect(defaultBlockIcons[block]).toBe(id)
+  const icon = iconRegistry[id]
+  const html = renderToString(defaultTheme.blockSymbol(block))
+  expect(html).toContain('viewBox="0 0 24 24"')
+  expect(html).toContain('stroke-width="2"')
+  expect(html.match(/<path /g)).toHaveLength(icon.paths.length)
+  for (const path of icon.paths) expect(html).toContain(`d="${path}"`)
+})
+
+it('records the source of every registered icon', () => {
+  for (const [id, icon] of Object.entries(iconRegistry)) {
+    expect(icon.id).toBe(id)
+    expect(icon.source.package).toBeTruthy()
+    expect(icon.source.name).toBeTruthy()
+    expect(icon.source.version).toBeTruthy()
+    expect(['MIT', 'ISC']).toContain(icon.source.license)
+  }
+})
 
 describe('world presentation', () => {
   it('uses the assigned world and permits overrides only after completion', () => {
@@ -19,7 +46,7 @@ describe('world presentation', () => {
     expect(isometric(1, 0, 3)).toEqual({ x: 184, y: 85 })
     expect(isometric(0, 1, 3)).toEqual({ x: 104, y: 85 })
   })
-  for (const world of worlds) it(`${world} preserves editing names and supplies distinct repeat artwork`, () => {
+  for (const world of worlds) it(`${world} preserves editing names and repeat labels`, () => {
     const theme = themes[world]
     const html = renderToString(<Editor theme={theme} program={[{ id: 'r', type: 'repeat', count: 3, body: [{ id: 'f', type: 'forward' }] }]} onChange={() => {}} />)
     for (const label of ['앞으로', '왼쪽으로 돌기', '오른쪽으로 돌기', 'N번 반복', '1번 반복 3번', '1.1번 앞으로']) expect(html).toContain(`aria-label="${label}"`)
@@ -32,16 +59,34 @@ describe('world presentation', () => {
   })
 })
 
-it('includes all concept symbols with isolated IDs and the original crayon filter', () => {
-  const html = renderToString(<ConceptDefs />)
+it.each([
+  ['forward', 'tabler-robot', '#236bb3'],
+  ['turnLeft', 'lucide-rotate-ccw', '#287a36'],
+  ['turnRight', 'lucide-rotate-cw', '#287a36'],
+  ['repeat', 'lucide-repeat-2', '#b44320'],
+] as const)('renders the registered %s artwork with each world style', (block, id, sketchbookStroke) => {
   for (const world of worlds) {
-    const symbols = world === 'handheld' ? ['pu', 'pl', 'pr', 'pp'] : ['up', 'left', 'right', 'loop']
-    for (const symbol of symbols) expect(html).toContain(`id="${world}-${symbol}"`)
+    const html = renderToString(themes[world].blockSymbol(block))
+    const { paths } = iconRegistry[id]
+    expect(html).toContain('viewBox="0 0 24 24"')
+    expect(html).toContain('fill="none"')
+    expect(html).toContain('aria-hidden="true"')
+    expect(html.match(/<path /g)).toHaveLength(paths.length)
+    for (const path of paths) expect(html).toContain(`d="${path}"`)
+    expect(html).toContain(`stroke="${world === 'sketchbook' ? sketchbookStroke : 'currentColor'}"`)
+    expect(html).toContain(`stroke-width="${world === 'train' ? 2.5 : 2}"`)
+    expect(html).toContain(`stroke-linecap="${world === 'handheld' ? 'square' : 'round'}"`)
+    expect(html).toContain(`stroke-linejoin="${world === 'handheld' ? 'miter' : 'round'}"`)
+    expect(html).not.toContain('filter=')
+    expect(html).not.toContain('shape-rendering=')
   }
+})
+
+it('retains the original crayon filter and train engine', () => {
+  const html = renderToString(<ConceptDefs />)
+  expect(html).toContain('id="sketchbook-rough"')
   expect(html).toContain('baseFrequency=".04"')
   expect(html).toContain('scale="3"')
-  expect(renderToString(<Symbol name="forward" world="train" />)).toContain('#train-up')
-  expect(renderToString(<Symbol name="turnLeft" world="handheld" />)).toContain('#handheld-pl')
   expect(renderToString(<Engine />)).toContain('viewBox="0 0 120 92"')
 })
 it('draws exactly one island tile per stage cell and reserves margins around the entire map', () => {

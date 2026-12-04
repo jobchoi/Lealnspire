@@ -1,5 +1,36 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-03 — T7 블록 끌어 놓기 + T89 1차, develop 병합 (결정 사용자, 구현 Codex, E2E·QC Claude, 회사 PC)
+
+- 사용자: 반복 안에 블록을 못 넣겠다(T89) → 체험 샘플(지금/A 끌어 놓기/B 칸 눌러 넣기) 중 A 선택, dnd-kit(MIT) 승인. Blockly·MakeCode·Scratch 동작 방식 벤치마킹(지시서 `docs/handoff/T7.md`)
+- Codex: `FunctionProgram.addAt/moveTo`·`EditorController.addAt/moveTo`(자기·자손 몸체, 상한, 함수·신호·탐색 단원 규칙, 잠금, 깊이 그대로), `EditorDrag.tsx`(dnd-kit 마우스 7px·터치 180ms/8px·키보드 Shift+Space), 빈 몸체 '여기에 넣기' 48px 버튼, `e2e/drag.e2e.ts`. Codex 샌드박스는 localhost 차단이라 브라우저 시험은 Claude가 실행
+- Claude QC: 3월드 × 데스크톱·휴대폰 끌기 도중·후 화면 육안 확인(임시 스크립트, 커밋 안 함). 문제없음. 후속: 게임기 테마 '여기에 넣기' 글자 작고 대비 낮음, 터치 미리 보기가 놓일 자리를 가림
+- 검증: verify 560 통과, drag.e2e 15/15, 전체 e2e 715 통과·5 실패(4개는 `ERR_NETWORK_CHANGED` 콘솔 오류·시간 초과 — PC 네트워크 변동) → 실패 4개 파일 단독 재실행 50/50 통과. 1.1시간
+- 같은 날 T85 기호 후보(오픈소스 Tabler·Lucide 비교) 선택, T86·T88·T89·T90 등록(TASKS)
+
+## 2026-12-02 — DEPLOY1 라즈베리파이 배포(v1.26.0), 주소 lealnspire.tail1a38c1.ts.net (Claude, 회사 PC)
+
+- 사용자 요청: DuctTape와 같은 파이를 쓰되 주소를 나눠서 → Tailscale 별도 기기 방식(사이드카) 선택, 무료 요금제 범위만. tailnet only
+- 파이 점검(읽기 전용): Pi 5 8GB·microSD·Docker, 기존 Funnel은 DuctTape(:8000). 구성은 `docs/DEPLOY.md` "라즈베리파이 실제 배포"
+- 시행착오: ① 사용자가 관리 화면의 키 ID를 넣음 → 시작 전 `tskey-` 형식 검사로 걸러 재발급 ② `ts`만 재시작하자 `web`이 옛 네트워크에 남아 502 → `depends_on.restart: true`로 해결, 재시험 200
+- 확인(이 PC에서 tailnet 경유): `/` 200, guide·guide-en·favicon 200, 없는 경로 404, HTML no-cache, assets 1년 캐시. 키 제거 후 재시작해도 연결 유지. DuctTape 주소 응답 불변(307)
+- 미검증: 파이 재부팅 후 자동 기동, 실제 모바일 기기
+
+## 2026-12-02 — T84-8-가·나 서버 계약·가상 동기화 모형 QC 완료, develop 병합 (구현 Codex, 검토 GPT, 검증·QC Claude, 회사 PC)
+
+- GPT 1차 교차 검토 필수 2건: 정리된 이력 v3 요약을 계약에 맞게 옮길 수 없음(시작 순번 없음, from/to 유실), 코드·작품 저장본의 손상·미지원 판본을 정상 수신 → QC 1차 지시서 `docs/handoff/T84-8a-qc1.md` → Codex 수정(`fromSequence` 선택·from/to 보존, `validStageDocument`·projects.v1 판본 1 검사, ProgressRepository는 export만)
+- GPT 2차 재검토(`T84-8a-qc1-review.md`) 필수 2건: 크기 상한 테스트가 긴 id로 `invalid`만 확인해 경계를 증명 못 함, `fromSequence` 유무 혼재 거부가 계약에 없음 → Claude 수정(유효한 256KiB 묶음 수신·1바이트 초과 tooLarge·상태 불변, 혼재 거부 계약 명시·양방향 테스트). `>`→`>=` 변이 시 테스트 실패 확인 후 되돌림
+- GPT 3차 재검토(Claude가 `codex exec -s read-only`로 실행): 병합 가능, 필수·권장 0. 읽기 전용 샌드박스라 vitest는 EROFS로 미실행(테스트 통과는 Claude 실행 결과)
+- 회사 PC에 Codex CLI 0.172.0 설치(conda `lealnspire` 환경). 로그인: `--device-auth`는 ChatGPT 보안 설정상 막혀 있음 → 일반 `codex login`(브라우저, localhost:1455)으로 성공. 내 실수: 이미 로그인된 상태에서 `--device-auth`를 시작했다 중단해 기존 로그인이 지워짐 → 먼저 `codex login status`만 확인할 것
+- 사용자 승인(2026-12-02): T84-8 관련 Codex 실행은 작업마다 묻지 않음
+- 검증(회사 PC WSL): verify 555 통과, e2e 702 통과·3 시간 초과(synthesis phone, Codex 설치와 겹친 부하 — 단독 재실행 33/33 통과, 59.8분), e2e:prod 4 통과. 권장(후속): 저장본 봉투 검사와 ProgressRepository 검사 공통화
+
+## 2026-11-30 — PC 이동 루틴 규칙화, 옛 T72 휴대폰 맵 시도 보관 (Claude, 직장 PC)
+
+- CLAUDE.md 6-1절 "PC 이동 루틴" 추가(사용자 요청): "NEXT_SESSION.md 갱신하고 지금 작업 브랜치에 커밋, push해 줘" → 변경 확인·verify·TASKS/NEXT_SESSION/WORK_HISTORY 갱신·작업 브랜치 push. 대화 기록·메모리는 PC마다 따로라 맥락은 문서에 남김
+- 직장 PC에 커밋 안 된 채 남아 있던 옛 T72(휴대폰 맵, Codex CSS) 시도는 QC 1차에서 레이아웃 E2E 14건 실패, 같은 문제는 v1.12.3에서 다른 방식으로 해결, T72 번호는 이후 "제품 다듬기 1차"에 쓰임 → push하지 않고 그 PC의 stash에 보관
+- 직장 PC verify에서 `pages.test.tsx`의 45개 스테이지 전체 렌더링 테스트 3개(T74 초점 단계, ko/en 번호 제목)가 기본 5초를 넘겨 실패(단독 실행 4.9초 통과, 전체 실행 2회 연속 실패) → 두 테스트의 제한 시간만 30초로(기대값 불변). 검증: verify 534 통과
+
 ## 2026-11-28 — T84-7-마 공장 활동 이력·대시보드, v1.26.0 (구현 Codex, 검토 GPT, E2E·QC Claude)
 
 - Codex: 프로젝트 활동 이벤트(이름·코드·프레임 제외, 재생해 본 종료만), 퍼즐 집계 분리, 내 배움 사실 카드, 관리자 공장 활동 영역

@@ -664,3 +664,54 @@ describe('T84 learning history from real controller actions', () => {
     expect(repository.getHistory().events.some(e => e.activityKind === 'bonus')).toBe(true)
   })
 })
+
+describe('Editor drag placement', () => {
+  it('writes one edit, restores it via undo and ignores invalid or locked placements', () => {
+    const repo = new ProgressRepository()
+    const game = new GameController(stages[0], repo)
+    const editor = game.editor
+    expect(editor.addAt('repeat', {}, 0)).toBe(true)
+    const id = editor.program[0].id
+    expect(editor.addAt('forward', { parentId: id }, 0)).toBe(true)
+    const before = editor.doc
+    const snapshot = editor.getSnapshot()
+    expect(editor.moveTo(id, { parentId: id }, 0)).toBe(false)
+    expect(editor.getSnapshot()).toBe(snapshot)
+    editor.locked = true
+    expect(editor.removeById(id)).toBe(false)
+    editor.locked = false
+    expect(editor.removeById(id)).toBe(true)
+    expect(repo.getDocument(stages[0])?.main).toEqual([])
+    game.undo()
+    expect(game.getSnapshot().doc).toEqual(before)
+  })
+
+  it('respects budget, search context, return placement and event slots', () => {
+    const editor = new EditorController()
+    editor.configure([], () => {}, false, 3)
+    editor.searchEnabled = true
+    editor.listsEnabled = true
+    expect(editor.addAt('if', {}, 0)).toBe(false)
+    expect(editor.addAt('forEach', {}, 0)).toBe(true)
+    const loop = editor.program[0].id
+    expect(editor.addAt('forward', { parentId: loop }, 0)).toBe(false)
+    expect(editor.addAt('breakForEach', { parentId: loop }, 0)).toBe(true)
+    const each = editor.program[0]
+    if (each.type !== 'forEach') throw new Error('Expected list loop')
+    expect(editor.moveTo(each.body[0].id, {}, 0)).toBe(false)
+    expect(editor.addAt('forward', {}, 0)).toBe(true)
+    expect(editor.addAt('forward', {}, 0)).toBe(false)
+
+    editor.searchEnabled = false
+    editor.eventsEnabled = true
+    editor.returnsEnabled = true
+    editor.configureDocument({ main: [], functions: [{ id: 'fn', icon: 'star', body: [] }] }, () => {}, false)
+    expect(editor.addAt('return', {}, 0)).toBe(false)
+    expect(editor.addAt('return', { functionId: 'fn' }, 0)).toBe(true)
+    expect(editor.moveTo(editor.functions[0].body[0].id, {}, 0)).toBe(false)
+    expect(editor.addAt('on', { functionId: 'fn' }, 0)).toBe(false)
+    for (let i = 0; i < 3; i++) expect(editor.addAt('on', {}, i)).toBe(true)
+    expect(editor.addAt('on', {}, 3)).toBe(false)
+    expect(editor.moveTo(editor.program[0].id, { parentId: editor.program[1].id }, 0)).toBe(false)
+  })
+})

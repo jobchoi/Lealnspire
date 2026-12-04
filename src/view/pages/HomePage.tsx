@@ -1,5 +1,6 @@
 import { LearningButton } from './LearningPage'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { iconRegistry } from '../theme/iconRegistry'
 import { worlds } from '../theme/themes'
 import { ConceptDefs, WorldScene, Symbol } from '../theme/Symbols'
 import type { Progress } from '../../model/ProgressRepository'
@@ -9,6 +10,7 @@ import { continueStageIndex, courseCompleted } from '../../controller/flow'
 type Props = { onFactory?: () => void; onAdmin?: () => void; onLearning?: () => void; onResetDemos?: () => void; locale?: Locale; onLanguageChange?: () => void; progress: Progress; onStart: () => void; onContinue: (index: number) => void; onList: () => void; persistent?: boolean; onClear?: () => boolean }
 export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, onContinue, onList, persistent = false, onClear, locale = 'ko', onLanguageChange, onResetDemos }: Props) {
   const [resetDemo, setResetDemo] = useState(false)
+  const [credits, setCredits] = useState(false)
   const [info, setInfo] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [clearFailed, setClearFailed] = useState(false)
@@ -43,27 +45,25 @@ export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, on
       {next !== undefined && <button type="button" onClick={() => onContinue(next)}>{t('continue')}</button>}
       <button type="button" onClick={onList}>{t('stageList')}</button>
     </div>
+    <button className="credits-button" type="button" onClick={() => setCredits(true)}>{t('openSourceCredits')}</button>
+    {credits && <HomeDialog titleId="credits-title" title={t('openSourceCredits')} onClose={() => setCredits(false)}>
+      <ul>{Object.values(iconRegistry).map(({ id, source }) => <li key={id}>
+        <strong>{source.package} {source.version}</strong> ({source.license}) · <code>{source.name}</code>
+      </li>)}</ul>
+      <button type="button" onClick={() => setCredits(false)}>{t('close')}</button>
+    </HomeDialog>}
   </section>
 }
 
 
-type DialogProps = { demoReset?: boolean; clearFailed?: boolean; confirm: boolean; notice?: string; onClose: () => void; onConfirm: () => void; onCancel: () => void; onClear: () => void }
-export function RecordDialog({ demoReset, clearFailed, confirm, notice, onClose, onConfirm, onCancel, onClear }: DialogProps) {
+function HomeDialog({ titleId, title, onClose, children }: { titleId: string; title: string; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDivElement>(null)
-  const cancel = useRef<HTMLButtonElement>(null)
-  const erase = useRef<HTMLButtonElement>(null)
-  const previousConfirm = useRef(confirm)
   useEffect(() => {
     const previous = document.activeElement
     dialog.current?.focus()
     return () => { if (previous instanceof HTMLElement && previous.isConnected) previous.focus() }
   }, [])
-  useEffect(() => {
-    if (confirm) cancel.current?.focus()
-    else if (previousConfirm.current) erase.current?.focus()
-    previousConfirm.current = confirm
-  }, [confirm])
-  return <div className="modal-backdrop"><div ref={dialog} className="result-modal privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" tabIndex={-1} onKeyDown={event => {
+  return <div className="modal-backdrop"><div ref={dialog} className="result-modal privacy-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={event => {
     if (event.key === 'Escape') { event.preventDefault(); onClose() }
     if (event.key === 'Tab') {
       const buttons = dialog.current?.querySelectorAll<HTMLElement>('button, a[href]')
@@ -76,7 +76,22 @@ export function RecordDialog({ demoReset, clearFailed, confirm, notice, onClose,
       }
     }
   }}>
-    <h2 id="privacy-title">{t(demoReset ? 'demo.reset' : 'privacy.title')}</h2>
+    <h2 id={titleId}>{title}</h2>
+    {children}
+  </div></div>
+}
+
+type DialogProps = { demoReset?: boolean; clearFailed?: boolean; confirm: boolean; notice?: string; onClose: () => void; onConfirm: () => void; onCancel: () => void; onClear: () => void }
+export function RecordDialog({ demoReset, clearFailed, confirm, notice, onClose, onConfirm, onCancel, onClear }: DialogProps) {
+  const cancel = useRef<HTMLButtonElement>(null)
+  const erase = useRef<HTMLButtonElement>(null)
+  const previousConfirm = useRef(confirm)
+  useEffect(() => {
+    if (confirm) cancel.current?.focus()
+    else if (previousConfirm.current) erase.current?.focus()
+    previousConfirm.current = confirm
+  }, [confirm])
+  return <HomeDialog titleId="privacy-title" title={t(demoReset ? 'demo.reset' : 'privacy.title')} onClose={onClose}>
     {confirm ? <>
       <p>{t(demoReset ? 'demo.confirm' : 'privacy.confirm')}</p>
       <div className="playback-controls">
@@ -94,5 +109,5 @@ export function RecordDialog({ demoReset, clearFailed, confirm, notice, onClose,
         <button type="button" onClick={onClose}>{t('close')}</button>
       </div>
     </>}
-  </div></div>
+  </HomeDialog>
 }

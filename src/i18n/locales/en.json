@@ -69,6 +69,7 @@
   },
   "success": "You did it!",
   "retry": "Try again",
+  "openSourceCredits": "Open-source credits",
   "close": "Close",
   "failures": {
     "collision": "The robot hit a wall",
@@ -1040,5 +1041,17 @@
       "indexRange": "Read an index outside the order list",
       "stepLimit": "Reached the computation or loop safety limit"
     }
+  },
+  "drag": {
+    "instructions": "Press Shift and Space together to pick up a block. Use the arrow keys to choose a spot, then press Space or Enter to drop. Press Escape to cancel.",
+    "start": "Picked up {name}.",
+    "over": "Drop at {place}.",
+    "end": "Dropped at {place}.",
+    "cancel": "Drag canceled.",
+    "noPlace": "Choose an available drop spot.",
+    "trash": "the block palette (delete)",
+    "before": "the spot before Block {order}",
+    "after": "the spot after Block {order}",
+    "inside": "the spot inside Block {order}"
   }
 }

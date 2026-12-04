@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest'
-import { addBlock, countBlocks, MAX_PROGRAM_BLOCKS, moveBlock } from './program'
+import { describe, expect, it } from 'vitest'
+import { FunctionProgram, addBlock, countBlocks, MAX_PROGRAM_BLOCKS, moveBlock } from './program'
 import type { Program } from './types'
 
 it('반복 몸체를 포함해 10개까지 추가하고 초과하는 트리 추가를 거부한다', () => {
@@ -30,4 +30,39 @@ it('Program owns its tree and returns independent immutable edits', async () => 
   const output = edited.toBlocks(); output[0].id = 'outside'
   expect(edited.find('r')).toEqual([0])
   expect(edited.remove([0, 0]).count()).toBe(1)
+})
+
+describe('document placement', () => {
+  it('moves by ID between branches and roots, preserving ownership and rejecting cycles', () => {
+    const model = new FunctionProgram({
+      main: [
+        { id: 'first', type: 'forward' },
+        { id: 'choice', type: 'if', condition: 'blockedAhead', body: [{ id: 'turn', type: 'turnLeft' }], else: [] },
+        { id: 'last', type: 'turnRight' },
+      ],
+      functions: [{ id: 'fn', icon: 'star', body: [] }],
+    })
+    expect(model.moveTo('choice', { parentId: 'choice', alternative: true }, 0)).toBe(model)
+    expect(model.moveTo('first', { parentId: 'choice', alternative: true }, 1)).toBe(model)
+    expect(model.moveTo('first', {}, 1)).toBe(model)
+    const branch = model.moveTo('first', { parentId: 'choice', alternative: true }, 0)
+    expect(branch.toDocument().main[0]).toMatchObject({ id: 'choice', else: [{ id: 'first' }] })
+    const fn = branch.moveTo('first', { functionId: 'fn' }, 0)
+    expect(fn.toDocument().functions[0].body).toEqual([{ id: 'first', type: 'forward' }])
+    expect(fn.moveTo('first', {}, 2).toDocument().main.map(block => block.id)).toEqual(['choice', 'last', 'first'])
+    expect(model.toDocument().main.map(block => block.id)).toEqual(['first', 'choice', 'last'])
+    expect(model.moveTo('first', {}, 3).toDocument().main.map(block => block.id)).toEqual(['choice', 'last', 'first'])
+  })
+
+  it('inserts at a gap and rejects missing parents, missing else and duplicate IDs', () => {
+    const item = { id: 'new', type: 'turnLeft' } as const
+    const model = new FunctionProgram({
+      main: [{ id: 'choice', type: 'if', condition: 'blockedAhead', body: [{ id: 'step', type: 'forward' }] }],
+      functions: [],
+    })
+    expect(model.addAt(item, { parentId: 'choice' }, 0).toDocument().main[0]).toMatchObject({ body: [item, { id: 'step' }] })
+    expect(model.addAt(item, { parentId: 'choice', alternative: true }, 0)).toBe(model)
+    expect(model.addAt(item, { parentId: 'missing' }, 0)).toBe(model)
+    expect(model.addAt({ ...item, id: 'step' }, {}, 0)).toBe(model)
+  })
 })

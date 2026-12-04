@@ -173,3 +173,58 @@
 @media (max-width: 700px) {
   .play-page .workspace .block-while > :is(.block-symbol, .sensor-icon) { top: 10px; width: 15px; height: 15px; }
 }
+
+.editor { --drop-ink: #2459bd; }
+.theme-sketchbook :is(.editor, .drag-preview) { --drop-ink: #a83b1b; }
+.theme-train :is(.editor, .drag-preview) { --drop-ink: #155c49; }
+.theme-handheld :is(.editor, .drag-preview) { --drop-ink: #ffd166; }
+
+.editor .workspace button.empty-repeat {
+  display: grid;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 2px;
+  background: transparent;
+  color: inherit;
+  border-color: var(--drop-ink);
+}
+.editor button.empty-repeat[aria-pressed="true"] { background: color-mix(in srgb, var(--drop-ink) 18%, transparent); }
+.editor button.empty-repeat:focus-visible { outline: 3px solid var(--drop-ink); outline-offset: -4px; }
+.drop-slot { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.drop-before { left: 0; right: 50%; }
+.drop-after { right: 0; left: 50%; }
+.block-tile:has(.drop-inside) .drop-before { right: 75%; }
+.block-tile:has(.drop-inside) .drop-after { left: 75%; }
+.drop-inside { left: 25%; right: 25%; }
+.drop-before[data-drop-over] { border-left: 4px solid var(--drop-ink); }
+.drop-after[data-drop-over] { border-right: 4px solid var(--drop-ink); }
+.drop-inside[data-drop-over], .editor [data-drop-over]:not(.drop-slot) {
+  outline: 3px solid var(--drop-ink);
+  outline-offset: -3px;
+  background-color: color-mix(in srgb, var(--drop-ink) 18%, transparent);
+}
+.editor .palette[data-drop-over] { outline-style: dashed; }
+.editor [data-dragging] { opacity: .45; }
+.editor :is(.palette button, .block-tile):enabled { cursor: grab; }
+.drag-preview {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #fffdf7;
+  color: #292524;
+  border: 2px solid var(--drop-ink, #2459bd);
+  border-radius: 8px;
+  box-shadow: 0 6px 12px #15151540;
+  pointer-events: none;
+  overflow: hidden;
+}
+.drag-preview .block-symbol svg { width: 24px; height: 24px; }
+.drag-preview :is(.repeat-ribbon, .sensor-icon) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .editor :is(.drop-slot, [data-drop-over], [data-dragging]), .drag-preview { transition: none; animation: none; }
+}
+
+.editor .palette button[aria-disabled="true"]:enabled { opacity: .6; }

@@ -1,5 +1,5 @@
-import type { Block, Condition, Program as BlockTree } from './types'
-import { createBlock, findBlockPath, hasBody, blockAt, cloneBlock } from './editor'
+import type { Block, Condition, ProgramDocument, Program as BlockTree } from './types'
+import { createBlock, findBlockPath, hasBody, blockAt, cloneBlock, listAt } from './editor'
 
 export const MAX_PROGRAM_BLOCKS = 10
 
@@ -252,6 +252,17 @@ export function validDocument(value: unknown, palette?: Block['type'][], allowVa
   return list(value.main, 1, false) && value.functions.every(fn => list(fn.body, 1, true, fn.param === true))
 }
 
+export type InsertionTarget = { functionId?: string; parentId?: string; alternative?: boolean }
+
+function insertionPath(root: BlockTree, target: InsertionTarget): number[] | undefined {
+  if (target.parentId === undefined) return target.alternative ? undefined : []
+  const path = findBlockPath(root, target.parentId)
+  const parent = path && blockAt(root, path)
+  if (!path || !parent || !hasBody(parent)) return
+  if (!target.alternative) return path
+  if (parent.type === 'if' && parent.else) return [...path, -1]
+}
+
 /** Immutable doc edits share the same tree operations for main and function bodies. */
 export class FunctionProgram {
   private readonly doc: import('./types').ProgramDocument
@@ -311,6 +322,51 @@ export class FunctionProgram {
   add(block: Block, parent: number[] = [], fn?: string) { return this.edit(body => Program.addBlock(body, structuredClone(block), parent), fn) }
   remove(path: number[], fn?: string) { return this.edit(body => Program.deleteBlock(body, path), fn) }
   move(path: number[], direction: 'up' | 'down', fn?: string) { return this.edit(body => Program.moveBlock(body, path, direction), fn) }
+  private replaceRoot(doc: ProgramDocument, body: BlockTree, fn?: string): ProgramDocument {
+    return fn === undefined ? { ...doc, main: body }
+      : { ...doc, functions: doc.functions.map(def => def.id === fn ? { ...def, body } : def) }
+  }
+  private insert(doc: ProgramDocument, block: Block, target: InsertionTarget, index: number): FunctionProgram {
+    const root = target.functionId === undefined ? doc.main : doc.functions.find(def => def.id === target.functionId)?.body
+    const path = root && insertionPath(root, target)
+    if (!root || !path || !Number.isInteger(index) || index < 0 || index > listAt(root, path).length) return this
+    const body = updateList(root, path, list => [...list.slice(0, index), block, ...list.slice(index)])
+    const next = this.replaceRoot(doc, body, target.functionId)
+    if (!validDocument(next)) return this
+    const model = new FunctionProgram(next)
+    return model.count() <= MAX_PROGRAM_BLOCKS ? model : this
+  }
+  addAt(block: Block, target: InsertionTarget, index: number): FunctionProgram {
+    return this.insert(this.doc, block, target, index)
+  }
+  private locate(id: string) {
+    for (const [functionId, root] of [[undefined, this.doc.main] as const, ...this.doc.functions.map(fn => [fn.id, fn.body] as const)]) {
+      const path = findBlockPath(root, id)
+      if (path) return { functionId, root, path }
+    }
+  }
+  /** Index identifies a destination gap before the source is removed. */
+  moveTo(id: string, target: InsertionTarget, index: number): FunctionProgram {
+    const source = this.locate(id)
+    if (!source) return this
+    const block = blockAt(source.root, source.path)!
+    if (target.parentId !== undefined && findBlockPath([block], target.parentId)) return this
+    if (source.functionId === target.functionId) {
+      const path = insertionPath(source.root, target)
+      const [parent, from] = splitPath(source.path)
+      if (!path || !Number.isInteger(index) || index > listAt(source.root, path).length) return this
+      if (parent.length === path.length && parent.every((part, i) => part === path[i])) {
+        if (index === from || index === from + 1) return this
+        if (index > from) index--
+      }
+    }
+    return this.insert(this.replaceRoot(this.doc, Program.deleteBlock(source.root, source.path), source.functionId), block, target, index)
+  }
+  removeById(id: string): FunctionProgram {
+    const source = this.locate(id)
+    if (!source) return this
+    return new FunctionProgram(this.replaceRoot(this.doc, Program.deleteBlock(source.root, source.path), source.functionId))
+  }
   duplicate(path: number[], fn?: string): FunctionProgram {
     const body = fn ? this.doc.functions.find(def => def.id === fn)?.body : this.doc.main
     if (!body) throw new Error('Unknown function')
