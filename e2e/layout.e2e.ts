@@ -35,7 +35,7 @@ const layoutCases: { name: string, stage: number, world: World, switchTo?: World
 ]
 
 for (const c of layoutCases) test.describe(`@layout ${c.name}`, () => {
-  test('블록을 상한까지(반복 포함) 채워도 맵·팔레트·실행 버튼이 스크롤 없이 보이고, 겹치거나 잘리지 않는다', async ({ page }, info) => {
+  test(`${c.switchTo ? '@smoke ' : ''}블록을 상한까지(반복 포함) 채워도 맵·팔레트·실행 버튼이 스크롤 없이 보이고, 겹치거나 잘리지 않는다`, async ({ page }, info) => {
     const g = await startIn(page, c.stage, c.switchTo)
     await expect(page.locator(`.theme-${c.world}`)).toBeVisible()
     for (const program of c.programs) await g.build(program)

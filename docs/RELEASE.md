@@ -48,7 +48,7 @@
 ## 새 버전 내기 (git flow)
 
 1. `develop`에서 `release/<버전>` 브랜치를 만들고 CHANGELOG.md·package.json `version`을 올립니다.
-2. `npm run verify`, `npm run e2e`, `npm run e2e:prod` 통과를 확인합니다.
+2. [테스트 안내](TESTING.md)에 따라 `npm run verify`, 전체 E2E(`npm run e2e`), `npm run e2e:prod` 통과를 확인합니다.
 3. `release/<버전>`을 `master`와 `develop`에 병합하고 `master`에 `v<버전>` 태그를 붙입니다.
 4. `git push origin master develop release/<버전> v<버전>` — 2026-11-26부터 전체 검증(verify·e2e·e2e:prod)을 통과한 버전은 Claude가 직접 push합니다(`.claude/settings.json`, CLAUDE.md 5절). 그 전에는 사람이 실행했습니다.
 
