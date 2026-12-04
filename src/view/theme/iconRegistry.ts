@@ -1,4 +1,4 @@
-import type { Block } from '../../model/types'
+import type { Block, Stage } from '../../model/types'
 
 const outline = {
   viewBox: '0 0 24 24',
@@ -55,8 +55,47 @@ export const defaultBlockIcons = {
   repeat: 'lucide-repeat-2',
 } as const satisfies Partial<Record<Block['type'], keyof typeof iconRegistry>>
 
-export function getDefaultBlockIcon(name: string) {
-  if (Object.hasOwn(defaultBlockIcons, name)) {
-    return iconRegistry[defaultBlockIcons[name as keyof typeof defaultBlockIcons]]
+type RegisteredBlock = keyof typeof defaultBlockIcons
+
+const worldBlockIcons = {
+  sketchbook: defaultBlockIcons,
+  train: defaultBlockIcons,
+  handheld: defaultBlockIcons,
+} satisfies Record<Stage['world'], Record<RegisteredBlock, keyof typeof iconRegistry>>
+
+const sketchbookStrokes = {
+  forward: '#236bb3',
+  turnLeft: '#287a36',
+  turnRight: '#287a36',
+  repeat: '#b44320',
+} satisfies Record<RegisteredBlock, string>
+
+type IconStyle = {
+  strokes?: Record<RegisteredBlock, string>
+  strokeWidth?: number
+  strokeLinecap?: 'round' | 'square'
+  strokeLinejoin?: 'round' | 'miter'
+}
+
+const worldIconStyles = {
+  sketchbook: { strokes: sketchbookStrokes },
+  train: { strokeWidth: 2.5 },
+  handheld: { strokeLinecap: 'square', strokeLinejoin: 'miter' },
+} satisfies Record<Stage['world'], IconStyle>
+
+export function getBlockIcon(name: string, world?: string) {
+  if (!Object.hasOwn(defaultBlockIcons, name)) return
+
+  const block = name as RegisteredBlock
+  const knownWorld = world && Object.hasOwn(worldBlockIcons, world) ? world as Stage['world'] : undefined
+  const icons = knownWorld ? worldBlockIcons[knownWorld] : defaultBlockIcons
+  const style: IconStyle = knownWorld ? worldIconStyles[knownWorld] : {}
+  const icon = iconRegistry[icons[block]]
+  return {
+    ...icon,
+    stroke: style.strokes?.[block] ?? icon.stroke,
+    strokeWidth: style.strokeWidth ?? icon.strokeWidth,
+    strokeLinecap: style.strokeLinecap ?? icon.strokeLinecap,
+    strokeLinejoin: style.strokeLinejoin ?? icon.strokeLinejoin,
   }
 }
