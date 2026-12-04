@@ -87,7 +87,7 @@ test.describe('실수가 많은 사용자', () => {
     expect(await g.blockCount()).toBe(3)
   })
 
-  test('한 단계를 끝까지 계속 눌러도 깨지지 않고 결과가 나온다', async ({ page }) => {
+  test('@smoke 한 단계를 끝까지 계속 눌러도 깨지지 않고 결과가 나온다', async ({ page }) => {
     const g = new Game(page)
     await g.fresh(); await g.start()
     await g.build('F F')
@@ -100,7 +100,7 @@ test.describe('실수가 많은 사용자', () => {
     await expect(g.dialog, '완료 도장(T84-6)').toContainText('해냈어요')
   })
 
-  test('재생 도중 새로고침해도 만든 코드가 그대로 있고 오류가 없다', async ({ page }) => {
+  test('@smoke 재생 도중 새로고침해도 만든 코드가 그대로 있고 오류가 없다', async ({ page }) => {
     const g = new Game(page)
     await g.fresh(); await g.start()
     await g.build('F L F R')

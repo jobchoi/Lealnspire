@@ -8,7 +8,7 @@ const stageIds = [...Array.from({ length: 8 }, (_, i) => String(i + 1)), ...Arra
 // Editor.test.browser.ts, against the development server. This mounts the real app;
 // the hook harness in Editor.interaction.test.tsx remains a separate unit check.
 for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'train', 'handheld']) for (const viewport of [{ width: 375, height: 667 }, { width: 360, height: 560 }]) {
-  test(`${locale} ${world} ${viewport.width}: mounted function editing follows the insertion tab`, async ({ page }) => {
+  test(`${locale === 'ko' && world === 'sketchbook' && viewport.width === 360 ? '@smoke ' : ''}${locale} ${world} ${viewport.width}: mounted function editing follows the insertion tab`, async ({ page }) => {
     const strings = locale === 'ko' ? ko : en
     const t = (key: string, params: Record<string, string | number> = {}) => {
       const value = key.split('.').reduce<unknown>((value, part) => (value as Record<string, unknown>)[part], strings)

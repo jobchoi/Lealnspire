@@ -15,6 +15,8 @@ npm run verify  # lint → Vitest → TypeScript 검사·Vite build
 npm run e2e     # Playwright 사용자 시나리오, 개발 서버 자동 시작
 ```
 
+평소 검사와 릴리스 검증 범위는 [테스트 안내](TESTING.md)를 따릅니다.
+
 Node 22 권장(.nvmrc), npm 사용. 실행 환경은 README.md, 설계 상세는 ARCHITECTURE.md.
 E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 한 검증은 미검증으로 보고합니다.
 

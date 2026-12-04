@@ -1,5 +1,13 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-04 (오후) — T93 E2E 범위 나누기, T92·T94 기획 문서, PM 세션 안내 (구현·기획 Codex/GPT, 검증·정리 Claude)
+
+- 사용자 결정: 개발·화면 다듬기는 큰 화면(1280×720) 기준, 휴대폰은 360px 이상 깨지지 않을 정도·다듬기는 뒤로. 휴대폰 E2E는 평소 핵심만, 릴리스 때 전체(추천안)
+- T93(Codex): `npm run e2e:quick`(`playwright.quick.config.ts`, 휴대폰 프로젝트는 `@smoke`만) — 321건(데스크톱 299 + phone 11 + small-phone 11), 전체 730건 불변. `docs/TESTING.md` 신설, CLAUDE.md·AGENTS.md·RELEASE.md·PROJECT_MAP.md 링크. 검증: quick 306 통과·15 시간 초과(PC 부하 평균 7, VS Code·Chrome 등) → 4개 파일 단독 30/30
+- T92·T94(GPT 읽기 전용 기획): 문서를 `docs/design/`에 보관. Claude 확인 — T92 라이선스는 모두 '확인 필요' 표시, T94는 기존 작품 고유 용어 없음
+- 블로그: #8 사실 검토 6곳 반영 확인 → Blogger 발행은 블로그 세션·사용자 승인. 블로그 프로젝트 GitHub 업로드·API 문서화는 블로그 세션에 위임(보안 점검 먼저)
+- 작업 흐름 정리(사용자 요청): PM 세션 신설 안내 작성 — PM은 `~/workspace/lealnspire-pm`(백로그·결정·지시서 소유, 다음 ID T95), 이 세션은 지시 실행·기록. 지시·보고는 블로그와 같은 파일+신호 방식
+
 ## 2026-12-04 — T85 이동 블록 기호 교체, v1.27.0 릴리스·파이 배포, 블로그 연계 (결정 사용자, 구현 Codex, 검증·QC·배포 Claude, 회사 PC)
 
 - T85 1차(Codex): 기호 등록부 `src/view/theme/iconRegistry.ts`(블록 종류 → 기호 id, 출처·라이선스), THIRD_PARTY_NOTICES.md, 홈 '오픈소스 출처'. QC에서 발견: 모든 스테이지가 3월드 테마라 기본 테마 기호는 화면에 안 보임(지시서 작성 전 사용처 확인 누락 — 내 실수) → 사용자 결정 (가) 3월드 그대로 적용

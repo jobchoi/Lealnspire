@@ -36,7 +36,7 @@ async function drag(page: Page, from: Locator, to: Locator, touch: boolean, frac
 }
 
 test.describe('블록 끌어 놓기 @layout', () => {
-  test('빈 반복에 추가, 안팎 이동, 삭제 및 되돌리기', async ({ page, hasTouch }) => {
+  test('@smoke 빈 반복에 추가, 안팎 이동, 삭제 및 되돌리기', async ({ page, hasTouch }) => {
     const game = new Game(page)
     await game.fresh()
     await game.start()
@@ -66,7 +66,7 @@ test.describe('블록 끌어 놓기 @layout', () => {
   })
 
   for (const [world, name] of [['train', '기차 마을 월드로 바꾸기'], ['handheld', '나의 게임기 월드로 바꾸기']]) {
-    test(`${world} 월드에서 빈 몸체에 놓기`, async ({ page, hasTouch }, info) => {
+    test(`${world === 'train' ? '@smoke ' : ''}${world} 월드에서 빈 몸체에 놓기`, async ({ page, hasTouch }, info) => {
       if (info.project.name === 'phone') await page.setViewportSize({ width: 390, height: 667 })
       const game = new Game(page)
       await game.fresh()
