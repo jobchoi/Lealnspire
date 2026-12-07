@@ -59,7 +59,7 @@ test.describe('영어 화면', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
 
-  for (const world of ['Crayon Sketchbook', 'Train Town', 'Pocket Console']) {
+  for (const world of ['Crayon Sketchbook', 'Space Adventure', 'Sea Voyage', 'Pocket Console']) {
     test(`@layout 영어 ${world}: 버튼 글자가 잘리거나 한 글자씩 쪼개지지 않는다`, async ({ page }) => {
       await page.goto('/?lang=en')
       await page.evaluate(() => localStorage.setItem('lealnspire.progress', JSON.stringify({ version: 1, stages: { 1: { completed: true, bestStars: 3, lastProgram: [{ id: 'a', type: 'forward' }, { id: 'r', type: 'repeat', count: 3, body: [{ id: 'b', type: 'turnLeft' }] }] } } })))

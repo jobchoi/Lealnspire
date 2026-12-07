@@ -79,7 +79,7 @@ test.describe('7단원 매개변수', () => {
 })
 
 /** T60 QC: 7단원 배치 — 세 월드 × 1280/375/360. u7-3(미리 놓인 코드)에서 함수 패널을 보이게 한 상태 */
-const worlds = ['크레용 스케치북', '기차 마을', '나의 게임기']
+const worlds = ['크레용 스케치북', '우주 탐험', '바다 항해', '나의 게임기']
 for (const world of worlds) {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 667 }, { width: 360, height: 560 }]) {
     test(`@layout ${world} ${viewport.width}: 7단원 배치(맵 크기, 값 받기 버튼, 호출 타일 글자, 팔레트 겹침)`, async ({ page }) => {

@@ -73,7 +73,7 @@ test.describe('8단원 반환값', () => {
 })
 
 /** 8단원 배치·대비 — 세 월드 × 1280/375/360 */
-const worlds = ['크레용 스케치북', '기차 마을', '나의 게임기']
+const worlds = ['크레용 스케치북', '우주 탐험', '바다 항해', '나의 게임기']
 for (const world of worlds) {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 667 }, { width: 360, height: 560 }]) {
     test(`@layout ${world} ${viewport.width}: 8단원 배치(맵 크기, 타일 글자, 팔레트 겹침, 대비)`, async ({ page }) => {
