@@ -39,7 +39,7 @@
 .theme-sketchbook .repeat-frame::before { content:''; position:absolute; inset:0; pointer-events:none; border-left:4px solid #e4572e; border-right:4px solid #e4572e; border-radius:18px; filter:url(#sketchbook-rough); }
 .theme-sketchbook .block-repeat .block-symbol { display:none; }
 .theme-sketchbook .block-repeat strong { font:32px 'Gamja Flower'; color:#a83b1b; }
-.theme-sketchbook button:not(.block-tile):not(.run-button):not(.palette button) { background:#fffdf5; border:2px solid #a49a87; border-radius:45% 8% 20% 6% / 8% 20% 8% 20%; box-shadow:2px 3px #0001; }
+.theme-sketchbook button:where(:not(.ui-button)):not(.block-tile):not(.run-button):not(.palette button) { background:#fffdf5; border:2px solid #a49a87; border-radius:45% 8% 20% 6% / 8% 20% 8% 20%; box-shadow:2px 3px #0001; }
 .theme-sketchbook .execution-controls { background:transparent; }
 .theme-sketchbook .run-button { clip-path:polygon(0 12%,88% 0,100% 50%,88% 100%,0 88%); background:#287a36; border:0; border-radius:0; font-family:'Gamja Flower'; filter:url(#sketchbook-rough); }
 .theme-sketchbook .run-button .control-symbol { display:none; }

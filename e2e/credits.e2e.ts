@@ -4,7 +4,7 @@ for (const { locale, title, closeName } of [
   { locale: 'ko', title: '오픈소스 출처', closeName: '닫기' },
   { locale: 'en', title: 'Open-source credits', closeName: 'Close' },
 ]) {
-  test(`@layout ${locale} 홈에서 오픈소스 출처를 열고 닫는다`, async ({ page }, info) => {
+  test(`@layout ${locale === 'ko' ? '@smoke ' : ''}${locale} 홈에서 오픈소스 출처를 열고 닫는다`, async ({ page }, info) => {
     const game = new Game(page)
     await page.goto(`/?lang=${locale}`)
     const trigger = game.button(title)

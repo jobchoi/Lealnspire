@@ -137,7 +137,7 @@ for (const [index, expected] of [35, 35, 59].entries()) it(`exhausts all common 
     }
   }
   expect(seen.size).toBe(expected)
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 it('return-free palette programs emit a map-independent motion stream', () => {
   // A starts at 1 on both maps; only return may read the map. With no if/while,
   // all assignments, inputs, numeric/A/◆ repeats, and statement calls are deterministic.

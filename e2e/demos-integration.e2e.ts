@@ -91,7 +91,7 @@ test('키보드만: Tab이 시범 창 안에서만 돌고, Shift+Tab도 되며, 
   await expect(trigger).toBeFocused()
 })
 
-test('처음 온 아이: 2번에서 회전 시범을 본 뒤 직접 풀면 성공하고, 다시 와도 버튼이 강조되지 않는다', async ({ page }) => {
+test('@smoke 처음 온 아이: 2번에서 회전 시범을 본 뒤 직접 풀면 성공하고, 다시 와도 버튼이 강조되지 않는다', async ({ page }) => {
   const g = new Game(page)
   await g.fresh()
   await openStage(page, g, '2')

@@ -97,7 +97,7 @@ it('has no if-free shortcut with at most four blocks and repeat nesting up to tw
   // Bound deterministic work rather than wall time under parallel test load.
   expect(testedBySize).toEqual(expectedBySize)
   expect(tested).toBeLessThanOrEqual(144229)
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 it('edits and clones mixed child lists with fresh IDs and independent ownership', () => {
   const tree = [iff([loop([f]), r])]

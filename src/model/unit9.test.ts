@@ -100,7 +100,7 @@ it('exhausts the unit 9 palette without on (F/L/R, sequence, repeat 2-10, empty 
     // Once main ends it cannot move again, even after a signal opens a door.
     expect(run(stage, []).result).toBe('unfinished')
   }
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 it('rejects nested/duplicate/unknown connections and isolates v2 corruption while retaining progress', () => {
   const stage = unit9Stages[0]
   const good: ProgramDocument = { main: stage.solution, functions: [] }

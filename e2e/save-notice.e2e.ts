@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 const failNotice = '기록을 저장하지 못했어요'
 const resultLine = '이 기기에는 기록이 저장되지 않았어요'
 
-test('정상 저장: 풀고 성공해도 저장 실패 안내가 없다', async ({ page }) => {
+test('@smoke 정상 저장: 풀고 성공해도 저장 실패 안내가 없다', async ({ page }) => {
   const g = new Game(page)
   await g.fresh(); await g.start()
   await g.build('F F')

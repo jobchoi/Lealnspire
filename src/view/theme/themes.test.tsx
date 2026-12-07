@@ -67,14 +67,14 @@ it.each([
 ] as const)('renders the registered %s artwork with each world style', (block, id, sketchbookStroke) => {
   for (const world of worlds) {
     const html = renderToString(themes[world].blockSymbol(block))
-    const { paths } = iconRegistry[id]
+    const { paths } = iconRegistry[block === 'forward' && (world === 'space' || world === 'sea') ? world === 'space' ? 'tabler-rocket' : 'tabler-sailboat' : id]
     expect(html).toContain('viewBox="0 0 24 24"')
     expect(html).toContain('fill="none"')
     expect(html).toContain('aria-hidden="true"')
     expect(html.match(/<path /g)).toHaveLength(paths.length)
     for (const path of paths) expect(html).toContain(`d="${path}"`)
     expect(html).toContain(`stroke="${world === 'sketchbook' ? sketchbookStroke : 'currentColor'}"`)
-    expect(html).toContain(`stroke-width="${world === 'train' ? 2.5 : 2}"`)
+    expect(html).toContain(`stroke-width="${2}"`)
     expect(html).toContain(`stroke-linecap="${world === 'handheld' ? 'square' : 'round'}"`)
     expect(html).toContain(`stroke-linejoin="${world === 'handheld' ? 'miter' : 'round'}"`)
     expect(html).not.toContain('filter=')
@@ -91,7 +91,7 @@ it('retains the original crayon filter and train engine', () => {
 })
 it('draws exactly one island tile per stage cell and reserves margins around the entire map', () => {
   for (const stage of stages) {
-    const html = renderToString(<Board stage={stage} theme={themes.train} />)
+    const html = renderToString(<Board stage={stage} theme={themes.space} />)
     expect(html.match(/M0-20 40 0 0 20-40 0Z/g)).toHaveLength(stage.grid.length * stage.grid[0].length)
     expect(html).toContain(`viewBox="0 0 ${(stage.grid.length + stage.grid[0].length)*40+48} ${(stage.grid.length + stage.grid[0].length)*20+120}"`)
     for (let y = 0; y < stage.grid.length; y++) {
@@ -111,7 +111,7 @@ it('renders LCD brick and scanline patterns and the original pixel flag', () => 
 })
 
 it('keeps every enclosing repeat ribbon on nested tiles', () => {
-  const html = renderToString(<Editor theme={themes.train} program={[{ id:'outer', type:'repeat', count:2, body:[{ id:'f', type:'forward' }, { id:'inner', type:'repeat', count:3, body:[{ id:'l', type:'turnLeft' }] }, { id:'r', type:'turnRight' }] }]} onChange={() => {}} />)
+  const html = renderToString(<Editor theme={themes.space} program={[{ id:'outer', type:'repeat', count:2, body:[{ id:'f', type:'forward' }, { id:'inner', type:'repeat', count:3, body:[{ id:'l', type:'turnLeft' }] }, { id:'r', type:'turnRight' }] }]} onChange={() => {}} />)
   expect(html.match(/data-ribbon-depth="1"/g)).toHaveLength(5)
   expect(html.match(/data-ribbon-depth="2"/g)).toHaveLength(2)
 })

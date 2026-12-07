@@ -25,6 +25,31 @@ describe('화면 렌더링', () => {
     for (const stage of [...unit2Stages, ...unit3Stages, ...unit4Stages, ...unit5Stages, ...unit6Stages, ...unit7Stages, ...unit8Stages, ...unit9Stages, ...unit10Stages, ...unit11Stages, ...unit12Stages]) store.completeStage(stage.id, 3, [])
     expect(home()).not.toContain(t('continue'))
   })
+  it('홈의 주 행동은 신규 시작에서 진행 중 이어하기로 전환하고 완주 후 시작으로 돌아간다', () => {
+    const store = createProgressStore()
+    const home = () => renderToString(<HomePage progress={store.getProgress()} onStart={noop} onContinue={noop} onList={noop} onLearning={noop} onFactory={noop} />)
+    const primary = () => [...home().matchAll(/<button class="ui-button ui-button--primary"[^>]*>(.*?)<\/button>/g)].map(match => match[1])
+    expect(primary()).toEqual([t('start')])
+    expect(home()).toContain('home-navigation')
+    expect(home()).toContain('learning-entry ui-button ui-button--secondary')
+    expect(home()).toContain('factory-entry ui-button ui-button--secondary')
+    store.saveProgram('1', [])
+    expect(primary()).toEqual([t('continue')])
+    expect(home()).toContain(`class="ui-button ui-button--secondary" type="button">${t('start')}</button>`)
+    for (const stage of allStages) store.completeStage(stage.id, 3, [])
+    expect(primary()).toEqual([t('start')])
+  })
+  it('목록·기록 대화상자의 공통 역할과 기존 접근성 이름을 유지한다', () => {
+    const list = renderToString(<StageSelectPage progress={createProgressStore().getProgress()} onSelect={noop} onHome={noop} onReview={noop} />)
+    expect(list).toContain('class="ui-actions"')
+    expect(list).toContain('review-toggle ui-button ui-button--secondary ui-button--compact')
+    expect(list).toContain(`aria-label="${t('learning.review')}:`)
+    const dialog = renderToString(<RecordDialog confirm onClose={noop} onCancel={noop} onConfirm={noop} onClear={noop} />)
+    expect(dialog).toContain('playback-controls ui-actions ui-actions--dialog')
+    expect(dialog).toContain(`class="ui-button ui-button--danger" type="button">${t('privacy.erase')}</button>`)
+    expect(dialog).toContain(`class="ui-button ui-button--secondary" type="button">${t('privacy.cancel')}</button>`)
+    expect(dialog).toContain('aria-labelledby="privacy-title"')
+  })
   it('정규 8개와 보너스 2개 카드, 잠김, 최고 별을 표시하고 이전 완료 시 다음 카드가 열린다', () => {
     const store = createProgressStore()
     const list = () => renderToString(<StageSelectPage progress={store.getProgress()} onSelect={noop} onHome={noop} />)
@@ -100,11 +125,11 @@ it('renders each requested hint with map emphasis across all worlds', () => {
     expect(page()).toContain('aria-expanded="false"')
     expect(page()).toContain('class="stage-goal"')
   }
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 
 it('shows loop iterations during playback and clears them after leaving a loop or resetting', () => {
-  for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+  for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
     const stage = { ...stages[0], world }
     const store = createProgressStore()
     let tick: (() => void) | undefined
@@ -138,7 +163,7 @@ it('shows loop iterations during playback and clears them after leaving a loop o
 })
 
 it('keeps the final loop iteration through results and dismiss, clearing it on reset, edit, selection or replay', () => {
-  for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+  for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
     for (const success of [false, true]) {
       const stage = { ...stages[0], world }
       const store = createProgressStore()
@@ -319,7 +344,7 @@ it('renders unit 5 values, variable controls and range failures in both locales 
   try {
     for (const locale of ['ko', 'en']) {
       i18n.locale = locale
-      for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+      for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
         const stage = { ...unit5Stages[2], world }
         const store = createProgressStore()
         const game = new GameController(stage, store)
@@ -379,7 +404,7 @@ it('renders unit 8 return transfer, sensor observation, skipped blocks and compl
       i18n.locale = locale
       const store = createProgressStore()
       expect(renderToString(<StageSelectPage progress={store.getProgress()} onSelect={noop} onHome={noop} />)).toContain(t('unit8'))
-      for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+      for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
         const stage = { ...unit8Stages[2], world }
         const game = new GameController(stage, store)
         game.edit({ main: stage.solution, functions: stage.solutionFunctions! })
@@ -402,7 +427,7 @@ it('renders unit 8 return transfer, sensor observation, skipped blocks and compl
 it('renders signal scenarios, locks, dispatch, unconnected notices and unit9 completion in ko/en × three worlds', () => {
   const original = i18n.locale
   try {
-    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       i18n.locale = locale
       const store = createProgressStore()
       const stage = { ...unit9Stages[1], world }
@@ -435,7 +460,7 @@ it('renders signal scenarios, locks, dispatch, unconnected notices and unit9 com
 
 it('renders indices/values, distinct pointers, index errors and unit10 completion in ko/en × three worlds', () => {
   try {
-    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       i18n.locale = locale
       const store = createProgressStore()
       const stage = { ...unit10Stages[0], world }
@@ -471,7 +496,7 @@ it('renders indices/values, distinct pointers, index errors and unit10 completio
 
 it('renders search comparison, found/unseen cells, repair cause and completion in ko/en × three worlds', () => {
   try {
-    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       i18n.locale = locale
       const store = createProgressStore()
       const stage = { ...unit11Stages[1], world }
@@ -524,7 +549,7 @@ it('renders synthesis as unit12 in both locales and every world, with course com
   const store = createProgressStore()
   for (const locale of ['ko', 'en'] as const) {
     i18n.locale = locale
-    for (const stage of unit12Stages) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const stage of unit12Stages) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       const rendered = renderToString(<PlayPage stage={{ ...stage, world }} progressStore={store} onList={noop} onNext={noop} lastStage={stage.id === 'u12-3'} />)
       expect(rendered).toContain(`aria-label="${t('unit12')}"`)
       expect(rendered).not.toContain('course-completion')
@@ -563,7 +588,7 @@ it('T74 renders both focus steps for all stages without changing editor or progr
   try {
     for (const locale of ['ko', 'en']) {
       i18n.locale = locale
-      for (const stage of allStages) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+      for (const stage of allStages) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
         const store = createProgressStore()
         const themed = { ...stage, world }
         const controller = new GameController(themed, store)

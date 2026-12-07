@@ -7,7 +7,7 @@ export default defineConfig({
   outputDir: 'e2e-results',
   fullyParallel: true,
   // T62: 기본(코어 절반=10)에서는 개발 서버 부하로 매번 다른 테스트 1~3개가 시간 초과 → 6으로 제한(재시도로 숨기지 않음)
-  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : 6,
+  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : 2, // 사용자 2026-12-07: 한 작업만 할 때는 2개면 충분(필요하면 E2E_WORKERS로 올림)
   retries: 0,
   reporter: [['list']],
   use: {

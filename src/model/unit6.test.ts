@@ -93,7 +93,7 @@ function search(stage: Stage, atoms: number[], limit: number) {
 for (const stage of puzzles.slice(1)) it(`${stage.id}: exhaust programs through four blocks with restricted atoms`, () => {
   const result = search(stage, stage.id === 'u6-2' ? [0] : [0, 3, 1], 4)
   expect(result).toEqual(({ 'u6-2': { transforms: 1466, work: 12936 }, 'u6-3': { transforms: 14334, work: 129582 }, 'u6-4': { transforms: 14399, work: 129735 } } as Record<string, typeof result>)[stage.id])
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 it('unlocks sequentially and isolates logic code by stage when restoring', async () => {
   const { ProgressRepository, progressV4Key, isUnlocked } = await import('./ProgressRepository')

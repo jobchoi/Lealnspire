@@ -155,6 +155,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 667 
       await page.goto('/')
       await g.press(g.button('스테이지 목록'))
       await g.press(page.locator('.stage-card').nth(index))
+      await expect(page.locator('.run-button'), 'T96 지연 로드: 게임 화면이 뜬 뒤 확인').toBeVisible()
       if (!(await trigger(page).count())) { problems.push(`${id}(${demo}): 시범 버튼 없음`); continue }
       await g.press(trigger(page))
       const dialog = page.getByRole('dialog')

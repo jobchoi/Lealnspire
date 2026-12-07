@@ -610,3 +610,14 @@ describe('T84-7 factory project saves', () => {
     expect(storage.getItem(projectsKey)).toBe(JSON.stringify(store.getProjects()))
   })
 })
+
+it('restores completed stages, stars and nested/function code after the world reassignment', () => {
+  const reassigned = allStages.filter(stage => stage.world === 'space' || stage.world === 'sea')
+  const storage = fakeStorage()
+  storage.setItem(progressV2Key, JSON.stringify({ version: 2, stages: Object.fromEntries(reassigned.map(stage => [stage.id, { completed: true, bestStars: 3, lastProgram: { main: stage.solution, functions: stage.solutionFunctions ?? [] } }])) }))
+  const restored = createProgressStore(storage)
+  for (const stage of reassigned) {
+    expect(restored.getProgress().stages[stage.id]).toMatchObject({ completed: true, bestStars: 3 })
+    expect(restored.getDocument(stage)).toEqual({ main: stage.solution, functions: stage.solutionFunctions ?? [] })
+  }
+})

@@ -82,7 +82,7 @@ test('영어 조건 이름을 표시한다', async ({ page }) => {
   await expect(page.getByLabel('Condition operator')).toBeVisible()
 })
 
-const worlds = ['크레용 스케치북', '기차 마을', '나의 게임기']
+const worlds = ['크레용 스케치북', '우주 탐험', '바다 항해', '나의 게임기']
 for (const world of worlds) {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 667 }, { width: 360, height: 560 }]) {
     test(`@layout ${world} ${viewport.width} 조건 타일 경계`, async ({ page }) => {

@@ -53,7 +53,7 @@ export class Game {
   get runButton() { return this.button('실행') }
 
   async fresh() { await this.page.goto('/'); await this.page.evaluate(() => localStorage.clear()); await this.page.reload() }
-  async start() { await this.press(this.button('시작하기')) }
+  async start() { await this.press(this.button('시작하기')); await expect(this.page.locator('.run-button'), 'T96 지연 로드: 게임 화면이 뜬 뒤 진행').toBeVisible() }
   async speed(s: '느리게' | '보통' | '빠르게') { await this.press(this.button(s)) }
   async add(c: Cmd | 'N') { await this.press(this.palette(c)) }
   async blockCount() { return Number((await this.page.locator('.editor').innerText()).match(/블록 (\d+)/)?.[1] ?? NaN) }
