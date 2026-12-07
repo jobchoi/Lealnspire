@@ -110,3 +110,22 @@ it('handles unanswered rows, every truth-table result, feedback and retry in ko/
     }
   } finally { hooks.active = false; i18n.locale = previous }
 })
+
+it('uses compact shared roles for named candidates and a primary check action', () => {
+  const previous = i18n.locale
+  try {
+    for (const locale of ['ko', 'en']) {
+      i18n.locale = locale
+      for (const prediction of predictions) {
+        const controller = new PredictionController(prediction)
+        const html = renderToStaticMarkup(<PredictionPage controller={controller} onBack={() => {}} />)
+        expect(html).toContain('class="ui-button ui-button--secondary ui-button--compact"')
+        if (prediction.id === 'p-u6-1') expect(html).toContain('class="ui-button ui-button--primary ui-button--compact"')
+        else for (const letter of 'ABC') {
+          expect(html).toMatch(new RegExp(`<button class="ui-button ui-button--secondary ui-button--compact"[^>]*aria-label="${t('prediction.candidate', { letter, row: prediction.choices['ABC'.indexOf(letter)].pos.y + 1, column: prediction.choices['ABC'.indexOf(letter)].pos.x + 1, direction: t('directions.' + prediction.choices['ABC'.indexOf(letter)].dir) })}"`))
+        }
+        controller.dispose()
+      }
+    }
+  } finally { i18n.locale = previous }
+})

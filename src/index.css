@@ -1240,3 +1240,22 @@ button small { display: block; font-size: .75rem; }
  .play-page:has(.world-switch) .stage-controls { right:202px; }
  .play-page:has(.world-switch) h1 { padding-right:592px; }
 }
+
+/* Play actions share roles while retaining the existing viewport budget. */
+.play-page .ui-button.ui-button--compact { padding: 4px 10px; gap: 4px; font-weight: 600; }
+.play-page .stage-controls .ui-button { min-height: 44px; }
+.play-page .stage-controls .demo-trigger { min-width: 44px; }
+.play-page .world-switch .ui-button { padding: 4px; }
+.play-page .execution-controls .ui-button { display: flex; flex-direction: column; padding: 0; gap: 0; }
+.play-page .execution-controls .ui-button small { font-size: 12px; line-height: 1.2; }
+.play-page .variant-cards .ui-button { padding: 2px; gap: 3px; }
+.play-page .variant-cards .ui-button > svg { flex: 0 0 auto; }
+.play-page .ui-button--compact[aria-pressed=true] { border-width: 2px; }
+@media (max-width: 700px) {
+  .play-page .stage-controls .ui-button { padding: 3px 6px; }
+  .play-page:is(.theme-space, .theme-sea) .stage-controls > .ui-button { padding: 1px 3px; gap: 0; }
+}
+.play-page .execution-controls .ui-button { height: 64px; min-height: 64px; }
+@media (max-width: 700px) and (max-height: 590px) {
+  .play-page.variables-page .execution-controls .ui-button { height: 44px; min-height: 44px; }
+}
