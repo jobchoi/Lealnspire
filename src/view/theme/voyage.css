@@ -1,0 +1,21 @@
+
+:is(.theme-space, .theme-sea) { --failure-ink:#9f1239; --hint-ink:#542078; --hint-paper:#fff7ed; --drop-ink:#155c49; color:#182749; padding:16px 20px; border-radius:20px; background:#dce7fa; }
+.play-page.theme-space { background:radial-gradient(circle at 8% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 90% 70%,#fff 0 1px,transparent 2px),#182749; color:#fff; }
+.play-page.theme-sea { background:linear-gradient(#d9f6fc,#6fc9d2); color:#163950; }
+:is(.theme-space, .theme-sea) :is(.editor, .stage-hint, .tile-toolbar) { background:#f8fbff; color:#182749; border-radius:12px; }
+:is(.theme-space, .theme-sea) .editor { padding:12px; }
+:is(.theme-space, .theme-sea) .board.voyage-map { display:block; background:transparent; border:0; box-shadow:none; overflow:visible; padding:0; }
+.voyage-map .board-robot { position:static; color:#182749; }
+:is(.theme-space, .theme-sea) .block-forward { --c:#235bb1; }
+:is(.theme-space, .theme-sea) :is(.block-turnLeft,.block-turnRight) { --c:#176044; }
+:is(.theme-space, .theme-sea) .block-repeat { --c:#784312; }
+:is(.theme-space, .theme-sea) :is(.block-tile, .palette button) { background:var(--c,#235b70); color:#fff; border:2px solid #182749; border-radius:12px; }
+:is(.theme-space, .theme-sea) .repeat-frame { border:3px solid #784312; border-radius:14px; background:#fff4d9; }
+:is(.theme-space, .theme-sea) .workspace { background:#f0f5fc; color:#182749; border-radius:12px; }
+:is(.theme-space, .theme-sea) .run-button { background:#195b48; color:#fff; }
+:is(.theme-space, .theme-sea) .block-active { outline:4px solid #eab308; outline-offset:-4px; }
+:is(.theme-space, .theme-sea) button[aria-pressed="true"] { outline:3px solid #b45309; outline-offset:-3px; }
+@media(max-width:700px) { :is(.theme-space, .theme-sea) .editor { padding:4px; } }
+.world-scene .theme-symbol, .voyage-map .theme-symbol { width:32px; height:32px; }
+.voyage-map .board-robot[data-direction="N"] .sail-heading,
+.voyage-map .board-robot[data-direction="W"] .sail-heading { transform:scaleX(-1); }

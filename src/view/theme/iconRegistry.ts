@@ -12,6 +12,17 @@ const outline = {
 const lucide = { package: 'lucide-static', version: '1.86.0', license: 'ISC' } as const
 
 export const iconRegistry = {
+  // SVG paths checked against the versioned Tabler mirrors linked below.
+  'tabler-rocket': {
+    id: 'tabler-rocket', ...outline,
+    paths: ['M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3', 'M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3', 'M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'],
+    source: { package: 'Tabler Icons', name: 'rocket', version: '3.54.0', license: 'MIT', url: 'https://github.com/tabler/tabler-icons/blob/v3.54.0/icons/outline/rocket.svg' },
+  },
+  'tabler-sailboat': {
+    id: 'tabler-sailboat', ...outline,
+    paths: ['M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1', 'M4 18l-1 -3h18l-1 3', 'M11 12h7l-7 -9v9', 'M8 7l-2 5'],
+    source: { package: 'Tabler Icons', name: 'sailboat', version: '3.52.0', license: 'MIT', url: 'https://github.com/tabler/tabler-icons/blob/v3.52.0/icons/outline/sailboat.svg' },
+  },
   'tabler-robot': {
     id: 'tabler-robot',
     ...outline,
@@ -59,7 +70,8 @@ type RegisteredBlock = keyof typeof defaultBlockIcons
 
 const worldBlockIcons = {
   sketchbook: defaultBlockIcons,
-  train: defaultBlockIcons,
+  space: { ...defaultBlockIcons, forward: 'tabler-rocket' },
+  sea: { ...defaultBlockIcons, forward: 'tabler-sailboat' },
   handheld: defaultBlockIcons,
 } satisfies Record<Stage['world'], Record<RegisteredBlock, keyof typeof iconRegistry>>
 
@@ -79,7 +91,8 @@ type IconStyle = {
 
 const worldIconStyles = {
   sketchbook: { strokes: sketchbookStrokes },
-  train: { strokeWidth: 2.5 },
+  space: {},
+  sea: {},
   handheld: { strokeLinecap: 'square', strokeLinejoin: 'miter' },
 } satisfies Record<Stage['world'], IconStyle>
 

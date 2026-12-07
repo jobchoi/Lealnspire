@@ -129,7 +129,7 @@ it('renders each requested hint with map emphasis across all worlds', () => {
 
 
 it('shows loop iterations during playback and clears them after leaving a loop or resetting', () => {
-  for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+  for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
     const stage = { ...stages[0], world }
     const store = createProgressStore()
     let tick: (() => void) | undefined
@@ -163,7 +163,7 @@ it('shows loop iterations during playback and clears them after leaving a loop o
 })
 
 it('keeps the final loop iteration through results and dismiss, clearing it on reset, edit, selection or replay', () => {
-  for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+  for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
     for (const success of [false, true]) {
       const stage = { ...stages[0], world }
       const store = createProgressStore()
@@ -344,7 +344,7 @@ it('renders unit 5 values, variable controls and range failures in both locales 
   try {
     for (const locale of ['ko', 'en']) {
       i18n.locale = locale
-      for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+      for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
         const stage = { ...unit5Stages[2], world }
         const store = createProgressStore()
         const game = new GameController(stage, store)
@@ -404,7 +404,7 @@ it('renders unit 8 return transfer, sensor observation, skipped blocks and compl
       i18n.locale = locale
       const store = createProgressStore()
       expect(renderToString(<StageSelectPage progress={store.getProgress()} onSelect={noop} onHome={noop} />)).toContain(t('unit8'))
-      for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+      for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
         const stage = { ...unit8Stages[2], world }
         const game = new GameController(stage, store)
         game.edit({ main: stage.solution, functions: stage.solutionFunctions! })
@@ -427,7 +427,7 @@ it('renders unit 8 return transfer, sensor observation, skipped blocks and compl
 it('renders signal scenarios, locks, dispatch, unconnected notices and unit9 completion in ko/en × three worlds', () => {
   const original = i18n.locale
   try {
-    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       i18n.locale = locale
       const store = createProgressStore()
       const stage = { ...unit9Stages[1], world }
@@ -460,7 +460,7 @@ it('renders signal scenarios, locks, dispatch, unconnected notices and unit9 com
 
 it('renders indices/values, distinct pointers, index errors and unit10 completion in ko/en × three worlds', () => {
   try {
-    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       i18n.locale = locale
       const store = createProgressStore()
       const stage = { ...unit10Stages[0], world }
@@ -496,7 +496,7 @@ it('renders indices/values, distinct pointers, index errors and unit10 completio
 
 it('renders search comparison, found/unseen cells, repair cause and completion in ko/en × three worlds', () => {
   try {
-    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const locale of ['ko', 'en']) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       i18n.locale = locale
       const store = createProgressStore()
       const stage = { ...unit11Stages[1], world }
@@ -549,7 +549,7 @@ it('renders synthesis as unit12 in both locales and every world, with course com
   const store = createProgressStore()
   for (const locale of ['ko', 'en'] as const) {
     i18n.locale = locale
-    for (const stage of unit12Stages) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+    for (const stage of unit12Stages) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
       const rendered = renderToString(<PlayPage stage={{ ...stage, world }} progressStore={store} onList={noop} onNext={noop} lastStage={stage.id === 'u12-3'} />)
       expect(rendered).toContain(`aria-label="${t('unit12')}"`)
       expect(rendered).not.toContain('course-completion')
@@ -588,7 +588,7 @@ it('T74 renders both focus steps for all stages without changing editor or progr
   try {
     for (const locale of ['ko', 'en']) {
       i18n.locale = locale
-      for (const stage of allStages) for (const world of ['sketchbook', 'train', 'handheld'] as const) {
+      for (const stage of allStages) for (const world of ['sketchbook', 'space', 'sea', 'handheld'] as const) {
         const store = createProgressStore()
         const themed = { ...stage, world }
         const controller = new GameController(themed, store)

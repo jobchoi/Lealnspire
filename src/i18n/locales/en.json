@@ -152,7 +152,7 @@
   "stage8Goal": "Mix order and repeat to get through the maze.",
   "themes": {
     "choose": "Play again in another world",
-    "introduction": "From order and repeat to conditions, functions, variables and lists: 12 units in three worlds.",
+    "introduction": "Learn sequences and loops in four worlds.",
     "sketchbook": {
       "name": "Crayon Sketchbook",
       "description": "Your first adventure, drawn in a notebook",
@@ -190,6 +190,34 @@
       "forward": "Forward",
       "turnLeft": "Left",
       "turnRight": "Right",
+      "return": "return",
+      "on": "Run when a signal comes (on)",
+      "forEach": "list",
+      "breakForEach": "stop this list loop"
+    },
+    "space": {
+      "name": "Space Adventure",
+      "description": "Explore space routes with a rocket.",
+      "run": "Launch!",
+      "repeat": "×{count}",
+      "switch": "Switch to Space Adventure world",
+      "forward": "Forward car",
+      "turnLeft": "Left car",
+      "turnRight": "Right car",
+      "return": "return",
+      "on": "Run when a signal comes (on)",
+      "forEach": "list",
+      "breakForEach": "stop this list loop"
+    },
+    "sea": {
+      "name": "Sea Voyage",
+      "description": "Sail to the harbor with a sailboat.",
+      "run": "Set sail!",
+      "repeat": "×{count}",
+      "switch": "Switch to Sea Voyage world",
+      "forward": "Forward car",
+      "turnLeft": "Left car",
+      "turnRight": "Right car",
       "return": "return",
       "on": "Run when a signal comes (on)",
       "forEach": "list",

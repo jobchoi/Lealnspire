@@ -33,7 +33,7 @@ export type ProgramDocument = { main: Program; functions: FunctionDef[] }
 export type ProgramInput = Program | ProgramDocument
 export const programDocument = (input: ProgramInput): ProgramDocument => Array.isArray(input) ? { main: input, functions: [] } : input
 export type Stage = {
-  id: string; world: 'sketchbook' | 'train' | 'handheld'; title: string; goal: string; hints: { keys: [string, string]; focus: [HintFocus, HintFocus] }
+  id: string; world: 'sketchbook' | 'space' | 'sea' | 'handheld'; title: string; goal: string; hints: { keys: [string, string]; focus: [HintFocus, HintFocus] }
   grid: string[]; variants?: string[][]; variantVariables?: { A: number }[]; startDir: Dir; maxBlocks?: number; starBlocks: number
   search?: { target: number; maxComparisons: number }; lists?: number[][]; events?: true; signals?: string[][]; returns?: true; params?: true; palette?: BlockType[]
   initialFunctions?: FunctionDef[]; solutionFunctions?: FunctionDef[]

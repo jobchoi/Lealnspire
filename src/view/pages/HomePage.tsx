@@ -52,7 +52,7 @@ export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, on
     <button className="credits-button ui-button ui-button--quiet ui-button--compact" type="button" onClick={() => setCredits(true)}>{t('openSourceCredits')}</button>
     {credits && <HomeDialog titleId="credits-title" title={t('openSourceCredits')} onClose={() => setCredits(false)}>
       <ul>{Object.values(iconRegistry).map(({ id, source }) => <li key={id}>
-        <strong>{source.package} {source.version}</strong> ({source.license}) · <code>{source.name}</code>
+        <strong>{source.package} {source.version}</strong> ({source.license}) · <code>{'url' in source ? <a href={source.url}>{source.name}</a> : source.name}</code>
       </li>)}</ul>
       <div className="ui-actions ui-actions--dialog"><button className="ui-button ui-button--quiet" type="button" onClick={() => setCredits(false)}>{t('close')}</button></div>
     </HomeDialog>}
