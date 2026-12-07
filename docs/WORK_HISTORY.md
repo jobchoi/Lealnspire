@@ -1,5 +1,10 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-08 새벽 — T91-4 기차 잔재 정리, T88-4 놀이 화면 버튼 (구현 Codex, 검증 Claude, 집 PC) — 미병합
+
+- T91-4(`feature/T91-4-cleanup`): train.ts·train.css·TrainMap 삭제, 공통 아이소메트릭은 중립 이름, 저장된 'train' 값은 기본 월드로. verify 584, e2e:quick 364 통과
+- T88-4(`feature/T88-4-play-buttons`, T91-4 위): 플레이·예측·공장 버튼을 공통 위계로(실행 버튼은 월드 고유 유지, 높이·대비 제약 우선 — 지시서 `docs/handoff/T88-4.md`). verify 587 통과. **E2E·스크린샷 QC는 다른 PC에서**(사용자: 이 PC는 여기까지)
+
 ## 2026-12-07~08 — v1.28.0: T95·T96·T97·T88-3·T91-2·3 (집 PC, 결정 사용자, 기획 GPT, 구현 Codex, 검증·QC·기록 Claude)
 
 - 사용자 승인(12-07): 작은 정리 두 가지(T95 끌어 놓기 후속·T96 코드 분할)를 GPT에 맡김 → T97(테스트 제한 범위), T91·T88 GPT 읽기 전용 기획 → 사용자가 권장안 그대로 확정 → Codex 순차 실행(브랜치 쌓기: T95-dnd-polish → T88-buttons → T91-worlds). 사용자: "자는 동안 완성까지", E2E 기본 작업자 2개(6개 불필요)

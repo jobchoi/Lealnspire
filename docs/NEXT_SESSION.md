@@ -2,7 +2,7 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신: 2026-12-08 (집 PC) · 기준 브랜치 develop(= master v1.28.0) · 배포 버전 **v1.27.0**(라즈베리파이 — v1.28.0은 GitHub 태그까지, 파이에서 pull 대기)
+마지막 갱신: 2026-12-08 새벽 (집 PC) · 기준 develop(= master v1.28.0) · 진행 중 브랜치 **`feature/T88-4-play-buttons`**(T91-4 + T88-4, 미병합) · 배포 버전 v1.27.0(파이 — v1.28.0은 GitHub 태그까지, pull 대기)
 
 ## 시작하는 법
 
@@ -43,7 +43,11 @@
 - **v1.28.0 릴리스(GitHub: develop·master·release/1.28.0·태그)**: 우주 탐험·바다 항해 월드(T91-2·3), 버튼 통일 1차(T88-3), 끌어 놓기 다듬기(T95 — 놓은 직후 클릭 무시 간헐 오류 포함), 코드 분할(T96), 테스트 제한 정리(T97). 기록은 WORK_HISTORY 2026-12-07~08
 - **사용자 할 일**: ① 라즈베리파이에서 pull 후 `deploy/pi/deploy.sh v1.28.0`(절차 `docs/DEPLOY.md` 마지막 절) ② 휴대폰으로 터치 끌기·우주/바다 월드 확인
 - **블로그**: `docs/blog-inbox/v1.28.0.md`(status: ready) push됨 → 블로그 자동화 세션이 초안 작성(비공개). 브리프에 "파이 배포 전이라 '배포했다' 쓰지 말 것" 명시 — 배포 뒤 revision 올려 고쳐도 됨
-- **다음 작업(권장안 확정된 기획의 남은 단계)**: T88-4 게임 화면(플레이·예측·공장) 버튼 통일, T91-4 기차 전용 코드·CSS·테스트 정리 — 둘 다 Codex 승인 필요(작업마다)
+- **다음 PC에서 이어 할 일 (순서대로)**
+  1. `git fetch origin --prune && git switch feature/T88-4-play-buttons && git pull --ff-only` (T91-4 정리 + T88-4 놀이 화면 버튼이 쌓여 있음)
+  2. `npm ci`(새 PC면) → `npm run verify` → `npm run e2e:quick`(기본 작업자 2개). T88-4는 화면 변경이라 **스크린샷 직접 확인**(플레이 상단·하단 버튼, 예측 도전, 공장 — 네 월드 × 1280/375/360). 지난번 회귀 유형: 게임 화면 높이(1280 세로 스크롤·360 작업 공간), 켜진 버튼 대비(not·신호)
+  3. 실패하면 오류 원문과 "함께 깨질 곳"을 `docs/handoff/T88-4-qc1.md`로 Codex에 넘김(CLAUDE.md 7-1)
+  4. 통과하면 전체 `npm run e2e` + `npm run e2e:prod` → develop 병합 → v1.29.0 릴리스(CHANGELOG·RELEASE·블로그 브리프 `docs/blog-inbox/v1.29.0.md`)
 
 ### 그 밖
 - **사용자 확인 요청**: 실제 휴대폰으로 끌어 놓기 손맛·새 기호 확인
