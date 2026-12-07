@@ -73,10 +73,12 @@ function HomeDialog({ titleId, title, onClose, children }: { titleId: string; ti
       const buttons = dialog.current?.querySelectorAll<HTMLElement>('button, a[href]')
       if (!buttons?.length) return
       const first = buttons[0], last = buttons[buttons.length - 1]
+      // Credits keep the close action in the forward cycle; Shift+Tab still reaches source links.
+      const close = dialog.current?.querySelector<HTMLElement>('.ui-actions--dialog button:last-child')
       if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) {
         event.preventDefault(); last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault(); first.focus()
+        event.preventDefault(); (titleId === 'credits-title' ? close ?? first : first).focus()
       }
     }
   }}>

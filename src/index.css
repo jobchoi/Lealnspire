@@ -1225,14 +1225,18 @@ button small { display: block; font-size: .75rem; }
   .ui-actions--dialog > .ui-button { width: 100%; }
 }
 
-/* Four world controls stay in normal flow below the title. */
-.play-page .world-switch { position:static; display:flex; gap:6px; margin:4px 0; }
+/* Four icon controls share the title row within the existing viewport budget. */
+.play-page .world-switch { gap:4px; }
 .play-page .world-switch button { width:44px; height:44px; min-width:44px; min-height:44px; }
-.play-page:has(.world-switch) h1 { padding-right:0; }
-.play-page:has(.world-switch) .stage-controls { right:6px; }
+.play-page:has(.world-switch) h1 { padding-right:192px; }
 .world-preview.world-space, .stage-world.world-space { background:#e0e8fc; color:#182749; transform:none; }
 .world-preview.world-sea, .stage-world.world-sea { background:#d5f3f4; color:#164853; transform:none; }
 .world-space .stage-card, .world-sea .stage-card { background:#fff; color:#182749; }
+@media (max-width:700px) {
+ .play-page .world-switch { gap:2px; }
+ .play-page:has(.world-switch) h1 { padding-right:184px; }
+}
 @media (min-width:1000px) and (min-height:600px) {
- .play-page:has(.world-switch) h1 { padding-right:400px; }
+ .play-page:has(.world-switch) .stage-controls { right:202px; }
+ .play-page:has(.world-switch) h1 { padding-right:592px; }
 }

@@ -4,6 +4,8 @@
 .play-page.theme-sea { background:linear-gradient(#d9f6fc,#6fc9d2); color:#163950; }
 :is(.theme-space, .theme-sea) :is(.editor, .stage-hint, .tile-toolbar) { background:#f8fbff; color:#182749; border-radius:12px; }
 :is(.theme-space, .theme-sea) .editor { padding:12px; }
+/* Light control surfaces need their own ink against the space page background. */
+:is(.theme-space, .theme-sea) :is(.stage-controls, .world-switch, .map-panel, .execution-controls) { color:#182749; }
 :is(.theme-space, .theme-sea) .board.voyage-map { display:block; background:transparent; border:0; box-shadow:none; overflow:visible; padding:0; }
 .voyage-map .board-robot { position:static; color:#182749; }
 :is(.theme-space, .theme-sea) .block-forward { --c:#235bb1; }
