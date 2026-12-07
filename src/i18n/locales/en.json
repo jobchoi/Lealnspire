@@ -1,4 +1,5 @@
 {
+  "loading": "Loading…",
   "saveNotice": {
     "failed": "Your progress couldn't be saved. You can keep playing, but this progress may be lost when you close the page.",
     "result": "This progress was not saved on this device."

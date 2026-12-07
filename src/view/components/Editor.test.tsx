@@ -1,4 +1,6 @@
+/// <reference types="node" /> // 테스트에서만 index.css 원문을 읽음(앱 tsconfig는 vite/client 타입만)
 import { renderToString } from 'react-dom/server'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Editor } from './Editor'
 import { BlockTiles } from './BlockTiles'
@@ -8,6 +10,35 @@ import { stages } from '../../model/stages'
 import type { Program } from '../../model/types'
 import { EditorController } from '../../controller/EditorController'
 import { i18n, t } from '../../i18n/I18n'
+import { dragPreviewTransform } from './dragPreview'
+
+describe('drag preview presentation', () => {
+  it('lifts touch artwork by its own height plus a finger gap', () => {
+    expect(dragPreviewTransform({ type: 'touchstart' })).toBe('translateY(calc(-100% - 32px))')
+  })
+  it.each(['pointerdown', 'mousedown', 'keydown'])('preserves the original preview position for %s', type => {
+    expect(dragPreviewTransform({ type })).toBeUndefined()
+  })
+})
+
+it('gives handheld empty-body buttons and tile labels at least 4.5:1 contrast', () => {
+  const css = readFileSync(new URL('../../index.css', import.meta.url), 'utf8')
+  const rule = css.match(/\.play-page\.theme-handheld \.editor \.workspace :is\(button\.empty-repeat, \.empty-repeat-label\)\s*\{([^}]+)\}/)?.[1]
+  expect(rule).toBeDefined()
+  const foreground = rule?.match(/color:\s*(#[\da-f]{6})/i)?.[1]
+  const background = rule?.match(/background:\s*(#[\da-f]{6})/i)?.[1]
+  expect(foreground).toBeDefined()
+  expect(background).toBeDefined()
+  const luminance = (hex: string) => {
+    const channels = [1, 3, 5].map(start => {
+      const value = parseInt(hex.slice(start, start + 2), 16) / 255
+      return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4
+    })
+    return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
+  }
+  const light = luminance(foreground!), dark = luminance(background!)
+  expect((Math.max(light, dark) + .05) / (Math.min(light, dark) + .05)).toBeGreaterThanOrEqual(4.5)
+})
 
 const program: Program = [{ id: 'a', type: 'repeat', count: 3, body: [{ id: 'b', type: 'repeat', count: 2, body: [{ id: 'c', type: 'forward' }] }] }]
 const onChange = () => {}

@@ -6,6 +6,7 @@ import type { EditorController } from '../../controller/EditorController'
 import type { InsertionTarget } from '../../model/program'
 import type { BlockType } from '../../model/types'
 import { t } from '../../i18n/I18n'
+import { dragPreviewTransform } from './dragPreview'
 
 type Source = ({ id: string } | { type: BlockType; fn?: string }) & { label: string; content: ReactNode; className?: string }
 type Destination = { target: InsertionTarget; index: number; label: string; area?: boolean } | { trash: true }
@@ -13,6 +14,7 @@ type Button = ReactElement<ComponentPropsWithRef<'button'>>
 type Div = ReactElement<ComponentPropsWithRef<'div'>>
 
 const DropValidation = createContext<(item: Source, drop: Destination) => boolean>(() => false)
+
 
 function useDropHighlight(isOver: boolean, destination: Destination) {
   const canDrop = useContext(DropValidation)
@@ -68,6 +70,7 @@ function WorkspaceAutoScroll() {
 
 export function EditorDrag({ controller, children }: { controller: EditorController; children: ReactNode }) {
   const [source, setSource] = useState<Source>()
+  const [previewTransform, setPreviewTransform] = useState<string>()
   const completedPlace = useRef<string | undefined>(undefined)
   const keyboardDrop = useRef<string | number | undefined>(undefined)
   const canDrop = (item: Source, drop: Destination) => {
@@ -125,7 +128,7 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: coordinates, keyboardCodes: { start: ['Space'], end: ['Space', 'Enter'], cancel: ['Escape', 'Tab'] }, scrollBehavior: 'auto' }),
   )
-  const clear = () => { setSource(undefined); keyboardDrop.current = undefined }
+  const clear = () => { setSource(undefined); setPreviewTransform(undefined); keyboardDrop.current = undefined }
   const finish = ({ active, over, activatorEvent }: DragEndEvent) => {
     const item = active.data.current?.source as Source | undefined
     const drop = over?.data.current?.destination as Destination | undefined
@@ -152,7 +155,10 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
     if (!item || !drop || !canDrop(item, drop)) return t('drag.noPlace')
     return t('drag.over', { place: dropLabel(drop) })
   }
-  return <DropValidation.Provider value={canDrop}><DndContext sensors={sensors} collisionDetection={collision} onDragStart={({ active }) => setSource(active.data.current?.source)}
+  return <DropValidation.Provider value={canDrop}><DndContext sensors={sensors} collisionDetection={collision} onDragStart={({ active, activatorEvent }) => {
+    setSource(active.data.current?.source)
+    setPreviewTransform(dragPreviewTransform(activatorEvent))
+  }}
     autoScroll={false} onDragEnd={finish} onDragCancel={clear} accessibility={{
       screenReaderInstructions: { draggable: t('drag.instructions') },
       announcements: {
@@ -164,7 +170,7 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
     }}>
     {children}
     {source && <WorkspaceAutoScroll />}
-    <DragOverlay dropAnimation={null} style={{ pointerEvents: 'none' }}>{source && <div aria-hidden="true" className={`drag-preview ${source.className ?? ''}`}>{source.content}</div>}</DragOverlay>
+    <DragOverlay dropAnimation={null} style={{ pointerEvents: 'none' }}>{source && <div aria-hidden="true" style={{ transform: previewTransform }} className={`drag-preview ${source.className ?? ''}`}>{source.content}</div>}</DragOverlay>
   </DndContext></DropValidation.Provider>
 }
 
