@@ -18,6 +18,15 @@
 :is(.theme-space, .theme-sea) .block-active { outline:4px solid #eab308; outline-offset:-4px; }
 :is(.theme-space, .theme-sea) button[aria-pressed="true"] { outline:3px solid #b45309; outline-offset:-3px; }
 @media(max-width:700px) { :is(.theme-space, .theme-sea) .editor { padding:4px; } }
+/* Keep navigation in its existing row, with room for both locales' labels. */
+@media(max-width:700px) {
+ .play-page:is(.theme-space, .theme-sea) .stage-controls > button { flex:1 1 0; min-width:44px; height:44px; padding:2px 4px; gap:0; flex-direction:column; justify-content:center; }
+ .play-page:is(.theme-space, .theme-sea) .stage-controls .control-symbol { line-height:0; }
+ .play-page:is(.theme-space, .theme-sea) .stage-controls .theme-symbol { width:24px; height:24px; }
+ .play-page:is(.theme-space, .theme-sea) .stage-controls button small { font-size:11px; line-height:14px; }
+ /* 360px: 넓은 '발진!' 버튼 옆 '처음으로'가 잘리지 않게(T91 QC2, Claude) */
+ .play-page:is(.theme-space, .theme-sea) .playback-controls button small { font-size:11px; letter-spacing:-0.3px; white-space:nowrap; }
+}
 .world-scene .theme-symbol, .voyage-map .theme-symbol { width:32px; height:32px; }
 .voyage-map .board-robot[data-direction="N"] .sail-heading,
 .voyage-map .board-robot[data-direction="W"] .sail-heading { transform:scaleX(-1); }
