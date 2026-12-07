@@ -350,3 +350,5 @@ DemoController.ts의 demoEntries/demoScene이 기존 첫 시범 포함 14종×4�
 - `model/ProgressRepository.ts`: 프로젝트 v1 키·작품/저장본 타입·명시적 저장·중복 방지·5저장본 선택 교체·20작품/512KiB/앱 2MiB 예산·손상 격리·전체 삭제. 기존 `ProgressRepository.test.ts`에서 복원·경계·실패·이름·격리를 검사한다.
 - 기존 `controller/FactoryEditorController.ts`의 `FactoryProjectsController`: 작업본 복사·이름·미저장 감지·이탈·저장 실패 재시도. 기존 Controller 테스트에 이전 저장본 복사·개방 감소·명시적 저장 검사를 추가한다.
 - 기존 `view/pages/FactoryPage.tsx`의 `FactoryProjectsPage`: 내 작품 목록·저장·이전 저장본 열기·삭제 확인·미저장 이탈. `App.tsx`의 공장 진입과 연결한다. ko/en 리소스·기존 CSS/렌더링 테스트를 확장하며 새 소스 파일은 없다.
+
+T91-2·3: 활성 월드는 sketchbook → space → sea → handheld입니다. `view/theme/voyage.ts`, `voyage.css`는 우주·바다 테마, `VoyageMap.tsx`는 두 월드의 공통 아이소메트릭 맵·문·센서·힌트·실패 표시를 담당합니다. 기차 파일은 T91-4 정리를 위해 보존합니다.
