@@ -1,4 +1,4 @@
-import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, pointerWithin, useDndContext, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
+import { DndContext, DragOverlay, KeyboardSensor, TouchSensor, pointerWithin, useDndContext, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 import type { CollisionDetection, DragEndEvent, KeyboardCoordinateGetter } from '@dnd-kit/core'
 import { cloneElement, createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react'
@@ -7,6 +7,7 @@ import type { InsertionTarget } from '../../model/program'
 import type { BlockType } from '../../model/types'
 import { t } from '../../i18n/I18n'
 import { dragPreviewTransform } from './dragPreview'
+import { MousePointerSensor } from './MousePointerSensor'
 
 type Source = ({ id: string } | { type: BlockType; fn?: string }) & { label: string; content: ReactNode; className?: string }
 type Destination = { target: InsertionTarget; index: number; label: string; area?: boolean } | { trash: true }
@@ -174,14 +175,6 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
   </DndContext></DropValidation.Provider>
 }
 
-// TouchSensor handles touch separately so a short swipe can still scroll natively.
-class MousePointerSensor extends PointerSensor {
-  static activators = PointerSensor.activators.map(activator => ({
-    ...activator,
-    handler: (event: Parameters<typeof activator.handler>[0], options: Parameters<typeof activator.handler>[1]) =>
-      event.nativeEvent.pointerType === 'mouse' && activator.handler(event, options),
-  }))
-}
 
 export function DragTile({ children, item, slots }: { children: Button; slots?: ReactNode; item: { id: string } | { type: BlockType; fn?: string } }) {
   const id = 'id' in item ? `tile:${item.id}` : `palette:${item.fn ?? item.type}`
