@@ -7,6 +7,8 @@ const unit1 = ['1', '2', '3', '4', '5', '6', '7', '8']
 /** T84-7-라부터 공장에 들어가면 내 작품 목록이 먼저 — 새 공장을 만든다 */
 async function openFactory(g: Game, page: Page) {
   await g.press(g.button('공장 만들기'))
+  // T96 지연 로드: 화면(내 작품 목록 또는 공장)이 뜬 뒤에 판단
+  await expect(page.getByRole('heading', { level: 1, name: /내 작품|공장 만들기/ })).toBeVisible()
   const fresh = page.getByRole('button', { name: '새로 만들기' })
   if (await fresh.count()) await g.press(fresh)
 }
@@ -81,6 +83,7 @@ test('T84-7-라: 공장을 만들어 저장 → 새로고침 → 내 작품에�
   const g = new Game(page)
   await g.fresh(); await seed(page, unit1); await page.reload()
   await g.press(g.button('공장 만들기'))
+  await expect(page.getByRole('heading', { level: 1, name: /내 작품|공장 만들기/ })).toBeVisible()
   if (await page.getByRole('button', { name: '새로 만들기' }).count()) await g.press(page.getByRole('button', { name: '새로 만들기' }))
   await page.getByLabel('작품 이름').fill('별 나누기')
   for (const s of ['◆', '○']) await g.press(page.getByRole('button', { name: `입력 벨트에 ${s} 상자 추가` }))
@@ -105,6 +108,7 @@ test('T84-7-라: 기록 지우기는 공장 작품도 지운다', async ({ page 
   const g = new Game(page)
   await g.fresh(); await seed(page, unit1); await page.reload()
   await g.press(g.button('공장 만들기'))
+  await expect(page.getByRole('heading', { level: 1, name: /내 작품|공장 만들기/ })).toBeVisible()
   if (await page.getByRole('button', { name: '새로 만들기' }).count()) await g.press(page.getByRole('button', { name: '새로 만들기' }))
   await g.press(page.getByRole('button', { name: '저장하기' }))
   await page.goto('/')

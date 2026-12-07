@@ -45,7 +45,7 @@ describe('스테이지 정답', () => {
 })
 
 it('assigns the confirmed worlds to stages 1–8', () => {
-  expect(stages.map(stage => stage.world)).toEqual(['sketchbook', 'sketchbook', 'sketchbook', 'train', 'train', 'train', 'handheld', 'handheld'])
+  expect(stages.map(stage => stage.world)).toEqual(['sketchbook', 'sketchbook', 'sketchbook', 'space', 'space', 'sea', 'handheld', 'handheld'])
 })
 
 it('provides two translated hints for every stage and highlights original map cells', () => {
@@ -170,7 +170,7 @@ for (const stage of [...unit2Stages.slice(1), ...unit3Stages, ...unit4Stages]) {
     }
     // u3-3 has only three primitive commands and a three-block budget.
     expect(seen.size).toBeGreaterThan(stage.palette?.includes('repeat') === false ? 20 : 100)
-  })
+  }, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 }
 it('u2-4 initial code collides on the fourth forward in A and succeeds in B', () => {
   const stage = unit2Stages[3]
@@ -240,4 +240,9 @@ it('T74 matches the approved stage allocation table exactly', () => {
     seen.push(id)
   }
   expect(seen.sort()).toEqual(allStages.map(stage => stage.id).sort())
+})
+
+it('splits exactly the sixteen former train stages according to the approved assignment', () => {
+  expect(allStages.filter(stage => stage.world === 'space').map(stage => stage.id)).toEqual(['4', '5', 'u2-3', 'u3-2', 'u5-2', 'u7-2', 'u9-2', 'u11-2'])
+  expect(allStages.filter(stage => stage.world === 'sea').map(stage => stage.id)).toEqual(['6', 'b1', 'u2-5', 'u4-2', 'u6-2', 'u8-2', 'u10-2', 'u12-2'])
 })

@@ -4,7 +4,7 @@ import type { Block, Dir } from '../../model/types'
 import glossary from '../../i18n/glossary.json'
 import { t } from '../../i18n/I18n'
 export interface Theme {
-  world?: 'sketchbook' | 'train' | 'handheld'
+  world?: 'sketchbook' | 'train' | 'space' | 'sea' | 'handheld'
   runText?: () => string
   paletteName?: (type: Block['type']) => string
   blockTypes: Block['type'][]

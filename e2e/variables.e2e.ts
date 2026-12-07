@@ -68,7 +68,7 @@ test.describe('5단원 변수', () => {
     expect(small, '44px 미만 버튼').toEqual([])
   })
 
-  for (const world of ['크레용 스케치북', '기차 마을', '나의 게임기']) {
+  for (const world of ['크레용 스케치북', '우주 탐험', '바다 항해', '나의 게임기']) {
     test(`${world}: set·change 팔레트 버튼과 타일이 바탕과 구분된다(대비 3:1 이상)`, async ({ page }) => {
       const g = await open(page, '점점 길어지는 길', ['u5-1', 'u5-2'])
       await g.press(page.getByRole('button', { name: `${world} 월드로 바꾸기` }))

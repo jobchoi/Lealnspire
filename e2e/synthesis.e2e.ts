@@ -66,7 +66,7 @@ test.describe('12단원 종합', () => {
 })
 
 /** 12단원 배치·대비 — 세 월드 × 1280/375/360 */
-const worlds = ['크레용 스케치북', '기차 마을', '나의 게임기']
+const worlds = ['크레용 스케치북', '우주 탐험', '바다 항해', '나의 게임기']
 for (const world of worlds) {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 667 }, { width: 360, height: 560 }]) {
     test(`@layout ${world} ${viewport.width}: 12단원 배치(맵, 팔레트 대비, 스크롤)`, async ({ page }) => {

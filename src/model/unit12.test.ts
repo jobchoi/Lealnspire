@@ -156,7 +156,7 @@ for (const [index, expected] of [63].entries()) it(`exhausts all common motion s
     }
   }
   expect(seen.size).toBe(expected)
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 // Exhaust every ordered forest <=4 without list sources, including if/else,
 // empty/nested repeat and repeat A (A is fixed at zero on both maps).

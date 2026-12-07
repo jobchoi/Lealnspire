@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { expect, fontsReady, Game, test } from './helpers'
 
 /** 화면 배치 점검: 스크린샷은 e2e-results/screens/에 저장해 사람이(또는 Claude가) 직접 봅니다. */
-const worldSwitch = { sketchbook: '크레용 스케치북 월드로 바꾸기', train: '기차 마을 월드로 바꾸기', handheld: '나의 게임기 월드로 바꾸기' } as const
+const worldSwitch = { sketchbook: '크레용 스케치북 월드로 바꾸기', space: '우주 탐험 월드로 바꾸기', sea: '바다 항해 월드로 바꾸기', handheld: '나의 게임기 월드로 바꾸기' } as const
 type World = keyof typeof worldSwitch
 
 /**
@@ -30,7 +30,7 @@ async function startIn(page: Page, stage: number, world?: World) {
 /** 배치 점검 대상: 세 월드를 같은 스테이지(1)에서 바꿔 본 경우 + 각 월드 본래 스테이지(맵 비율·문구·블록 상한이 다름) */
 const layoutCases: { name: string, stage: number, world: World, switchTo?: World, programs: string[], blocks: number }[] = [
   ...(Object.keys(worldSwitch) as World[]).map(world => ({ name: `${world} 월드(1번에서 전환)`, stage: 1, world, switchTo: world, programs: ['F L F', '3[F F R]', '2[L F]'], blocks: 10 })),
-  { name: 'train 본래 스테이지 4(초기 블록 3개)', stage: 4, world: 'train', programs: ['3[F F R]', '2[L F]'], blocks: 10 },
+  { name: 'space 본래 스테이지 4(초기 블록 3개)', stage: 4, world: 'space', programs: ['3[F F R]', '2[L F]'], blocks: 10 },
   { name: 'handheld 본래 스테이지 8(상한 7)', stage: 8, world: 'handheld', programs: ['2[F L F R] F L'], blocks: 7 },
 ]
 
@@ -138,7 +138,7 @@ test.describe('@layout 공통', () => {
 })
 
 /** T64 2차: 빈 작업 공간 안내문이 글자 단위로 쪼개지지 않는다(세 월드 × 좁은 화면) */
-for (const world of ['크레용 스케치북', '기차 마을']) {
+for (const world of ['크레용 스케치북', '우주 탐험', '바다 항해']) {
   for (const viewport of [{ width: 375, height: 667 }, { width: 360, height: 560 }, { width: 1280, height: 720 }]) {
     test(`@layout ${world} ${viewport.width}: 빈 작업 공간 안내가 쪼개지지 않음`, async ({ page }) => {
       await page.setViewportSize(viewport)

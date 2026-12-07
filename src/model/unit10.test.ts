@@ -56,7 +56,7 @@ for (const [index, expected] of [59, 35, 35].entries()) it(`exhausts all common 
     }
   }
   expect(seen.size).toBe(expected)
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 it('reports indexRange at length, preserves cause, and rejects malformed lists/sources', () => {
   const stage = { ...unit10Stages[1], variants: undefined, lists: [[2, 1]] }

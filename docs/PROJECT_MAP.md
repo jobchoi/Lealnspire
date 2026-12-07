@@ -181,6 +181,7 @@ T12에서 새로 참고한 API 공식 문서(Context7 도구 없음):
 | `fix.e2e.ts` | T15 실패 지점 고치기, T22 닫은 뒤 바로 편집 |
 | `hint.e2e.ts` | T16 2단계 힌트, 모든 힌트가 정답 순서를 말하지 않음 |
 | `factory.e2e.ts` | T84-7 규칙 분류 공장: 1단원 전 잠금, 스택 맨 위, 빈 벨트 오류, 3크기 44px·대비 |
+| (src) `view/components/MousePointerSensor.ts`·`dragPreview.ts` | T95 끌어 놓기: 놓은 뒤 클릭 차단 해제 센서, 터치 미리보기 위치 계산 |
 | `admin.e2e.ts` | T84-5 교사·보호자: 3연속 실패+힌트 → 살펴볼 퍼즐·도움·상세, 아이 화면 비노출, v2만 있는 경우, 3크기·높이 |
 | `learning.e2e.ts` | T84-4 내 배움: 빈 상태, 고쳐서 성공 문장·다시 보기 담기/빼기, 수치 노출 없음, v2만 있는 아이, 키보드, 3크기 |
 | `history.e2e.ts` | T84-3 실제 흐름의 학습 이력(방문·시도·결과·힌트·완료), 한 단계 연타=한 시도, 시범≠시도, 편집 30회에 이력 쓰기 3회 이하, 새로고침 뒤 방문 닫힘 |
@@ -350,3 +351,5 @@ DemoController.ts의 demoEntries/demoScene이 기존 첫 시범 포함 14종×4�
 - `model/ProgressRepository.ts`: 프로젝트 v1 키·작품/저장본 타입·명시적 저장·중복 방지·5저장본 선택 교체·20작품/512KiB/앱 2MiB 예산·손상 격리·전체 삭제. 기존 `ProgressRepository.test.ts`에서 복원·경계·실패·이름·격리를 검사한다.
 - 기존 `controller/FactoryEditorController.ts`의 `FactoryProjectsController`: 작업본 복사·이름·미저장 감지·이탈·저장 실패 재시도. 기존 Controller 테스트에 이전 저장본 복사·개방 감소·명시적 저장 검사를 추가한다.
 - 기존 `view/pages/FactoryPage.tsx`의 `FactoryProjectsPage`: 내 작품 목록·저장·이전 저장본 열기·삭제 확인·미저장 이탈. `App.tsx`의 공장 진입과 연결한다. ko/en 리소스·기존 CSS/렌더링 테스트를 확장하며 새 소스 파일은 없다.
+
+T91-2·3: 활성 월드는 sketchbook → space → sea → handheld입니다. `view/theme/voyage.ts`, `voyage.css`는 우주·바다 테마, `VoyageMap.tsx`는 두 월드의 공통 아이소메트릭 맵·문·센서·힌트·실패 표시를 담당합니다. 기차 파일은 T91-4 정리를 위해 보존합니다.

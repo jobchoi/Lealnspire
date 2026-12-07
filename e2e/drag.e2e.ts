@@ -65,8 +65,8 @@ test.describe('블록 끌어 놓기 @layout', () => {
     await game.noHorizontalScroll()
   })
 
-  for (const [world, name] of [['train', '기차 마을 월드로 바꾸기'], ['handheld', '나의 게임기 월드로 바꾸기']]) {
-    test(`${world === 'train' ? '@smoke ' : ''}${world} 월드에서 빈 몸체에 놓기`, async ({ page, hasTouch }, info) => {
+  for (const [world, name] of [['space', '우주 탐험 월드로 바꾸기'], ['sea', '바다 항해 월드로 바꾸기'], ['handheld', '나의 게임기 월드로 바꾸기']]) {
+    test(`${world === 'space' ? '@smoke ' : ''}${world} 월드에서 빈 몸체에 놓기`, async ({ page, hasTouch }, info) => {
       if (info.project.name === 'phone') await page.setViewportSize({ width: 390, height: 667 })
       const game = new Game(page)
       await game.fresh()

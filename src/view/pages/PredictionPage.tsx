@@ -16,7 +16,7 @@ export function PredictionPage({ controller, onBack }: { controller: PredictionC
   const playback = useController(controller.game)
   const { game, challenge } = controller
   const stage = game.stage, theme = themes[stage.world]
-  const train = stage.world === 'train', size = stage.world === 'handheld' ? 16 : 80
+  const projected = stage.world === 'space' || stage.world === 'sea', size = stage.world === 'handheld' ? 16 : 80
   const w = stage.grid[0].length, h = stage.grid.length
   const label = (index: number) => t('prediction.candidate', { letter: 'ABC'[index], row: challenge.choices[index].pos.y + 1, column: challenge.choices[index].pos.x + 1, direction: t(`directions.${challenge.choices[index].dir}`) })
   if (challenge.id === 'p-u6-1') return <section className="prediction-page">
@@ -31,10 +31,10 @@ export function PredictionPage({ controller, onBack }: { controller: PredictionC
     <p className="prediction-prompt">{t('prediction.prompt')}</p>
     <div className="prediction-map">
       <Board check={game.frame?.check} theme={theme} stage={stage} position={game.frame?.pos} direction={game.frame?.dir} bump={game.frame?.event === 'bump'} />
-      <svg className="prediction-markers" viewBox={train ? `0 0 ${(w+h)*40+48} ${(w+h)*20+120}` : `-8 -8 ${w*size+16} ${h*size+16}`} aria-hidden="true">
+      <svg className="prediction-markers" viewBox={projected ? `0 0 ${(w+h)*40+48} ${(w+h)*20+120}` : `-8 -8 ${w*size+16} ${h*size+16}`} aria-hidden="true">
         {challenge.choices.map((choice, index) => {
-          const point = train ? isometric(choice.pos.x, choice.pos.y, h) : { x: (choice.pos.x + .5)*size, y: (choice.pos.y + .5)*size }
-          const scale = train ? 1 : size/80
+          const point = projected ? isometric(choice.pos.x, choice.pos.y, h) : { x: (choice.pos.x + .5)*size, y: (choice.pos.y + .5)*size }
+          const scale = projected ? 1 : size/80
           const peers = challenge.choices.filter(other => other.pos.x === choice.pos.x && other.pos.y === choice.pos.y)
           const slot = peers.indexOf(choice)
           const offset = (slot - (peers.length - 1) / 2) * 25

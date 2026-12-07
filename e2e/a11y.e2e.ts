@@ -3,7 +3,7 @@ import { expect, fontsReady, Game, test } from './helpers'
 
 /** T24 접근성 점검. 인증이 아니라 진행을 막는 결함을 찾는 자동 검사(항목별 결과는 WORK_HISTORY에 기록) */
 
-const worldSwitch = { sketchbook: '크레용 스케치북 월드로 바꾸기', train: '기차 마을 월드로 바꾸기', handheld: '나의 게임기 월드로 바꾸기' } as const
+const worldSwitch = { sketchbook: '크레용 스케치북 월드로 바꾸기', space: '우주 탐험 월드로 바꾸기', sea: '바다 항해 월드로 바꾸기', handheld: '나의 게임기 월드로 바꾸기' } as const
 
 async function openWorld(page: Page, world: keyof typeof worldSwitch) {
   const g = new Game(page)
