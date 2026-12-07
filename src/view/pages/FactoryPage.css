@@ -1,5 +1,5 @@
 .factory-page { --factory-ink: #25445a; --factory-paper: #fffdf5; color: var(--factory-ink); background: var(--factory-paper); border: 3px solid var(--factory-ink); border-radius: 20px; padding: clamp(10px, 2vw, 24px); width: 100%; min-width: 0; box-sizing: border-box; }
-.factory-page:is(.world-train, .world-space, .world-sea) { --factory-ink: #204b3c; --factory-paper: #f2fbef; border-radius: 28px 28px 8px 8px; }
+.factory-page:is(.world-space, .world-sea) { --factory-ink: #204b3c; --factory-paper: #f2fbef; border-radius: 28px 28px 8px 8px; }
 .factory-page.world-handheld { --factory-ink: #2c354c; --factory-paper: #edf1df; border-radius: 8px; box-shadow: inset 0 0 0 5px #bbc3ad; }
 .factory-page *, .factory-page *::before, .factory-page *::after { box-sizing: border-box; }
 .factory-page header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

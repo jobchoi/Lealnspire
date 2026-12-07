@@ -167,20 +167,6 @@
       "forEach": "list",
       "breakForEach": "stop this list loop"
     },
-    "train": {
-      "name": "Train Town",
-      "description": "Link blocks like train cars and loop the track",
-      "run": "All aboard!",
-      "repeat": "×{count}",
-      "switch": "Switch to the Train Town world",
-      "forward": "Forward car",
-      "turnLeft": "Left car",
-      "turnRight": "Right car",
-      "return": "return",
-      "on": "Run when a signal comes (on)",
-      "forEach": "list",
-      "breakForEach": "stop this list loop"
-    },
     "handheld": {
       "name": "Pocket Console",
       "description": "A big repeat maze on a tiny screen",
