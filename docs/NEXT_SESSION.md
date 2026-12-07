@@ -43,10 +43,10 @@
 ### 진행 중 (2026-12-07, 집 PC) — 오더 현황
 | 작업 | 누가 | 오더(문서) | 상태 | 다음 |
 |---|---|---|---|---|
-| T95·T96 끌어 놓기 후속·코드 분할 | Codex 구현, Claude QC | `docs/handoff/T95.md`, `T96.md` | 브랜치 `feature/T95-dnd-polish`, verify 574 통과, GPT 검토 필수 0. 첫 `e2e:quick`은 지연 로드 타이밍으로 14건 실패 → E2E 도우미가 화면을 기다리게 고침, 재실행 중 | `e2e:quick` 통과 → 휴대폰 터치 끌기 육안 확인(사용자) → develop 병합 → 다음 릴리스(v1.28.0) |
-| T97 테스트 제한 범위 좁히기 | Codex | `docs/handoff/T97.md` | 대기(T95·T96 E2E 뒤 실행) | 실행 → verify |
-| T91 우주·바다 월드 기획 | GPT 읽기 전용 | `docs/handoff/T91-plan.md` | 오더 전달됨 | 결과 `docs/design/worlds-space-sea-gpt-plan.md` → 사용자 결정 |
-| T88 버튼 디자인 통일 기획 | GPT 읽기 전용 | `docs/handoff/T88-plan.md` | 오더 전달됨 | 결과 `docs/design/buttons-gpt-plan.md` → 사용자 결정 |
+| T95·T96 끌어 놓기 후속·코드 분할 | Codex 구현, Claude QC | `docs/handoff/T95.md`, `T96.md` | 브랜치 `feature/T95-dnd-polish`, verify 574 통과, GPT 검토 필수 0. `e2e:quick` 통과(지연 로드 타이밍에 맞춰 E2E 도우미 수정 후), e2e:prod 4 통과 | 휴대폰 터치 끌기 육안 확인(사용자) → develop 병합 → 다음 릴리스(v1.28.0) |
+| T97 테스트 제한 범위 좁히기 | Codex | `docs/handoff/T97.md` | 실행 중(2026-12-07) | verify → T95 브랜치에 커밋 |
+| T91 우주·바다 월드 | GPT 기획 → Codex 구현 | `docs/handoff/T91-2.md` | 권장안 확정(사용자 2026-12-07), T88-3 뒤 Codex 실행(브랜치 feature/T91-worlds) | Claude E2E·QC(기차 이름·선택자 E2E 갱신) |
+| T88 버튼 디자인 통일 | GPT 기획 → Codex 구현 | `docs/handoff/T88-3.md` | 권장안 확정(사용자 2026-12-07), T97 뒤 Codex 실행(브랜치 feature/T88-buttons, 일반 화면만) | Claude E2E·QC → 놀이 화면 T88-4 |
 | 블로그 브리프 | 블로그 자동화 세션(같은 PC, 지금 미실행) | `docs/blog-inbox/` | v1.28.0 릴리스·배포 확인 뒤 `docs/blog-inbox/v1.28.0.md`(status: ready) push가 신호 | 릴리스 때 Claude가 작성 |
 
 - Claude 수정(T95·T96 QC): 미리보기 계산 함수를 `dragPreview.ts`로 분리(lint), 테스트의 CSS 읽기에 node 타입 참조(빌드), 테스트 기본 제한 20초(임시 — T97에서 범위 좁힘), E2E 기본 작업자 2개(사용자 결정, `docs/TESTING.md`)
