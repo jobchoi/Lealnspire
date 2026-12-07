@@ -18,14 +18,14 @@ export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, on
   const next = continueStageIndex(progress)
   return <section className="home-page"><ConceptDefs />
     <div className="home-tools">
-    <button className="privacy-info-button" type="button" aria-label={t('privacy.title')} onClick={() => { setConfirm(false); setNotice(undefined); setInfo(true) }}><span aria-hidden="true">ⓘ</span></button>
-    {onAdmin && <button className="admin-entry" type="button" onClick={onAdmin}>{t('admin.title')}</button>}
-    <button className="language-button" lang="ko" type="button" aria-label={languageControl.label} onClick={onLanguageChange}>
+    <button className="privacy-info-button ui-button ui-button--quiet ui-button--compact" type="button" aria-label={t('privacy.title')} onClick={() => { setConfirm(false); setNotice(undefined); setInfo(true) }}><span aria-hidden="true">ⓘ</span></button>
+    {onAdmin && <button className="admin-entry ui-button ui-button--quiet ui-button--compact" type="button" onClick={onAdmin}>{t('admin.title')}</button>}
+    <button className="language-button ui-button ui-button--quiet ui-button--compact" lang="ko" type="button" aria-label={languageControl.label} onClick={onLanguageChange}>
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18M5 7h14M5 17h14" /></svg>
       <span lang={locale === 'ko' ? 'en' : 'ko'}>{languageControl.names[locale === 'ko' ? 'en' : 'ko']}</span>
     </button>
     </div>
-    {onResetDemos && <button type="button" onClick={() => setResetDemo(true)}>{t('demo.reset')}</button>}
+    {onResetDemos && <button className="ui-button ui-button--quiet ui-button--compact" type="button" onClick={() => setResetDemo(true)}>{t('demo.reset')}</button>}
     {resetDemo && <RecordDialog demoReset confirm onClose={() => setResetDemo(false)} onConfirm={() => {}} onCancel={() => setResetDemo(false)} onClear={() => { onResetDemos?.(); setResetDemo(false) }} />}
     {info && <RecordDialog clearFailed={clearFailed} confirm={confirm} notice={clearFailed ? t('privacy.clearFailed') : notice ?? (!persistent ? t('privacy.unavailable') : undefined)} onClose={() => setInfo(false)} onConfirm={() => setConfirm(true)} onCancel={() => setConfirm(false)} onClear={() => {
       const cleared = onClear?.() ?? false
@@ -38,19 +38,23 @@ export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, on
     <p>{t('themes.introduction')}</p>
     {courseCompleted(progress) && <div className="home-completion" role="status"><span aria-hidden="true">{worlds.map(world => <Symbol key={world} name={world} />)}</span><strong>{t('synthesis.homeComplete')}</strong></div>}
     <div className="world-gallery">{worlds.map(world => <article key={world} className={`world-preview world-${world}`}><WorldScene world={world} /><h2>{t(`themes.${world}.name`)}</h2><p>{t(`themes.${world}.description`)}</p></article>)}</div>
-    <div className="playback-controls">
-      <LearningButton onClick={onLearning} />
-      {onFactory && <button className="factory-entry" type="button" onClick={onFactory}><Symbol name="diamond" /><span>{t('factory.title')}</span></button>}
-      <button type="button" onClick={onStart}>{t('start')}</button>
-      {next !== undefined && <button type="button" onClick={() => onContinue(next)}>{t('continue')}</button>}
-      <button type="button" onClick={onList}>{t('stageList')}</button>
+    <div className="home-actions">
+      <div className="playback-controls ui-actions ui-actions--center">
+        {next !== undefined && <button className="ui-button ui-button--primary" type="button" onClick={() => onContinue(next)}>{t('continue')}</button>}
+        <button className={`ui-button ui-button--${next === undefined ? 'primary' : 'secondary'}`} type="button" onClick={onStart}>{t('start')}</button>
+      </div>
+      <div className="ui-actions ui-actions--center home-navigation">
+        <LearningButton onClick={onLearning} />
+        {onFactory && <button className="factory-entry ui-button ui-button--secondary" type="button" onClick={onFactory}><Symbol name="diamond" /><span>{t('factory.title')}</span></button>}
+        <button className="ui-button ui-button--secondary" type="button" onClick={onList}>{t('stageList')}</button>
+      </div>
     </div>
-    <button className="credits-button" type="button" onClick={() => setCredits(true)}>{t('openSourceCredits')}</button>
+    <button className="credits-button ui-button ui-button--quiet ui-button--compact" type="button" onClick={() => setCredits(true)}>{t('openSourceCredits')}</button>
     {credits && <HomeDialog titleId="credits-title" title={t('openSourceCredits')} onClose={() => setCredits(false)}>
       <ul>{Object.values(iconRegistry).map(({ id, source }) => <li key={id}>
         <strong>{source.package} {source.version}</strong> ({source.license}) · <code>{source.name}</code>
       </li>)}</ul>
-      <button type="button" onClick={() => setCredits(false)}>{t('close')}</button>
+      <div className="ui-actions ui-actions--dialog"><button className="ui-button ui-button--quiet" type="button" onClick={() => setCredits(false)}>{t('close')}</button></div>
     </HomeDialog>}
   </section>
 }
@@ -94,9 +98,9 @@ export function RecordDialog({ demoReset, clearFailed, confirm, notice, onClose,
   return <HomeDialog titleId="privacy-title" title={t(demoReset ? 'demo.reset' : 'privacy.title')} onClose={onClose}>
     {confirm ? <>
       <p>{t(demoReset ? 'demo.confirm' : 'privacy.confirm')}</p>
-      <div className="playback-controls">
-        <button type="button" onClick={onClear}>{t(demoReset ? 'demo.reset' : 'privacy.erase')}</button>
-        <button ref={cancel} type="button" onClick={onCancel}>{t('privacy.cancel')}</button>
+      <div className="playback-controls ui-actions ui-actions--dialog">
+        <button className="ui-button ui-button--danger" type="button" onClick={onClear}>{t(demoReset ? 'demo.reset' : 'privacy.erase')}</button>
+        <button className="ui-button ui-button--secondary" ref={cancel} type="button" onClick={onCancel}>{t('privacy.cancel')}</button>
       </div>
     </> : <>
       <p>{t('privacy.location')}</p>
@@ -104,9 +108,9 @@ export function RecordDialog({ demoReset, clearFailed, confirm, notice, onClose,
       <p>{t('privacy.browser')}</p>
       <a className="teacher-guide-link" href={`${import.meta.env.BASE_URL}${i18n.locale === 'en' ? 'guide-en.html' : 'guide.html'}`}>{t('privacy.guide')}</a>
       {notice && <p role="status">{notice}</p>}
-      <div className="playback-controls">
-        <button ref={erase} type="button" onClick={clearFailed ? onClear : onConfirm}>{t(clearFailed ? 'privacy.tryAgain' : 'privacy.clear')}</button>
-        <button type="button" onClick={onClose}>{t('close')}</button>
+      <div className="playback-controls ui-actions ui-actions--dialog">
+        <button className="ui-button ui-button--danger" ref={erase} type="button" onClick={clearFailed ? onClear : onConfirm}>{t(clearFailed ? 'privacy.tryAgain' : 'privacy.clear')}</button>
+        <button className="ui-button ui-button--quiet" type="button" onClick={onClose}>{t('close')}</button>
       </div>
     </>}
   </HomeDialog>

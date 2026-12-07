@@ -57,12 +57,12 @@ export function DemoModal({ theme, onClose, onSeen, onReachedEnd, demoId = 'add-
     </div>
     <p role="status" aria-live="polite" aria-atomic="true">{t(demoId === 'add-run' ? `demo.cut${cut}` : `demo.scenes.${demoId}.${cut}`)}{alt !== altKey && <span className="demo-scene-alt"> {alt}</span>}</p>
     <span aria-hidden="true">{cut + 1} / 4</span>
-    <div className="demo-controls">
-      <button disabled={cut === 0} onClick={controller.back}>{t('demo.back')}</button><button disabled={cut === 3} onClick={controller.next}>{t('demo.next')}</button>
-      {!reduced && <button disabled={cut === 3} onClick={controller.pause}>{t(paused ? 'demo.resume' : 'demo.pause')}</button>}
-      <button onClick={() => controller.restart(reduced)}>{t('demo.again')}</button>
-      <button onClick={() => { onSeen(); onClose() }}>{t('demo.skip')}</button>
-      <button onClick={onClose}>{t('close')}</button>
+    <div className="demo-controls ui-actions ui-actions--dialog">
+      <button className="ui-button ui-button--secondary" disabled={cut === 0} onClick={controller.back}>{t('demo.back')}</button><button className="ui-button ui-button--primary" disabled={cut === 3} onClick={controller.next}>{t('demo.next')}</button>
+      {!reduced && <button className="ui-button ui-button--secondary" disabled={cut === 3} onClick={controller.pause}>{t(paused ? 'demo.resume' : 'demo.pause')}</button>}
+      <button className="ui-button ui-button--secondary" onClick={() => controller.restart(reduced)}>{t('demo.again')}</button>
+      <button className="ui-button ui-button--secondary" onClick={() => { onSeen(); onClose() }}>{t('demo.skip')}</button>
+      <button className="ui-button ui-button--secondary" onClick={onClose}>{t('close')}</button>
     </div>
   </div></div>
 }

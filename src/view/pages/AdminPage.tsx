@@ -71,7 +71,7 @@ export function AdminPage({ data, onHome }: Props) {
     <p className="admin-development">{t('admin.development')}</p>
     <h1 data-page-title tabIndex={-1}>{t('admin.title')}</h1>
     <p>{t('admin.local')}</p>
-    <button type="button" onClick={onHome}>{t('home')}</button>
+    <div className="ui-actions ui-actions--end"><button className="ui-button ui-button--secondary" type="button" onClick={onHome}>{t('home')}</button></div>
     <section aria-labelledby="admin-summary"><h2 id="admin-summary">{t('admin.summary')}</h2>
       <dl><dt>{t('admin.completed')}</dt><dd>{t('admin.ratio', { count: data.completed, total: data.total })}</dd>
         <dt>{t('admin.lastActivity')}</dt><dd>{date(data.lastActivity)}</dd>
