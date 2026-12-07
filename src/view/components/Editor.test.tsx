@@ -246,7 +246,7 @@ it('renders function cards and distinct active call sites in each world and lang
       expect(html.split(`aria-label="${t('functions.call.star')}"`)[1].split('>')[0]).toContain('disabled')
     }
   } finally { i18n.locale = 'ko' }
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 
 it('keeps function insertion exclusive, labels nested targets, and clears vanished targets', async () => {

@@ -170,7 +170,7 @@ for (const stage of [...unit2Stages.slice(1), ...unit3Stages, ...unit4Stages]) {
     }
     // u3-3 has only three primitive commands and a three-block budget.
     expect(seen.size).toBeGreaterThan(stage.palette?.includes('repeat') === false ? 20 : 100)
-  })
+  }, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 }
 it('u2-4 initial code collides on the fourth forward in A and succeeds in B', () => {
   const stage = unit2Stages[3]

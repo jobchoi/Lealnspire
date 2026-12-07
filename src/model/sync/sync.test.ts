@@ -265,7 +265,7 @@ describe('T84-8 proposed server merge', () => {
       expect(result.rejection).toBe(reason)
       expect(result.state).toBe(initial)
     }
-  })
+  }, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
   it('owns output copies and treats object key order as equal content', () => {
     const b = bundle('a', { snapshots: [{ projectId: 'p', id: 's', content: snapshot('s') }] })
@@ -303,7 +303,7 @@ describe('T84-8 proposed server merge', () => {
       }
       expect(projectState(mergeAll(shuffled))).toEqual(expected)
     }
-  })
+  }, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 })
 
 describe('T84-8 proposed client queue', () => {

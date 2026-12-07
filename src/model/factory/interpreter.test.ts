@@ -105,7 +105,7 @@ describe('factory execution contract', () => {
     }
     // Coefficients through degree 4 of (1 + 2x + 4x²)^4: 1+8+40+128+304.
     expect(visited).toBe(481)
-  })
+  }, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
   it('reads numeric repeats once, accepts zero dynamic counts and charges empty bodies', () => {
     const v = input([{ id: 's', type: 'set', variable: 'A', value: 3 }, { id: 'r', type: 'repeat', countVariable: 'A', body: [{ id: 'd', type: 'change', variable: 'A', by: -1 }] }])
     expect(run(v).state.A).toBe(0)

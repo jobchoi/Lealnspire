@@ -100,7 +100,7 @@ it('renders each requested hint with map emphasis across all worlds', () => {
     expect(page()).toContain('aria-expanded="false"')
     expect(page()).toContain('class="stage-goal"')
   }
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 
 it('shows loop iterations during playback and clears them after leaving a loop or resetting', () => {

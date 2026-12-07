@@ -77,7 +77,7 @@ for (const stage of unit11Stages) it(`exhausts all legal code trees for ${stage.
     else expect(success).toBe(0)
   }
   expect(totals).toEqual(stage.maxBlocks === 3 ? [48, 22, 31, 35] : [325, 64, 121, 185])
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 for (const stage of unit11Stages) it(`also exhausts both directions and if/else for ${stage.id}`, () => {
   const totals: number[] = []
@@ -93,7 +93,7 @@ for (const stage of unit11Stages) it(`also exhausts both directions and if/else 
     else expect(success).toBe(0)
   }
   expect(totals).toEqual(stage.maxBlocks === 3 ? [160, 22, 112, 124] : [1577, 64, 757, 1039])
-})
+}, 20_000) // 전수 검사: 느린 PC 병렬 부하에서 5초 초과
 
 it('rejects invalid search scope and nested forward in storage and execution, preserving awards and other code', () => {
   const stage = unit11Stages[0]
