@@ -39,9 +39,13 @@
 | `demos-integration.e2e.ts` | 2번에서 회전 시범 창을 본 뒤 직접 풀고 다시 방문 |
 | `credits.e2e.ts` | 한국어 홈에서 오픈소스 출처를 열고 닫기 |
 
+## 작업자(동시 브라우저) 수
+
+- **기본 2개**(사용자 결정 2026-12-07: 한 가지 작업만 할 때는 6개까지 필요 없음). 여러 작업을 동시에 검증할 때만 `E2E_WORKERS=4`처럼 올립니다.
+
 ## 사양이 낮은 PC에서 실행하기
 
-- 작업자 수를 3으로 제한합니다. Bash·zsh에서는 `E2E_WORKERS=3 npm run e2e:quick`처럼 실행합니다. PowerShell에서는 `$env:E2E_WORKERS = '3'`을 설정한 뒤 npm 명령을 실행합니다.
+- 작업자 수를 2~3으로 둡니다(기본 2). Bash·zsh에서는 `E2E_WORKERS=3 npm run e2e:quick`처럼 실행합니다. PowerShell에서는 `$env:E2E_WORKERS = '3'`을 설정한 뒤 npm 명령을 실행합니다.
 - E2E 실행 중 빌드나 다른 세션의 브라우저 검증 등 무거운 작업을 겹치지 않습니다.
 - 실패하면 다른 작업을 마친 뒤 같은 프로젝트와 검사 범위에서 실패한 파일만 단독 재실행합니다. 예를 들어 Bash·zsh에서는 `E2E_WORKERS=3 npm run e2e:quick -- e2e/drag.e2e.ts --project=phone`을 사용합니다. 처음 실패와 재실행 결과를 모두 기록해 부하의 영향을 구분합니다.
 
