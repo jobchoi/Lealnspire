@@ -2,7 +2,7 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신: 2026-12-04 (회사 PC) · 기준 브랜치 develop(= master v1.27.0 + 기록) · 배포 버전 **v1.27.0**(라즈베리파이)
+마지막 갱신: 2026-12-07 (집 PC) · 기준 브랜치 develop(= master v1.27.0 + 기록) · 배포 버전 **v1.27.0**(라즈베리파이)
 
 ## 시작하는 법
 
@@ -40,8 +40,16 @@
 - **새 의존성 승인**: Fastify, SQLite 드라이버(+Caddy). 서버 배포 승인
 - 결정되면: GPT 읽기 전용으로 T84-8-다 지시서 초안 → Claude 확정 → Codex 구현(사전 승인 범위)
 
-### 진행 중 (2026-12-07, 집 PC)
-- **T95·T96**(브랜치 `feature/T95-dnd-polish`, Codex 구현·사용자 승인): 게임기 '여기에 넣기' 대비, 터치 끌기 미리보기를 손가락 위로, 화면 지연 로드(JS 최대 묶음 633kB → 362kB, 500kB 경고 없음). verify 574 통과. **남은 것: `npm run e2e:quick`(또는 전체) + 휴대폰 터치 끌기 육안 확인 → develop 병합**. Claude 수정: 미리보기 계산 함수를 `dragPreview.ts`로 분리(lint), 테스트의 CSS 읽기에 node 타입 참조(빌드), 테스트 기본 제한 20초(`package.json` — 전수 검사 테스트가 느린 PC 병렬 부하에서 5초 초과)
+### 진행 중 (2026-12-07, 집 PC) — 오더 현황
+| 작업 | 누가 | 오더(문서) | 상태 | 다음 |
+|---|---|---|---|---|
+| T95·T96 끌어 놓기 후속·코드 분할 | Codex 구현, Claude QC | `docs/handoff/T95.md`, `T96.md` | 브랜치 `feature/T95-dnd-polish`, verify 574 통과, GPT 검토 필수 0. 첫 `e2e:quick`은 지연 로드 타이밍으로 14건 실패 → E2E 도우미가 화면을 기다리게 고침, 재실행 중 | `e2e:quick` 통과 → 휴대폰 터치 끌기 육안 확인(사용자) → develop 병합 → 다음 릴리스(v1.28.0) |
+| T97 테스트 제한 범위 좁히기 | Codex | `docs/handoff/T97.md` | 대기(T95·T96 E2E 뒤 실행) | 실행 → verify |
+| T91 우주·바다 월드 기획 | GPT 읽기 전용 | `docs/handoff/T91-plan.md` | 오더 전달됨 | 결과 `docs/design/worlds-space-sea-gpt-plan.md` → 사용자 결정 |
+| T88 버튼 디자인 통일 기획 | GPT 읽기 전용 | `docs/handoff/T88-plan.md` | 오더 전달됨 | 결과 `docs/design/buttons-gpt-plan.md` → 사용자 결정 |
+| 블로그 브리프 | 블로그 자동화 세션(같은 PC, 지금 미실행) | `docs/blog-inbox/` | v1.28.0 릴리스·배포 확인 뒤 `docs/blog-inbox/v1.28.0.md`(status: ready) push가 신호 | 릴리스 때 Claude가 작성 |
+
+- Claude 수정(T95·T96 QC): 미리보기 계산 함수를 `dragPreview.ts`로 분리(lint), 테스트의 CSS 읽기에 node 타입 참조(빌드), 테스트 기본 제한 20초(임시 — T97에서 범위 좁힘), E2E 기본 작업자 2개(사용자 결정, `docs/TESTING.md`)
 
 ### 그 밖
 - **사용자 확인 요청**: 실제 휴대폰으로 끌어 놓기 손맛·새 기호 확인
