@@ -1,5 +1,16 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-10 — v1.29.0 릴리스·파이 배포, T86·T83 Codex 구현(검증 전) (결정 사용자, 기획 GPT, 구현 Codex, QC·배포·기록 Claude, 회사 PC)
+
+- T88-4·T91-4 QC: 네 월드(스케치북·우주·바다·게임기) × 1280/375/360 놀이·예측 도전·공장 화면 18장 직접 확인 → 버튼은 통일됨. **회귀 발견**: 우주·바다 한글이 네모로 보임 — T91-4에서 train.css를 지우며 한글 웹 글꼴(Do Hyeon) import가 함께 빠짐(시스템 한글 글꼴이 없는 환경에서만 드러남) → `voyage.css`에 복원, 스크린샷 재확인
+- v1.29.0: verify 587, e2e 834 통과·5 실패(late-scenarios·learning·variables, 시간 초과) → 3개 파일 단독 23/23, e2e:prod 4. master·develop·release/1.29.0·태그 push, `deploy/pi/deploy.sh v1.29.0` → 파이 컨테이너·외부 주소 모두 새 묶음(`index-D9jZJv2b.js`), 외부 200. 파이는 v1.27.0에서 바로 올라감(v1.28.0 포함)
+- 사용자(12-10): GPT 기한이 얼마 안 남아 후속 작업을 나눠 진행, T86은 추천안대로
+  - T86(GPT 기획 → 사용자 추천안 A 승인): 고치기 퍼즐 13개에서 실패 후 '멈춘 장면 보기'(아이 자신의 실행 기록으로 멈춘 장면 ↔ 한 단계 전, 짧은 관찰 문구, 정답 경로·정답 블록은 보여 주지 않음). '고치기'가 주 버튼. 감점·저장 형식 변경 없음
+  - T83(GPT 기획, 후보 12개 → PR 7개): 1 신호 대응표, 2 실행 버튼 조건, 3 변형 카드, 4 신호 상태 패널, 5 리스트·탐색 패널, 6 실패 제목 함수, 7 공장 그림 분리
+  - Codex가 `feature/T83-1-signals` → `feature/T86-failure-replay` → `feature/T83-2-6-cleanup`에 단계별 커밋으로 쌓음(같은 화면 파일이라 차례로). Codex는 타입 검사만 — **verify·E2E·화면 QC 전, GitHub 미반영**
+  - 코드 읽기에서 찾은 QC 항목: '멈춘 장면 보기' 버튼만 아이콘 없음
+- 블로그 브리프 `docs/blog-inbox/v1.29.0.md`(연재 #10 후보, status: ready)
+
 ## 2026-12-08 새벽 — T91-4 기차 잔재 정리, T88-4 놀이 화면 버튼 (구현 Codex, 검증 Claude, 집 PC) — 미병합
 
 - T91-4(`feature/T91-4-cleanup`): train.ts·train.css·TrainMap 삭제, 공통 아이소메트릭은 중립 이름, 저장된 'train' 값은 기본 월드로. verify 584, e2e:quick 364 통과
