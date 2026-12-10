@@ -4,6 +4,8 @@ import { space, sea } from './voyage'
 import { handheld } from './handheld'
 export const worlds = ['sketchbook', 'space', 'sea', 'handheld'] as const
 export const themes = { sketchbook, space, sea, handheld }
-export function selectTheme(world: Stage['world'], completed: boolean, requested?: Stage['world']) {
-  return themes[completed && requested ? requested : world]
+export function selectTheme(world: string, completed: boolean, requested?: string) {
+  const base = Object.hasOwn(themes, world) ? world as Stage['world'] : 'sketchbook'
+  const selected = completed && requested && Object.hasOwn(themes, requested) ? requested as Stage['world'] : base
+  return themes[selected]
 }

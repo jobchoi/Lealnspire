@@ -8,8 +8,9 @@
 .prediction-code { padding: 8px; max-width: 100%; }
 .prediction-code .block-tile:disabled { opacity: 1; }
 .prediction-choices { display: flex; gap: 12px; }
-.prediction-choices button { font-size: 22px; color: #111827; background: white; border: 2px solid #374151; }
-.prediction-choices button[aria-pressed=true] { background: #fde68a; }
+.prediction-choices .ui-button { font-size: 22px; }
+/* Keep a chosen answer visible after choices lock for playback. */
+.prediction-choices .ui-button[aria-pressed=true]:disabled { background:#eaf4dc; color:#253d28; border-color:#315b38; }
 .prediction-feedback { text-align: center; font-size: 16px; min-height: 100px; }
 .prediction-feedback p { margin-bottom: 4px; }
 @media(max-height: 600px) { .prediction-page { gap: 4px; height: calc(100dvh - 20px); } .prediction-page h1 { font-size: 20px; } .prediction-map { height: 24dvh; } .prediction-code { padding: 2px; } }

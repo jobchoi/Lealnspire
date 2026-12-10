@@ -775,3 +775,25 @@ it('renders completion stamps and optional challenge entry only after completion
   expect(list).not.toContain('empty-star')
   expect(list).not.toContain(t('bestStars', { count: 0 }))
 })
+
+it('놀이 화면은 공통 보조·선택 위계와 기존 실행 버튼을 유지한다', () => {
+  const previous = i18n.locale
+  try {
+    for (const locale of ['ko', 'en']) {
+      i18n.locale = locale
+      for (const stage of [stages[0], stages[3], stages[6], unit2Stages[0], unit9Stages[0]]) {
+        const store = createProgressStore()
+        store.completeStage(stage.id, 3, [])
+        const html = renderToString(<PlayPage stage={stage} progressStore={store} onList={noop} onNext={noop} lastStage={false} />)
+        const buttons = [...html.matchAll(/<button\b[^>]*>/g)].map(match => match[0])
+        expect(buttons.find(button => button.includes('class="run-button"'))).toBeDefined()
+        for (const name of [t('stageList'), t('hint'), t('step'), t('reset'), t('speeds.normal')]) {
+          const button = buttons.find(button => button.includes(`aria-label="${name}"`))
+          expect(button).toContain('ui-button ui-button--secondary ui-button--compact')
+        }
+        expect(buttons.find(button => button.includes(`aria-label="${t('nextStage')}"`))).toContain('ui-button--primary')
+        for (const button of buttons.filter(button => button.includes('aria-label="' + t('themes.sketchbook.switch') + '"'))) expect(button).toContain('ui-button--compact')
+      }
+    }
+  } finally { i18n.locale = previous }
+})

@@ -36,7 +36,7 @@
 }
 
 .play-page { --failure-ink: #a52b14; }
-:is(.theme-train, .theme-space, .theme-sea) { --failure-ink: #9f1239; }
+:is(.theme-space, .theme-sea) { --failure-ink: #9f1239; }
 .theme-handheld { --failure-ink: #0f380f; }
 .block-tile.block-failed { outline: 3px dashed var(--failure-ink); outline-offset: -4px; }
 .failure-badge { position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--failure-ink); color: #fff; font: bold 15px/18px sans-serif; z-index: 2; }
@@ -47,7 +47,7 @@
 .block-tile.has-loop-progress { padding-top: 12px; padding-bottom: 20px; }
 .block-tile .loop-progress { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 6px); padding: 0 3px; white-space: nowrap; font: bold 12px/16px sans-serif; color: #713e0b; background: #fff4cf; border: 1px solid currentColor; border-radius: 4px; }
 .theme-sketchbook .loop-progress { font-family: 'Gaegu', cursive; font-size: 15px; border-style: dashed; color: #a13e21; }
-:is(.theme-train, .theme-space, .theme-sea) .loop-progress { color: #194f68; background: #fff8df; border-radius: 8px; border-width: 2px; line-height: 14px; }
+:is(.theme-space, .theme-sea) .loop-progress { color: #194f68; background: #fff8df; border-radius: 8px; border-width: 2px; line-height: 14px; }
 .theme-handheld .loop-progress { font-family: monospace; color: #0f380f; background: #c5dba2; border-radius: 0; letter-spacing: 1px; }
 @media (max-width: 700px) {
   .block-tile.has-loop-progress .block-symbol { font-size: 1.1rem; line-height: 1; }
@@ -61,8 +61,8 @@
 .palette-row .palette { min-width: 0; }
 @media (max-width: 700px) {
   .theme-sketchbook .palette-row .palette { gap: 6px; }
-  :is(.theme-train, .theme-space, .theme-sea) .palette-row .palette { gap: 4px; }
-  :is(.theme-train, .theme-space, .theme-sea) .palette-row .palette button { width: 60px; }
+  :is(.theme-space, .theme-sea) .palette-row .palette { gap: 4px; }
+  :is(.theme-space, .theme-sea) .palette-row .palette button { width: 60px; }
 }
 
 /* Keep keyboard focus distinct from selection and the failure marker in every world. */
@@ -176,7 +176,7 @@
 
 .editor { --drop-ink: #2459bd; }
 .theme-sketchbook :is(.editor, .drag-preview) { --drop-ink: #a83b1b; }
-:is(.theme-train, .theme-space, .theme-sea) :is(.editor, .drag-preview) { --drop-ink: #155c49; }
+:is(.theme-space, .theme-sea) :is(.editor, .drag-preview) { --drop-ink: #155c49; }
 .theme-handheld :is(.editor, .drag-preview) { --drop-ink: #ffd166; }
 
 .editor .workspace button.empty-repeat {

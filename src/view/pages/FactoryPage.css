@@ -1,16 +1,14 @@
 .factory-page { --factory-ink: #25445a; --factory-paper: #fffdf5; color: var(--factory-ink); background: var(--factory-paper); border: 3px solid var(--factory-ink); border-radius: 20px; padding: clamp(10px, 2vw, 24px); width: 100%; min-width: 0; box-sizing: border-box; }
-.factory-page:is(.world-train, .world-space, .world-sea) { --factory-ink: #204b3c; --factory-paper: #f2fbef; border-radius: 28px 28px 8px 8px; }
+.factory-page:is(.world-space, .world-sea) { --factory-ink: #204b3c; --factory-paper: #f2fbef; border-radius: 28px 28px 8px 8px; }
 .factory-page.world-handheld { --factory-ink: #2c354c; --factory-paper: #edf1df; border-radius: 8px; box-shadow: inset 0 0 0 5px #bbc3ad; }
 .factory-page *, .factory-page *::before, .factory-page *::after { box-sizing: border-box; }
 .factory-page header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .factory-page h1 { font-size: clamp(24px, 4vw, 36px); margin: 8px 0; }
 .factory-page h2 { font-size: 21px; }
-/* Repeated scope outranks shared world button rules, including their :not() selectors. */
-.factory-page.factory-page.factory-page.factory-page button[type=button], .factory-page select, .factory-entry { min-height: 44px; min-width: 44px; max-width: 100%; border: 2px solid var(--factory-ink, #25445a); border-radius: 8px; background: #fff; color: var(--factory-ink, #25445a); padding: 8px 10px; font: inherit; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+/* Form fields retain compact dimensions; buttons use explicit shared roles. */
+.factory-page select, .factory-entry { min-height: 44px; min-width: 44px; max-width: 100%; border: 2px solid var(--factory-ink, #25445a); border-radius: 8px; background: #fff; color: var(--factory-ink, #25445a); padding: 8px 10px; font: inherit; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
 .factory-entry { min-height: 56px; display: inline-flex; align-items: center; gap: 10px; }
 .factory-entry svg { width: 32px; height: 32px; }
-.factory-page.factory-page.factory-page.factory-page button[type=button]:disabled { opacity: 1; color: #5d6470; background: #e7e8e9; border-color: #666e78; cursor: default; }
-.factory-page.factory-page.factory-page.factory-page button[type=button][aria-pressed=true] { background: var(--factory-ink); color: #fff; border: 4px double #fff; box-shadow: 0 0 0 2px var(--factory-ink); font-weight: 700; }
 .factory-page :focus-visible { outline: 3px solid #894400; outline-offset: 3px; }
 .factory-page input[type=checkbox] { width: 24px; height: 24px; vertical-align: middle; margin: 10px; }
 .factory-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }

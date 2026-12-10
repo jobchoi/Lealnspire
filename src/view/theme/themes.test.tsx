@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { selectTheme, themes, worlds } from './themes'
-import { ConceptDefs, Engine } from './Symbols'
+import { ConceptDefs } from './Symbols'
 import { defaultTheme } from './defaultTheme'
 import { defaultBlockIcons, iconRegistry } from './iconRegistry'
 import { isometric } from './isometric'
@@ -82,12 +82,11 @@ it.each([
   }
 })
 
-it('retains the original crayon filter and train engine', () => {
+it('retains the original crayon filter', () => {
   const html = renderToString(<ConceptDefs />)
   expect(html).toContain('id="sketchbook-rough"')
   expect(html).toContain('baseFrequency=".04"')
   expect(html).toContain('scale="3"')
-  expect(renderToString(<Engine />)).toContain('viewBox="0 0 120 92"')
 })
 it('draws exactly one island tile per stage cell and reserves margins around the entire map', () => {
   for (const stage of stages) {
@@ -114,4 +113,13 @@ it('keeps every enclosing repeat ribbon on nested tiles', () => {
   const html = renderToString(<Editor theme={themes.space} program={[{ id:'outer', type:'repeat', count:2, body:[{ id:'f', type:'forward' }, { id:'inner', type:'repeat', count:3, body:[{ id:'l', type:'turnLeft' }] }, { id:'r', type:'turnRight' }] }]} onChange={() => {}} />)
   expect(html.match(/data-ribbon-depth="1"/g)).toHaveLength(5)
   expect(html.match(/data-ribbon-depth="2"/g)).toHaveLength(2)
+})
+
+it('falls back safely for legacy train world values', () => {
+  for (const completed of [false, true]) {
+    expect(selectTheme('train', completed)).toBe(themes.sketchbook)
+    expect(selectTheme('space', completed, 'train')).toBe(themes.space)
+    expect(selectTheme('sea', completed, 'train')).toBe(themes.sea)
+    expect(selectTheme('train', completed, 'train')).toBe(themes.sketchbook)
+  }
 })
