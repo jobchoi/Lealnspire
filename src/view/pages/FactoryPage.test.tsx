@@ -76,3 +76,22 @@ it('renders the project list with escaped names, save dates and earlier saves in
     expect(html).not.toContain('This factory goes away')
   }
 })
+
+it('assigns shared roles to factory editing and project actions without changing names', () => {
+  const store = createProgressStore()
+  const editor = new FactoryEditorController(undefined, progress([1]))
+  editor.addBox('belt', '◆')
+  store.saveProject(undefined, 'Example', editor.getSnapshot().input)
+  const playback = new FactoryPlaybackController(editor)
+  for (const locale of ['ko', 'en']) {
+    i18n.locale = locale
+    const html = renderToString(<FactoryPage progress={progress([1])} onHome={() => {}} supplied={playback} />)
+    const remove = [...html.matchAll(/<button\b[^>]*>/g)].find(match => match[0].includes(`aria-label="${t('factory.removeBox', { place: t('factory.belt'), index: 1, shape: '◆' })}"`))
+    expect(remove?.[0]).toContain('ui-button--danger')
+    const projects = renderToString(<FactoryProjectsPage repository={store} onHome={() => {}} />)
+    expect(projects).toContain(`class="ui-button ui-button--primary" type="button">${t('factory.openProject')}</button>`)
+    expect(projects).toContain(`class="ui-button ui-button--danger ui-button--compact" type="button">${t('factory.deleteProject')}</button>`)
+    expect(html).toContain('ui-button ui-button--secondary ui-button--compact')
+  }
+  playback.dispose()
+})

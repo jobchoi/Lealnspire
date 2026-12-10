@@ -167,20 +167,6 @@
       "forEach": "리스트",
       "breakForEach": "순회 멈추기"
     },
-    "train": {
-      "name": "기차 마을",
-      "description": "명령을 연결하고 반복 선로를 달려요",
-      "run": "출발!",
-      "repeat": "{count}바퀴",
-      "switch": "기차 마을 월드로 바꾸기",
-      "forward": "앞으로 칸",
-      "turnLeft": "왼쪽 칸",
-      "turnRight": "오른쪽 칸",
-      "return": "return",
-      "on": "신호가 오면 실행 (on)",
-      "forEach": "리스트",
-      "breakForEach": "순회 멈추기"
-    },
     "handheld": {
       "name": "나의 게임기",
       "description": "작은 화면 속 커다란 반복 미로",

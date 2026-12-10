@@ -1,5 +1,7 @@
+/* T91-4에서 train.css를 지우며 빠진 한글 웹 글꼴 복원(시스템 한글 글꼴이 없는 환경에서 글자 대신 네모가 보이던 문제) */
+@import '@fontsource/do-hyeon/korean-400.css';
 
-:is(.theme-space, .theme-sea) { --failure-ink:#9f1239; --hint-ink:#542078; --hint-paper:#fff7ed; --drop-ink:#155c49; color:#182749; padding:16px 20px; border-radius:20px; background:#dce7fa; }
+:is(.theme-space, .theme-sea) { font-family:'Do Hyeon',sans-serif; --failure-ink:#9f1239; --hint-ink:#542078; --hint-paper:#fff7ed; --drop-ink:#155c49; color:#182749; padding:16px 20px; border-radius:20px; background:#dce7fa; }
 .play-page.theme-space { background:radial-gradient(circle at 8% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 90% 70%,#fff 0 1px,transparent 2px),#182749; color:#fff; }
 .play-page.theme-sea { background:linear-gradient(#d9f6fc,#6fc9d2); color:#163950; }
 :is(.theme-space, .theme-sea) :is(.editor, .stage-hint, .tile-toolbar) { background:#f8fbff; color:#182749; border-radius:12px; }

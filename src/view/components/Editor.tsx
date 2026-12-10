@@ -9,7 +9,7 @@ import { useController } from '../hooks/useController'
 import type { BlockType, Frame, Program, Condition, ConditionAtom } from '../../model/types'
 import { DragTile, DropArea, EditorDrag } from './EditorDrag'
 import { BlockTiles } from './BlockTiles'
-import { Engine, Symbol } from '../theme/Symbols'
+import { Symbol } from '../theme/Symbols'
 import { t } from '../../i18n/I18n'
 
 type EditorProps = { hintPalette?: boolean; hintWorkspace?: boolean; searchEnabled?: boolean; listsEnabled?: boolean; eventsEnabled?: boolean; events?: Frame['events']; returnsEnabled?: boolean; returned?: Frame['returned']; theme?: Theme; program: Program; onChange: (program: Program) => void; maxBlocks?: number; locked?: boolean; activeBlockId?: string | null; paramsEnabled?: boolean; conditions?: boolean; logicEnabled?: boolean; functionsEnabled?: boolean; variablesEnabled?: boolean; call?: Frame['call']; palette?: BlockType[]; check?: Frame['check']; checks?: NonNullable<Frame['check']>[]; loops?: Frame['loops']; failedBlockId?: string | null; controller?: EditorController }
@@ -132,7 +132,7 @@ export function Editor({ hintPalette = false, hintWorkspace = false, searchEnabl
     <DropArea id="main" destination={{ target: {}, index: program.length, label: t('workspace'), area: true }} disabled={locked}><div className="workspace" role="region" aria-label={t('workspace')} tabIndex={0} onClick={event => {
       if (!locked && !(event.target as HTMLElement).closest('button')) controller.clear()
     }}>
-      {theme.world === 'train' && <Engine />}{program.length ? <BlockTiles onChooseBody={controller.chooseBody} activeHandlerId={events?.handler?.onId} theme={theme} program={program} functions={controller.functions} returned={returned} call={call} selectedId={!controller.functionId && selectedPath ? selectedId : null} targetId={!controller.functionId && targetPath ? targetId : null} targetElse={controller.targetElse} activeBlockId={activeBlockId} check={check} checks={checks} loops={loops} failedBlockId={failedBlockId} locked={locked} onSelect={id => controller.selectFunctionBlock(undefined, id)} />: <p>{t('empty')}</p>}
+      {program.length ? <BlockTiles onChooseBody={controller.chooseBody} activeHandlerId={events?.handler?.onId} theme={theme} program={program} functions={controller.functions} returned={returned} call={call} selectedId={!controller.functionId && selectedPath ? selectedId : null} targetId={!controller.functionId && targetPath ? targetId : null} targetElse={controller.targetElse} activeBlockId={activeBlockId} check={check} checks={checks} loops={loops} failedBlockId={failedBlockId} locked={locked} onSelect={id => controller.selectFunctionBlock(undefined, id)} />: <p>{t('empty')}</p>}
     {theme.world === 'handheld' && <div className="cartridge-slots" aria-hidden="true">{Array.from({ length: Math.max(0, 10 - total) }, (_, i) => <span key={i} />)}</div>}
     </div></DropArea>
     </div></div>
