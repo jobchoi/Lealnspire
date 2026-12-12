@@ -3,7 +3,7 @@ import { expect, test as base, type Locator, type Page } from '@playwright/test'
 /** 화면 동작을 사용자 관점의 행동으로 묶은 도우미. 레이아웃이 바뀌면 이 파일만 고칩니다. */
 
 export type Cmd = 'F' | 'L' | 'R'
-const names: Record<Cmd | 'N', string> = { F: '앞으로', L: '왼쪽으로 돌기', R: '오른쪽으로 돌기', N: 'N번 반복' }
+const names: Record<Cmd | 'N', string> = { F: '앞으로', L: '제자리에서 왼쪽 보기', R: '제자리에서 오른쪽 보기', N: 'N번 반복' }
 
 /** 모든 테스트: 콘솔 오류·페이지 예외가 하나라도 있으면 실패 */
 export const test = base.extend<{ errors: string[] }>({

@@ -82,9 +82,9 @@ it('T77 keeps a manually chosen tab and selection when workspace hints open and 
 it('타일 재선택·빈 곳·삭제로 선택을 해제하며 앞/뒤 이동 후 선택을 유지한다', () => {
   const ui = setup([{ id: 'a', type: 'forward' }, { id: 'b', type: 'turnLeft' }])
   ui.select('b')
-  ui.click('2번 왼쪽으로 돌기 앞으로 옮기기')
+  ui.click('2번 제자리에서 왼쪽 보기 앞으로 옮기기')
   expect(ui.program().map(b => b.id)).toEqual(['b', 'a'])
-  ui.click('1번 왼쪽으로 돌기 뒤로 옮기기')
+  ui.click('1번 제자리에서 왼쪽 보기 뒤로 옮기기')
   expect(ui.program().map(b => b.id)).toEqual(['a', 'b'])
   ui.select('b')
   expect((hooks.values[0] as import('../../controller/EditorController').EditorController).getSnapshot().selectedId).toBeNull()
@@ -103,7 +103,7 @@ it('반복 추가 대상을 켜고 끄며 횟수를 바꾸고 몸체에 추가�
   ui.click('앞으로')
   expect(ui.program()[0]).toMatchObject({ body: [{ type: 'forward' }] })
   ui.click('1번 N번 반복 선택 해제')
-  ui.click('오른쪽으로 돌기')
+  ui.click('제자리에서 오른쪽 보기')
   expect(ui.program()).toHaveLength(2)
 })
 it('실행 중에는 타일 선택과 편집을 차단한다', () => {
@@ -149,7 +149,7 @@ it('함수 일반 타일 다음 추가는 main 탭에, 반복 몸체 추가는 �
   expect(doc.functions[0].body[1]).toMatchObject({ count: 2, body: [{ type: 'forward' }] })
   expect(panel()).toBe('body')
   click('2번 N번 반복 선택 해제')
-  click('왼쪽으로 돌기')
+  click('제자리에서 왼쪽 보기')
   // Selecting a function block alone leaves the insertion destination at main.
   expect(doc.main).toHaveLength(2)
   expect(doc.main.at(-1)).toMatchObject({ type: 'turnLeft' })

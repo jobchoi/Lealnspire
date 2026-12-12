@@ -2,7 +2,9 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신: 2026-12-12 (클라우드 세션) · **T98 아이패드 터치 수정 v1.29.1**(`bugfix/ipad-touch`, 실제 아이패드 확인은 사용자) · 그 전 기준 develop(= master v1.29.0) · 진행 중 브랜치 **`feature/T83-2-6-cleanup`**(T83-1~7 + T86 쌓임, 검증 전)
+마지막 갱신: 2026-12-12 밤 (클라우드 세션) · **T99 회전 블록 미리보기 v1.30.0**(`feature/T99-turn-preview`, `bugfix/ipad-touch` v1.29.3 위) → 파이 공개 배포 · T98 `bugfix/ipad-touch`(v1.29.3) · develop(= master v1.29.0)에는 둘 다 아직 미병합 · 진행 중 브랜치 `feature/T83-2-6-cleanup`(검증 전)
+
+**사용자 할 일**: v1.29.3·v1.30.0 태그 만들기(클라우드·파이는 태그 push 권한 없음 — DEPLOY.md '공개 배포 전 규칙'). 다음 정리 작업: `bugfix/ipad-touch`·`feature/T99-turn-preview`를 develop·master에 병합(전체 E2E 필요).
 
 ## 시작하는 법
 

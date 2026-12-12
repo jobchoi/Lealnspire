@@ -51,6 +51,7 @@ E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 �
 | `model/editor.ts` | 재귀 ID 경로 찾기, 새 블록 ID와 기본 반복 생성 |
 | `model/engine.test.ts` | 맵 오류·회전·충돌·중첩 반복·성공·명령/반복 안전 상한 |
 | `model/grid.ts` | GridModel: 맵 검증·파싱과 좌표 키 |
+| `model/preview.ts` | T99 블록 하나 미리보기 계산(회전·앞으로·부딪힘) |
 | `model/interpreter.ts` | Interpreter: 명령 실행, 프레임 생성, 1000단계·반복 진입 안전장치 |
 | `model/program.test.ts` | 10개 상한·중첩 블록 수·불변 Program 소유권 |
 | `model/program.ts` | 불변 Program 클래스, 정적 편집 API와 함수 별칭, 10개 상한 |
@@ -64,7 +65,8 @@ E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 �
 | `view/components/BlockTiles.css` | 타일·반복 틀·작업 막대 배치 |
 | `view/components/BlockTiles.tsx` | 중첩 반복·선택·실행 강조 타일 표시 |
 | `view/components/Board.test.tsx` | 벽·도착·방향·충돌 렌더링 |
-| `view/components/Board.tsx` | 맵 셀·로봇·충돌 표시 |
+| `view/components/Board.tsx` | 맵 셀·로봇·충돌 표시, T99 고스트 로봇 |
+| `view/components/ghost.tsx`·`ghostStyle.ts` | T99 고스트 휜 화살표·시작 위치 계산 |
 | `view/components/Editor.test.browser.ts` | 마운트된 앱의 함수 연속 편집·main 탭 전환·세 월드·ko/en·작은 화면·키보드 Playwright 회귀(별도 config에서 실행) |
 | `view/components/Editor.interaction.test.tsx` | 선택 해제·이동·삭제·횟수·반복 대상·잠금 이벤트 |
 | `view/components/Editor.test.tsx` | 중첩·aria·상한·잠금·타일·빈 반복 렌더링 |

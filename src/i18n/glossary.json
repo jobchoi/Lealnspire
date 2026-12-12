@@ -19,7 +19,7 @@
     "id": "turnLeft",
     "keyword": "turnleft",
     "ko": {
-      "name": "왼쪽으로 돌기",
+      "name": "제자리에서 왼쪽 보기",
       "short": "제자리에서 왼쪽으로 돌아요."
     },
     "en": {
@@ -35,7 +35,7 @@
     "id": "turnRight",
     "keyword": "turnright",
     "ko": {
-      "name": "오른쪽으로 돌기",
+      "name": "제자리에서 오른쪽 보기",
       "short": "제자리에서 오른쪽으로 돌아요."
     },
     "en": {

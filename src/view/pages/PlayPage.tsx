@@ -18,6 +18,7 @@ import { useController } from '../hooks/useController'
 import { playbackSpeeds } from '../../controller/playback'
 import { ResultModal } from '../components/ResultModal'
 import { createProgressStore } from '../../model/ProgressRepository'
+import { previewStep, type PreviewBlock } from '../../model/preview'
 
 type Props = { stage: Stage; progressStore: ReturnType<typeof createProgressStore>; onList: () => void; onNextUnit?: () => void; onNext: () => void; lastStage: boolean; controller?: GameController }
 
@@ -31,6 +32,14 @@ export function PlayPage({ stage, progressStore, onList, onNext, onNextUnit, las
   const [controller] = useState(() => supplied ?? new GameController(stage, progressStore))
   const { doc, program, hintStep, playing, speed, saveNotice } = useController(controller)
   useEffect(() => () => controller.suspend(), [controller])
+  // T99: ghost robot preview of a single palette block (hover, keyboard focus, or touch press). Touch previews clear themselves.
+  const [preview, setPreview] = useState<{ type: PreviewBlock; sticky: boolean; at: number } | null>(null)
+  const showPreview = useCallback((type: PreviewBlock | null, sticky = false) => setPreview(type ? { type, sticky, at: Date.now() } : null), [])
+  useEffect(() => {
+    if (!preview?.sticky) return
+    const timer = setTimeout(() => setPreview(null), 1800)
+    return () => clearTimeout(timer)
+  }, [preview])
   useEffect(() => {
     if (!challengeOpen) return
     const outside = (event: Event) => {
@@ -83,6 +92,7 @@ export function PlayPage({ stage, progressStore, onList, onNext, onNextUnit, las
   const returnIcon = doc.functions.find(fn => fn.id === controller.returned?.fn)?.icon
   const variableChange = controller.frame?.variableChange?.to === variableValue ? controller.frame.variableChange : undefined
   const check = controller.frame?.check
+  const ghost = preview && !controller.locked && !playing ? previewStep(displayStage, preview.type, controller.frame?.pos, controller.frame?.dir) : undefined
   const playback = { frame: controller.frame, result: controller.result, locked: controller.locked, finished: controller.finished, showResult: controller.showResult, playing, speed, play: controller.play, step: controller.step, reset: controller.reset, dismiss: controller.dismiss, setSpeed: controller.setSpeed }
   const restoreFocus = useCallback((previous: Element | null, fixed: boolean) => {
     const root = page.current
@@ -151,7 +161,8 @@ export function PlayPage({ stage, progressStore, onList, onNext, onNextUnit, las
               <div className="event-pipeline"><div aria-label={t('events.upcoming')}><small>{t('events.upcoming')}</small><span>{signalIcons(signals.slice(events?.cursor ?? 0))}</span></div><b aria-hidden="true">→</b><div aria-label={t('events.queue')}><small>{t('events.queue')}</small><span>{signalIcons(events?.queue ?? [])}</span></div><b aria-hidden="true">→</b><div aria-label={t('events.running')}><small>{t('events.running')}</small><span>{signalIcons(events?.handler ? [events.handler.signal] : [])}</span></div></div>
               <p role="status" tabIndex={0}>{events?.phase === 'unconnected' ? t('events.unconnected') : events?.phase === 'arrival' ? t('events.arrival', { signal: signalName(events.signal!) }) : events?.phase === 'end' ? t('events.end') : events?.handler ? t('events.running') : t('events.idle')}</p>
             </div>}
-            <Board events={events} check={search ? undefined : check} hintHighlight={mapTarget?.kind === 'map' ? mapTarget.area : undefined} failurePosition={controller.visibleFailure?.position} theme={theme} stage={displayStage} position={playback.frame?.pos} direction={playback.frame?.dir} bump={playback.frame?.event === 'bump'} />
+            <Board events={events} check={search ? undefined : check} hintHighlight={mapTarget?.kind === 'map' ? mapTarget.area : undefined} failurePosition={controller.visibleFailure?.position} theme={theme} stage={displayStage} position={playback.frame?.pos} direction={playback.frame?.dir} bump={playback.frame?.event === 'bump'} ghost={ghost} />
+            <p className="preview-status" aria-live="polite">{ghost ? t(ghost.bump ? 'preview.bump' : `preview.${ghost.type}`) : ''}</p>
           </div>
           <div className="playback-controls execution-controls">
             <button className="run-button" type="button" disabled={!program.length && !doc.functions.length || playback.playing} onClick={playback.play} aria-label={theme.buttonLabel('run')} title={theme.buttonLabel('run')}><span className="control-symbol" aria-hidden="true"><Symbol world={theme.world} name="run" /></span><small>{theme.runText?.()}</small></button>
@@ -164,7 +175,7 @@ export function PlayPage({ stage, progressStore, onList, onNext, onNextUnit, las
             })}
           </div>
         </div>
-        <Editor hintPalette={!!focused('palette')} hintWorkspace={!!focused('workspace')} searchEnabled={!!search} listsEnabled={listsEnabled} eventsEnabled={eventsEnabled} events={events} returnsEnabled={returnsEnabled} returned={controller.returned} paramsEnabled={paramsEnabled} logicEnabled={logicEnabled} variablesEnabled={variablesEnabled && !logicEnabled} functionsEnabled={stage.id.startsWith('u4-') || paramsEnabled} call={playback.frame?.call} palette={stage.palette} conditions={!!stage.variants} checks={controller.branchChecks} controller={controller.editor} failedBlockId={controller.visibleFailure?.blockId} theme={theme} program={program} onChange={controller.edit} maxBlocks={stage.maxBlocks} locked={playback.locked} activeBlockId={playback.frame?.activeBlockId} loops={playback.frame?.loops} />
+        <Editor hintPalette={!!focused('palette')} hintWorkspace={!!focused('workspace')} searchEnabled={!!search} listsEnabled={listsEnabled} eventsEnabled={eventsEnabled} events={events} returnsEnabled={returnsEnabled} returned={controller.returned} paramsEnabled={paramsEnabled} logicEnabled={logicEnabled} variablesEnabled={variablesEnabled && !logicEnabled} functionsEnabled={stage.id.startsWith('u4-') || paramsEnabled} call={playback.frame?.call} palette={stage.palette} conditions={!!stage.variants} checks={controller.branchChecks} controller={controller.editor} failedBlockId={controller.visibleFailure?.blockId} theme={theme} program={program} onChange={controller.edit} maxBlocks={stage.maxBlocks} locked={playback.locked} activeBlockId={playback.frame?.activeBlockId} loops={playback.frame?.loops} onPreview={showPreview} />
       </div>
       {playback.showResult && playback.result && <ResultModal newlyAchieved={controller.newlyAchieved} reviewSelected={controller.reviewSelected} onReview={controller.toggleReview} storageUnavailable={!progressStore.persistent} nextUnitKey={nextUnit(stage.id)?.unitKey} onNextUnit={onNextUnit} unit12={stage.id.startsWith('u12-')} courseComplete={courseCompleted(progressStore.getProgress())} unit11={!!search} unit10={listsEnabled} unit9={eventsEnabled} unit8={returnsEnabled} notice={playback.result === 'stepLimit' ? t('stepLimitNotice') : undefined} stageLabel={stage.variants ? stageLabel(stage) : undefined} unit7={paramsEnabled} unit6={logicEnabled} unit5={variablesEnabled && !logicEnabled} unit4={stage.id.startsWith('u4-')} unit3={stage.id.startsWith('u3-')} unit2={!!stage.variants} failureMessage={stage.variants && playback.result !== 'success' ? t('variantFailure', { number: (controller.getSnapshot().all?.failedVariant ?? 0) + 1, reason: playback.result === 'comparisonLimit' && search ? t('search.limit', { limit: search.maxComparisons }) : playback.result === 'indexRange' && listFrame?.read ? t('lists.range', { index: listFrame.read.index!, length: listFrame.read.length }) : t(controller.whileLimited ? 'whileStepLimit' : `failures.${playback.result}`) }) : controller.whileLimited ? t('whileStepLimit') : undefined} restoreFocus={restoreFocus} onFix={controller.fix} result={playback.result} stars={controller.stars} onRetry={playback.reset} onClose={playback.dismiss} onNext={onNext} lastStage={lastStage} bonusStage={bonusStages.some(bonus => bonus.id === stage.id)} />}
     </section>

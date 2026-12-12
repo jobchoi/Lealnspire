@@ -49,7 +49,7 @@ describe('world presentation', () => {
   for (const world of worlds) it(`${world} preserves editing names and repeat labels`, () => {
     const theme = themes[world]
     const html = renderToString(<Editor theme={theme} program={[{ id: 'r', type: 'repeat', count: 3, body: [{ id: 'f', type: 'forward' }] }]} onChange={() => {}} />)
-    for (const label of ['앞으로', '왼쪽으로 돌기', '오른쪽으로 돌기', 'N번 반복', '1번 반복 3번', '1.1번 앞으로']) expect(html).toContain(`aria-label="${label}"`)
+    for (const label of ['앞으로', '제자리에서 왼쪽 보기', '제자리에서 오른쪽 보기', 'N번 반복', '1번 반복 3번', '1.1번 앞으로']) expect(html).toContain(`aria-label="${label}"`)
     expect(html).toContain(theme.repeat(3))
     expect(html).toContain('<svg')
     const board = renderToString(<Board theme={theme} stage={stages[1]} />)

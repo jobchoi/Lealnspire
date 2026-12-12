@@ -115,7 +115,7 @@ test.describe('@a11y 접근성', () => {
       await reach(g.tile('1'), '1번 반복 타일')
       await reach(g.action(/줄이기$/), '줄이기')
       await reach(g.action(/추가 대상으로 선택$|안에 넣기$/), '안에 넣기')
-      await reach(g.palette('L'), '왼쪽')
+      await reach(g.palette('L'), '왼쪽 보기')
       await reach(g.action(/선택 해제$|넣기 해제$/), '넣기 해제')
       await reach(g.button('빠르게'), '빠르게')
       await reach(g.runButton, '실행')

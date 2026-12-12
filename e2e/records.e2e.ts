@@ -49,7 +49,7 @@ test.describe('기록 신뢰성', () => {
     // 종류·순서·반복 횟수·몸체까지 그대로
     await expect(g.tile('1')).toHaveAccessibleName(/^1번 앞으로/)
     await expect(g.tile('2')).toHaveAccessibleName(/^2번 반복 2번/)
-    await expect(g.tile('2.1')).toHaveAccessibleName(/^2\.1번 오른쪽으로 돌기/)
+    await expect(g.tile('2.1')).toHaveAccessibleName(/^2\.1번 제자리에서 오른쪽 보기/)
     expect(await g.blockCount(), '2번 마지막 코드 복원').toBe(3)
     await g.press(g.button('스테이지 목록'))
     await g.press(page.locator('.stage-card').first())

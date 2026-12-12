@@ -1263,3 +1263,19 @@ html:has(.play-page), body:has(.play-page) { height: 100%; min-height: 0; overfl
 @media (max-width: 700px) and (max-height: 590px) {
   .play-page.variables-page .execution-controls .ui-button { height: 44px; min-height: 44px; }
 }
+
+/* T99: ghost robot preview — shows what one palette block does (turn in place vs. move one cell) before running. */
+.preview-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.board-previewing .board-robot { opacity:.3; }
+.board-ghost { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; color:#7c3aed; opacity:.9; outline:3px dashed #7c3aed; outline-offset:-4px; border-radius:inherit; animation:board-ghost-in .7s ease-out both; }
+.board-ghost-body { display:grid; place-items:center; }
+.board-ghost[data-bump] { color:#dc2626; outline-color:#dc2626; animation-name:board-ghost-bump; }
+.board-ghost-turn { position:absolute; top:2%; right:2%; width:42%; height:42%; }
+svg .board-ghost { position:static; outline:none; opacity:.9; transform-box:fill-box; transform-origin:center; }
+.board-ghost-cell { pointer-events:none;  fill:#7c3aed22; stroke:#7c3aed; stroke-width:3px; stroke-dasharray:6 5; vector-effect:non-scaling-stroke; }
+svg .board-ghost[data-bump] { filter:drop-shadow(0 0 2px #dc2626); }
+svg .board-ghost-turn { pointer-events:none; }
+.voyage-map .board-ghost[data-direction="N"] .sail-heading,
+.voyage-map .board-ghost[data-direction="W"] .sail-heading { transform:scaleX(-1); }
+@keyframes board-ghost-in { from { opacity:0; transform:var(--ghost-from); } 35% { opacity:.9; transform:var(--ghost-from); } to { transform:none; } }
+@keyframes board-ghost-bump { 0%, 100% { transform:none; } 45% { transform:var(--ghost-from); } }

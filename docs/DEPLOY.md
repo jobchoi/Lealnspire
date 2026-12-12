@@ -47,6 +47,19 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 
 근거: [Vite production build·Public Base Path·캐시 안내](https://vite.dev/guide/build.html). 로컬 설치 버전은 package-lock.json을 기준으로 합니다(T27 검증 시 Vite 8.3.8).
 
+## 공개 배포 전 규칙 — 지금 버전에 태그 먼저 (사용자 2026-12-12)
+
+> 사용자: "지금 현재 버전은 github에 태그로 걸어서 추후에 롤백하게 되면 바로 참고할 수 있도록… 이건 이번만 그런게 아니고 추후에도 필요"
+
+공개 주소에 새 버전을 올리기 **전에** 매번:
+
+1. 지금 공개 중인 버전 확인: 파이 `readlink ~/lealnspire/site/current` → `releases/<버전>`
+2. 그 버전에 GitHub 태그(`v<버전>`, 주석 태그)가 있는지 `git ls-remote origin refs/tags/v<버전>`으로 확인. 없으면 그 배포본의 커밋에 태그를 먼저 만들고, 가능하면 GitHub Release(바뀐 점·저장 형식 변화·롤백 방법)도 남깁니다.
+3. 새로 올릴 버전도 태그를 붙인 커밋으로 빌드합니다(`deploy/pi/deploy.sh <태그>`).
+4. 파이의 `releases/<이전 버전>` 폴더는 지우지 않습니다. 링크만 바꾸면 빌드 없이 즉시 되돌아갑니다.
+
+**태그를 만들 수 없는 환경**(2026-12-12 확인): 클라우드 Claude 세션은 태그·Release 쓰기가 막혀 있고(HTTP 403), 파이의 GitHub 키는 다른 저장소 전용이라 push 불가. 이때는 사용자 PC에서 `git push origin v<버전>` 하거나, GitHub 웹의 **Releases → Draft a new release**에서 태그 이름과 대상 커밋을 넣고 Publish하면 태그와 Release가 함께 생깁니다. 그 전까지는 RELEASE.md 표에 커밋 SHA와 "태그 대기"를 적고, 파이 releases 폴더를 롤백 수단으로 씁니다.
+
 ## 라즈베리파이 메모 (준비만, 실제 배포는 사용자 결정 후)
 
 사용자 계획(2026-11-25): 배포 서버는 사용자의 라즈베리파이. 아직 배포하지 않습니다.
