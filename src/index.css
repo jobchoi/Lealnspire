@@ -1279,3 +1279,13 @@ svg .board-ghost-turn { pointer-events:none; }
 .voyage-map .board-ghost[data-direction="W"] .sail-heading { transform:scaleX(-1); }
 @keyframes board-ghost-in { from { opacity:0; transform:var(--ghost-from); } 35% { opacity:.9; transform:var(--ghost-from); } to { transform:none; } }
 @keyframes board-ghost-bump { 0%, 100% { transform:none; } 45% { transform:var(--ghost-from); } }
+
+/* T100 홈 월드 카드: 누르면 그 월드 첫 스테이지, 마우스를 올리면 살짝 흔들림 */
+.world-preview--button { display:block; width:100%; text-align:inherit; color:inherit; border:0; cursor:pointer; }
+.world-preview--locked { opacity:.7; }
+@keyframes world-wobble { 0%,100% { rotate:0deg; } 20% { rotate:-3deg; } 45% { rotate:3deg; } 70% { rotate:-1.5deg; } 85% { rotate:1deg; } }
+@media (hover:hover) { .world-preview--button:hover { animation:world-wobble .6s ease-in-out; } }
+.world-preview--button:active { scale:.98; }
+@media (prefers-reduced-motion:reduce) { .world-preview--button:hover { animation:none; } }
+.admin-unlock-switch { display:flex; align-items:center; gap:10px; min-height:48px; font-weight:700; }
+.admin-unlock-switch input { width:28px; height:28px; }

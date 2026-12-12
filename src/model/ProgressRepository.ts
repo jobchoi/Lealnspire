@@ -11,7 +11,8 @@ import { normalizeLogicProgram, validDocument } from './program'
 import { allStages as stages, stages as unit1Stages } from './stages'
 
 export type StageProgress = { completed: boolean; bestStars: number; legacyEvaluationVersion?: 1; completionEvaluationVersion?: 2; challenges?: Record<string, ChallengeState>; lastProgram: Program; functions?: FunctionDef[] }
-export type Progress = { version: 1; stages: Record<string, StageProgress> }
+// unlockAll은 저장되는 진행 기록이 아니라 설정(테스트용 전체 개방)을 읽을 때 붙는 값이다.
+export type Progress = { version: 1; stages: Record<string, StageProgress>; unlockAll?: true }
 export type ProgressStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void }
 export const progressKey = 'lealnspire.progress'
 export const progressV2Key = 'lealnspire.progress.v2'
@@ -146,6 +147,7 @@ function unknownVersion(value: unknown): boolean {
 // stageIndex는 0부터 시작하며, 순서는 스테이지 데이터 배열을 따른다.
 export function isUnlocked(progress: Progress, stageIndex: number): boolean {
   if (!Number.isInteger(stageIndex) || stageIndex < 0 || stageIndex >= stages.length) return false
+  if (progress.unlockAll) return true
   if (stages[stageIndex].variants) return unit1Stages.every(stage => progress.stages[stage.id]?.completed === true)
     && (stages[stageIndex - 1]?.variants ? progress.stages[stages[stageIndex - 1].id]?.completed === true : true)
   return stageIndex === 0 || progress.stages[stages[stageIndex - 1].id]?.completed === true
@@ -180,15 +182,17 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
   const deletionStorage = storage
   let seenDemos: string[] = []
   let language: 'ko' | 'en' | undefined
+  let unlockAll = false
   try {
     const settings: unknown = JSON.parse(storage?.getItem(settingsKey) ?? 'null')
     if (record(settings) && (settings.version === 1 || settings.version === 2) && (settings.lang === 'ko' || settings.lang === 'en')) language = settings.lang
     if (record(settings) && settings.version === 2 && Array.isArray(settings.seenDemos) && settings.seenDemos.every(id => demoIds.includes(id))) seenDemos = [...new Set(settings.seenDemos)]
+    if (record(settings) && settings.version === 2 && settings.unlockAll === true) unlockAll = true
     if (record(settings) && (settings.version === 1 || settings.version === 2) && ('lang' in settings || 'seenDemos' in settings)) persistSettings()
   } catch { /* Invalid or unavailable settings use the default language. */ }
   function persistSettings() {
     try {
-      const raw = JSON.stringify({ version: 2, ...(language ? { lang: language } : {}), seenDemos })
+      const raw = JSON.stringify({ version: 2, ...(language ? { lang: language } : {}), seenDemos, ...(unlockAll ? { unlockAll: true } : {}) })
       settingsBytes = raw.length * 2
       storage?.setItem(settingsKey, raw)
     }
@@ -357,6 +361,8 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
     markDemoSeen(id: string) { if (!demoIds.includes(id)) return; seenDemos = [...new Set([...seenDemos, id])]; persistSettings() },
     resetDemos() { seenDemos = []; persistSettings() },
     getLanguage: () => language,
+    getUnlockAll: () => unlockAll,
+    saveUnlockAll(value: boolean) { unlockAll = value; persistSettings() },
     saveLanguage(lang: 'ko' | 'en') {
       language = lang
       persistSettings()
@@ -387,7 +393,7 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
       if (previous.some(e => e.type === 'visitEnded') || previous.some(e => e.activityKind !== event.activityKind || e.activityId !== event.activityId || e.unit !== event.unit) || (previous.length > 0 && event.elapsedMs < previous[previous.length - 1].elapsedMs)) return false
       history.events.push(event); history.nextSequence++; historyDirty = true; if (!deferred) flushHistory(); return true
     },
-    getProgress: (): Progress => clone(progress),
+    getProgress: (): Progress => unlockAll ? { ...clone(progress), unlockAll: true } : clone(progress),
     getProgram: (stage: Stage): Program => clone(progress.stages[stage.id]?.lastProgram ?? stage.initialProgram ?? []),
     getDocument: (stage: Stage): ProgramDocument => ({ main: clone(progress.stages[stage.id]?.lastProgram ?? stage.initialProgram ?? []), functions: clone(progress.stages[stage.id] ? progress.stages[stage.id].functions ?? [] : stage.initialFunctions ?? []) }),
     saveProgram(stageId: string, program: ProgramInput) {
@@ -434,6 +440,8 @@ export class ProgressRepository {
   resetDemos = () => this.store.resetDemos()
   getLanguage = () => this.store.getLanguage()
   saveLanguage = (lang: 'ko' | 'en') => this.store.saveLanguage(lang)
+  getUnlockAll = () => this.store.getUnlockAll()
+  saveUnlockAll = (value: boolean) => this.store.saveUnlockAll(value)
   clear = () => this.store.clear()
   getProgressDocument = () => this.store.getProgressDocument()
   getHistory = () => this.store.getHistory()

@@ -715,3 +715,18 @@ describe('Editor drag placement', () => {
     expect(editor.moveTo(editor.program[0].id, { parentId: editor.program[1].id }, 0)).toBe(false)
   })
 })
+
+describe('T100 홈 월드 카드로 바로 시작', () => {
+  it('열린 월드는 첫 스테이지로, 잠긴 월드는 목록으로, 전체 개방이면 바로 시작한다', () => {
+    const app = new AppController()
+    app.openWorld('sketchbook')
+    expect(app.getSnapshot()).toEqual({ page: 'play', index: 0 })
+    app.home()
+    app.openWorld('handheld')
+    expect(app.getSnapshot()).toEqual({ page: 'list' })
+    app.setUnlockAll(true)
+    expect(app.adminData.unlockAll).toBe(true)
+    app.openWorld('handheld')
+    expect(app.getSnapshot()).toEqual({ page: 'play', index: stages.findIndex(stage => stage.world === 'handheld') })
+  })
+})

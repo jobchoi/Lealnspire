@@ -2,9 +2,11 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신: 2026-12-12 밤 (클라우드 세션) · **T99 회전 블록 미리보기 v1.30.0**(`feature/T99-turn-preview`, `bugfix/ipad-touch` v1.29.3 위) → 파이 공개 배포 · T98 `bugfix/ipad-touch`(v1.29.3) · develop(= master v1.29.0)에는 둘 다 아직 미병합 · 진행 중 브랜치 `feature/T83-2-6-cleanup`(검증 전)
+마지막 갱신: 2026-12-13 (클라우드 세션) · **T100 홈 월드 카드 바로 시작·테스트용 전체 개방 v1.31.0**(`feature/T100-home-world-start`, `feature/T99-turn-preview` v1.30.0 위). 공개 주소는 아직 v1.30.0
 
-**사용자 할 일**: v1.29.3·v1.30.0 태그 만들기(클라우드·파이는 태그 push 권한 없음 — DEPLOY.md '공개 배포 전 규칙'). 다음 정리 작업: `bugfix/ipad-touch`·`feature/T99-turn-preview`를 develop·master에 병합(전체 E2E 필요).
+**사용자 할 일**: v1.29.3·v1.30.0 태그 만들기(클라우드·파이는 태그 push 권한 없음 — DEPLOY.md '공개 배포 전 규칙'). 그 뒤 v1.31.0 공개 승인. 시험 주소(:8443)에서 홈 월드 카드·교사·보호자 화면 '모든 단계 열기' 확인
+
+**다음 정리 작업**: `bugfix/ipad-touch` → `feature/T99-turn-preview` → `feature/T100-home-world-start`를 develop·master에 병합(사용자 확인 후). T100의 '마스터=관리자 화면 스위치'는 잠정 — 서버 계정(T84-8) 생기면 계정 권한으로 옮김
 
 ## 시작하는 법
 

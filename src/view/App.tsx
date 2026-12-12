@@ -42,10 +42,10 @@ function App({ controller: supplied, onLanguageChange }: { controller?: AppContr
   const progress = controller.progress
   return <main className="app" ref={main}>
     <Suspense key={pageKey} fallback={<p role="status">{i18n.t('loading')}</p>}>
-    {screen.page === 'home' && <HomePage onFactory={controller.factory} onAdmin={controller.admin} onLearning={controller.learning} onResetDemos={controller.repository.resetDemos} locale={locale} onLanguageChange={changeLanguage} progress={progress} onStart={controller.start} onContinue={controller.openStage} onList={controller.list} persistent={controller.repository.persistent} onClear={controller.clearProgress} />}
+    {screen.page === 'home' && <HomePage onWorld={controller.openWorld} onFactory={controller.factory} onAdmin={controller.admin} onLearning={controller.learning} onResetDemos={controller.repository.resetDemos} locale={locale} onLanguageChange={changeLanguage} progress={progress} onStart={controller.start} onContinue={controller.openStage} onList={controller.list} persistent={controller.repository.persistent} onClear={controller.clearProgress} />}
     {screen.page === 'factory' && <FactoryProjectsPage repository={controller.repository} onHome={controller.home} />}
     {screen.page === 'list' && <StageSelectPage onLearning={controller.learning} isReview={controller.isReview} onReview={controller.setReview} progress={progress} onSelect={controller.openStage} onHome={controller.home} onPrediction={controller.openPrediction} />}
-    {screen.page === 'admin' && <AdminPage data={controller.adminData} onHome={controller.home} />}
+    {screen.page === 'admin' && <AdminPage data={controller.adminData} onHome={controller.home} onUnlockAll={controller.setUnlockAll} />}
     {screen.page === 'learning' && <LearningPage data={controller.learningData} onHome={controller.home} onList={controller.list} onUnit={controller.unitList} onSelect={controller.openStage} onRemove={id => controller.setReview(id, false)} />}
     {screen.page === 'prediction' && controller.prediction && <PredictionPage controller={controller.prediction} onBack={controller.list} />}
     {screen.page === 'play' && <PlayPage key={screen.index} stage={stages[screen.index]} progressStore={controller.repository} controller={controller.game} onList={controller.list} lastStage={isLastStage(screen.index)} onNextUnit={controller.nextUnit} onNext={controller.next} />}

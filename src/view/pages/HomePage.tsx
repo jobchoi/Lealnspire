@@ -5,10 +5,11 @@ import { worlds } from '../theme/themes'
 import { ConceptDefs, WorldScene, Symbol } from '../theme/Symbols'
 import type { Progress } from '../../model/ProgressRepository'
 import { t, i18n, languageControl, type Locale } from '../../i18n/I18n'
-import { continueStageIndex, courseCompleted } from '../../controller/flow'
+import { continueStageIndex, courseCompleted, stageCards } from '../../controller/flow'
+import { stages as unit1Stages } from '../../model/stages'
 
-type Props = { onFactory?: () => void; onAdmin?: () => void; onLearning?: () => void; onResetDemos?: () => void; locale?: Locale; onLanguageChange?: () => void; progress: Progress; onStart: () => void; onContinue: (index: number) => void; onList: () => void; persistent?: boolean; onClear?: () => boolean }
-export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, onContinue, onList, persistent = false, onClear, locale = 'ko', onLanguageChange, onResetDemos }: Props) {
+type Props = { onWorld?: (world: typeof worlds[number]) => void; onFactory?: () => void; onAdmin?: () => void; onLearning?: () => void; onResetDemos?: () => void; locale?: Locale; onLanguageChange?: () => void; progress: Progress; onStart: () => void; onContinue: (index: number) => void; onList: () => void; persistent?: boolean; onClear?: () => boolean }
+export function HomePage({ onWorld, onFactory, onAdmin, onLearning, progress, onStart, onContinue, onList, persistent = false, onClear, locale = 'ko', onLanguageChange, onResetDemos }: Props) {
   const [resetDemo, setResetDemo] = useState(false)
   const [credits, setCredits] = useState(false)
   const [info, setInfo] = useState(false)
@@ -16,6 +17,8 @@ export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, on
   const [clearFailed, setClearFailed] = useState(false)
   const [notice, setNotice] = useState<string>()
   const next = continueStageIndex(progress)
+  const cards = stageCards(progress)
+  const worldOpen = (world: string) => cards.some(card => card.index < unit1Stages.length && card.stage.world === world && card.unlocked)
   return <section className="home-page"><ConceptDefs />
     <div className="home-tools">
     <button className="privacy-info-button ui-button ui-button--quiet ui-button--compact" type="button" aria-label={t('privacy.title')} onClick={() => { setConfirm(false); setNotice(undefined); setInfo(true) }}><span aria-hidden="true">ⓘ</span></button>
@@ -37,7 +40,9 @@ export function HomePage({ onFactory, onAdmin, onLearning, progress, onStart, on
     <p>{t('introduction')}</p>
     <p>{t('themes.introduction')}</p>
     {courseCompleted(progress) && <div className="home-completion" role="status"><span aria-hidden="true">{worlds.map(world => <Symbol key={world} name={world} />)}</span><strong>{t('synthesis.homeComplete')}</strong></div>}
-    <div className="world-gallery">{worlds.map(world => <article key={world} className={`world-preview world-${world}`}><WorldScene world={world} /><h2>{t(`themes.${world}.name`)}</h2><p>{t(`themes.${world}.description`)}</p></article>)}</div>
+    <div className="world-gallery">{worlds.map(world => onWorld
+      ? <button key={world} type="button" className={`world-preview world-preview--button world-${world}${worldOpen(world) ? '' : ' world-preview--locked'}`} aria-label={t(worldOpen(world) ? 'themes.play' : 'themes.playLocked', { name: t(`themes.${world}.name`) })} onClick={() => onWorld(world)}><WorldScene world={world} /><h2>{!worldOpen(world) && <span className="world-lock" aria-hidden="true">🔒 </span>}{t(`themes.${world}.name`)}</h2><p>{t(`themes.${world}.description`)}</p></button>
+      : <article key={world} className={`world-preview world-${world}`}><WorldScene world={world} /><h2>{t(`themes.${world}.name`)}</h2><p>{t(`themes.${world}.description`)}</p></article>)}</div>
     <div className="home-actions">
       <div className="playback-controls ui-actions ui-actions--center">
         {next !== undefined && <button className="ui-button ui-button--primary" type="button" onClick={() => onContinue(next)}>{t('continue')}</button>}

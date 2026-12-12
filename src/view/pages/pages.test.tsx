@@ -797,3 +797,16 @@ it('놀이 화면은 공통 보조·선택 위계와 기존 실행 버튼을 유
     }
   } finally { i18n.locale = previous }
 })
+
+describe('T100 홈 월드 카드', () => {
+  it('월드 카드가 버튼이 되고 첫 월드는 열림, 나머지는 잠김 표시, 전체 개방이면 모두 열림', () => {
+    const noop = () => {}
+    const store = createProgressStore()
+    const html = renderToString(<HomePage onWorld={noop} progress={store.getProgress()} onStart={noop} onContinue={noop} onList={noop} />)
+    expect(html.match(/world-preview--button/g)).toHaveLength(4)
+    expect(html.match(/world-preview--locked/g)).toHaveLength(3)
+    store.saveUnlockAll(true)
+    const open = renderToString(<HomePage onWorld={noop} progress={store.getProgress()} onStart={noop} onContinue={noop} onList={noop} />)
+    expect(open).not.toContain('world-preview--locked')
+  })
+})

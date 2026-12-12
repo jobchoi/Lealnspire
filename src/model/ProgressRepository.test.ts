@@ -621,3 +621,21 @@ it('restores completed stages, stars and nested/function code after the world re
     expect(restored.getDocument(stage)).toEqual({ main: stage.solution, functions: stage.solutionFunctions ?? [] })
   }
 })
+
+describe('T100 테스트용 전체 개방', () => {
+  it('켜면 모든 스테이지가 열리고 설정에만 저장되며 진행 기록은 그대로다', () => {
+    const storage = fakeStorage()
+    const store = createProgressStore(storage)
+    expect(isUnlocked(store.getProgress(), allStages.length - 1)).toBe(false)
+    store.saveUnlockAll(true)
+    const reopened = createProgressStore(storage)
+    expect(reopened.getUnlockAll()).toBe(true)
+    expect(allStages.every((_, index) => isUnlocked(reopened.getProgress(), index))).toBe(true)
+    expect(isUnlocked(reopened.getProgress(), allStages.length)).toBe(false)
+    expect(reopened.getProgressDocument().stages).toEqual({})
+    expect(JSON.parse(storage.getItem(settingsKey)!).unlockAll).toBe(true)
+    reopened.saveUnlockAll(false)
+    expect(createProgressStore(storage).getProgress()).toEqual({ version: 1, stages: {} })
+    expect(isUnlocked(createProgressStore(storage).getProgress(), 1)).toBe(false)
+  })
+})

@@ -24,7 +24,7 @@ export class AppController extends Observable<Screen> {
         return { unit, total: entries.length, completed: data.units[unit]?.completed ?? 0, active: entries.some(e => this.cards[e.index].unlocked) }
       }) }
   }
-  get adminData() { return { ...adminSummary(this.repository.getHistory(), this.progress, stages, this.repository.getProgressDocument()), persistent: this.repository.persistent } }
+  get adminData() { return { ...adminSummary(this.repository.getHistory(), this.progress, stages, this.repository.getProgressDocument()), persistent: this.repository.persistent, unlockAll: this.repository.getUnlockAll() } }
   factory = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'factory' }) }
   admin = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'admin' }) }
   get reviews() { return summarizeHistory(this.repository.getHistory(), this.progress, stages).puzzles }
@@ -78,6 +78,14 @@ export class AppController extends Observable<Screen> {
   restorePage = () => {
     if (this.state.page === 'play') this.openStage(this.state.index)
     else if (this.state.page === 'prediction') this.openPrediction(this.state.id)
+  }
+  // 테스트용 전체 개방(관리자 화면). 이 기기 설정에만 남고 진행 기록은 바꾸지 않는다.
+  setUnlockAll = (value: boolean) => { this.repository.saveUnlockAll(value); this.update({ ...this.state }) }
+  // 홈의 월드 카드: 그 월드의 첫 스테이지로 바로 간다. 잠겼으면 스테이지 목록을 연다.
+  openWorld = (world: string) => {
+    const index = stages.findIndex(stage => stage.world === world)
+    if (index >= 0 && isUnlocked(this.progress, index)) this.openStage(index)
+    else this.list()
   }
   start = () => this.openStage(0)
   continue = () => { if (this.continueIndex !== undefined) this.openStage(this.continueIndex) }

@@ -182,6 +182,7 @@ T12에서 새로 참고한 API 공식 문서(Context7 도구 없음):
 | `layout.e2e.ts` | 세 월드 + 본래 스테이지 4·8 × 3개 화면 크기 배치, 44px, 글자 잘림·쪼개짐 |
 | `fix.e2e.ts` | T15 실패 지점 고치기, T22 닫은 뒤 바로 편집 |
 | `hint.e2e.ts` | T16 2단계 힌트, 모든 힌트가 정답 순서를 말하지 않음 |
+| `home-worlds.e2e.ts` | T100 홈 월드 카드 바로 시작·잠긴 월드는 목록·마우스 오버 흔들림, 교사·보호자 화면 전체 개방(공장 코드 포함) |
 | `factory.e2e.ts` | T84-7 규칙 분류 공장: 1단원 전 잠금, 스택 맨 위, 빈 벨트 오류, 3크기 44px·대비 |
 | (src) `view/components/MousePointerSensor.ts`·`dragPreview.ts` | T95 끌어 놓기: 놓은 뒤 클릭 차단 해제 센서, 터치 미리보기 위치 계산 |
 | (src) `view/components/QuickTouchSensor.ts` | T98 터치 끌기: 누르고 기다리지 않고 바로 시작, 블록에서 시작한 제스처는 스크롤 안 함, 놓은 뒤 클릭 차단은 새 터치에서 해제 |

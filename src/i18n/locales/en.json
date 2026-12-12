@@ -157,6 +157,8 @@
   "stage8Title": "Repeat Maze",
   "stage8Goal": "Mix order and repeat to get through the maze.",
   "themes": {
+    "play": "Start {name}",
+    "playLocked": "{name} (locked, open the stage list)",
     "choose": "Play again in another world",
     "introduction": "Learn sequences and loops in four worlds.",
     "sketchbook": {
@@ -777,6 +779,11 @@
     "unit1": "Unit 1: Sequence and repeat"
   },
   "admin": {
+    "unlockAll": {
+      "title": "Unlock everything for testing",
+      "label": "Open all stages",
+      "note": "On this device, every stage and factory block opens. Progress is not changed; turn it off to go back."
+    },
     "title": "Teachers and guardians",
     "development": "In development: open without a lock (accounts will replace this in the server phase)",
     "local": "Records for one learner in this browser. On shared devices, records from different people may be mixed.",

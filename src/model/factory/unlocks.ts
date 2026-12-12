@@ -6,8 +6,9 @@ import type { Block, Condition, ProgramDocument, RunInput } from './types'
 
 /** Provisional factory policy. Later units never imply completion of earlier units. */
 export const factoryUnits = [stages, unit2Stages, unit3Stages, unit4Stages, unit5Stages, unit6Stages, unit7Stages, unit8Stages, unit9Stages, unit10Stages, unit11Stages, unit12Stages]
-export type FactoryProgress = Pick<Progress, 'stages'>
+export type FactoryProgress = Pick<Progress, 'stages' | 'unlockAll'>
 export function completedFactoryUnits(progress: FactoryProgress): number[] {
+  if (progress.unlockAll) return factoryUnits.map((_, i) => i + 1)
   return factoryUnits.flatMap((entries, i) => entries.every(s => progress.stages[s.id]?.completed === true) ? [i + 1] : [])
 }
 export type FactoryAccess = { allowed: boolean; requiredUnits: number[] }

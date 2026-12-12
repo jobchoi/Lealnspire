@@ -4,7 +4,7 @@ import { stageLabel, t, i18n } from '../../i18n/I18n'
 import type { HistoryEvent } from '../../model/history'
 import './AdminPage.css'
 
-type Props = { data: AppController['adminData']; onHome: () => void }
+type Props = { data: Omit<AppController['adminData'], 'unlockAll'> & { unlockAll?: boolean }; onHome: () => void; onUnlockAll?: (value: boolean) => void }
 const date = (value: string | null) => value ? new Date(value).toLocaleString(i18n.locale === 'en' ? 'en-US' : 'ko-KR') : t('admin.none')
 type Timeline = Props['data']['entries'][number]['timeline']
 function detailRows(timeline: Timeline) {
@@ -61,7 +61,7 @@ function DataCards({ rows, kind }: { rows: { id: string; title: string; values: 
     {row.note && <p>{row.note}</p>}
   </article>)}</div>
 }
-export function AdminPage({ data, onHome }: Props) {
+export function AdminPage({ data, onHome, onUnlockAll }: Props) {
   const [selected, setSelected] = useState(data.entries[0]?.stage.id ?? '')
   const entry = data.entries.find(e => e.stage.id === selected)
   const attention = data.entries.filter(e => e.attention)
@@ -72,6 +72,10 @@ export function AdminPage({ data, onHome }: Props) {
     <h1 data-page-title tabIndex={-1}>{t('admin.title')}</h1>
     <p>{t('admin.local')}</p>
     <div className="ui-actions ui-actions--end"><button className="ui-button ui-button--secondary" type="button" onClick={onHome}>{t('home')}</button></div>
+    {onUnlockAll && <section className="admin-unlock" aria-labelledby="admin-unlock"><h2 id="admin-unlock">{t('admin.unlockAll.title')}</h2>
+      <label className="admin-unlock-switch"><input type="checkbox" checked={data.unlockAll ?? false} onChange={event => onUnlockAll(event.currentTarget.checked)} /><span>{t('admin.unlockAll.label')}</span></label>
+      <p>{t('admin.unlockAll.note')}</p>
+    </section>}
     <section aria-labelledby="admin-summary"><h2 id="admin-summary">{t('admin.summary')}</h2>
       <dl><dt>{t('admin.completed')}</dt><dd>{t('admin.ratio', { count: data.completed, total: data.total })}</dd>
         <dt>{t('admin.lastActivity')}</dt><dd>{date(data.lastActivity)}</dd>

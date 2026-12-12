@@ -82,3 +82,13 @@ describe('factory unit policy', () => {
     expect(editor.setTarget(2)).toBe(false)
   })
 })
+
+describe('T100 테스트용 전체 개방', () => {
+  it('기록이 없어도 전체 개방이면 모든 단원 블록과 큐·신호 입력을 쓸 수 있다', () => {
+    const open: FactoryProgress = { stages: {}, unlockAll: true }
+    expect(completedFactoryUnits(open)).toEqual(factoryUnits.map((_, i) => i + 1))
+    const program: ProgramDocument = { main: [{ id: 'f', type: 'forEach', direction: 'back', body: [] } as unknown as Block], functions: [] }
+    expect(factoryAccess(program, { stages: {} }).allowed).toBe(false)
+    expect(factoryAccess(program, open, { orders: [1], signals: [1], target: 1 } as unknown as RunInput)).toEqual({ allowed: true, requiredUnits: [] })
+  })
+})
