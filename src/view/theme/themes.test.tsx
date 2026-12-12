@@ -102,6 +102,13 @@ it('draws exactly one island tile per stage cell and reserves margins around the
     expect(html).not.toContain('foreignObject')
   }
 })
+it('T98: sketchbook and handheld boards draw the robot without foreignObject (WebKit ignores the cell translate)', () => {
+  for (const world of ['sketchbook', 'handheld'] as const) {
+    const html = renderToString(<Board stage={stages[0]} theme={themes[world]} />)
+    expect(html).not.toContain('foreignObject')
+    expect(html).toMatch(/class="board-robot"><g transform="rotate\(\d+ /)
+  }
+})
 it('renders LCD brick and scanline patterns and the original pixel flag', () => {
   const html = renderToString(<Board stage={stages[6]} theme={themes.handheld} />)
   expect(html).toContain('id="pixel-wall"')

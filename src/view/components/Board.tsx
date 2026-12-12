@@ -1,5 +1,5 @@
 import { VoyageMap } from '../theme/VoyageMap'
-import { Robot, Symbol } from '../theme/Symbols'
+import { Robot, RobotArt, Symbol } from '../theme/Symbols'
 import { defaultTheme, type Theme } from '../theme/defaultTheme'
 import { stageLabel, t } from '../../i18n/I18n'
 import { boardCells } from '../../controller/BoardPresenter'
@@ -34,7 +34,7 @@ export function Board({ events, theme = defaultTheme, check, stage, position, di
         {goal && <g className="board-goal">{pixel ? <path d="M6 3h1v11H6zM7 3h6v1h-1v1h1v1H7z" fill="#0f380f"/> : <path d="M40 14l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#f6c343" stroke="#3b3a36" strokeWidth="2.5" filter="url(#sketchbook-rough)"/>}</g>}
         {failurePosition?.x === i % grid.width && failurePosition?.y === Math.floor(i / grid.width) && <g className="board-failure" role="img" aria-label={t('failureCell')}><rect x={size * .08} y={size * .08} width={size * .84} height={size * .84} fill="none" stroke="currentColor" strokeWidth={size * .06} strokeDasharray={size * .12}/><text x={size * .78} y={size * .3} fontSize={size * .28} fill="currentColor">!</text></g>}
         {hint && <g className="board-hint" data-hint-cell={key}><rect x={size * .08} y={size * .08} width={size * .84} height={size * .84} rx={size * .05} fill="none" stroke="currentColor" strokeWidth={size * .06}/><path d={`M${size*.12} ${size*.3}L${size*.3} ${size*.12}M${size*.7} ${size*.88}L${size*.88} ${size*.7}`} stroke="currentColor" strokeWidth={size*.06}/></g>}
-        {occupied && <g className="board-robot"><foreignObject width={size} height={size}><Robot world={theme.world} direction={direction}/></foreignObject></g>}
+        {occupied && <g className="board-robot"><RobotArt world={theme.world} direction={direction} size={size}/></g>}
       </g>)}
       {sensors.map((sensor, index) => <g key={index} className="board-sensor" transform={`translate(${sensor.x * size} ${sensor.y * size})`}><rect x="1" y="1" width={size - 2} height={size - 2} fill="none" stroke="currentColor" strokeWidth={size * .06}/><path d={`M0 ${size*.3}L${size*.3} 0M0 ${size*.7}L${size*.7} 0M${size*.3} ${size}L${size} ${size*.3}M${size*.7} ${size}L${size} ${size*.7}`} stroke="currentColor" strokeWidth={size*.04}/></g>)}
       {pixel && <rect width={width} height={height} fill="url(#lcd-scan)" pointerEvents="none"/>}

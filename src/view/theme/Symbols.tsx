@@ -44,8 +44,20 @@ export function Symbol({ name, pixel = false, world }: { name: string; pixel?: b
   }
   return <svg className="theme-symbol" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" filter={kind === 'sketchbook' ? 'url(#sketchbook-rough)' : undefined} shapeRendering={kind === 'handheld' ? 'crispEdges' : undefined} strokeWidth={kind === 'handheld' ? 3.5 : 2.6} strokeLinecap={pixel ? 'square' : 'round'} strokeLinejoin={pixel ? 'miter' : 'round'}><path d={paths[name] ?? paths.repeatTarget} /></svg>
 }
+// Robot artwork shared by the HTML board (Robot) and the SVG art board (RobotArt).
+function robotArt(world?: string) {
+  return { viewBox: world === 'handheld' ? '-2 -2 12 12' : '-3 -8 75 65', html: world === 'handheld' ? "<path d=\"M3 0h2v1H3zM1 1h6v5H1zM0 3h1v2H0zM7 3h1v2H7zM1 6h2v2H1zM5 6h2v2H5z\"/><path d=\"M2 2h1v1H2zM5 2h1v1H5z\" fill=\"#9bbc0f\"/>" : "\n          <rect x=\"6\" y=\"8\" width=\"48\" height=\"38\" rx=\"10\" fill=\"#bfe3ff\" stroke=\"#3b3a36\" stroke-width=\"3\"/>\n          <circle cx=\"22\" cy=\"26\" r=\"4\" fill=\"#3b3a36\"/><circle cx=\"38\" cy=\"26\" r=\"4\" fill=\"#3b3a36\"/>\n          <path d=\"M24 37 q6 5 12 0\" stroke=\"#3b3a36\" stroke-width=\"3\" fill=\"none\"/>\n          <path d=\"M30 8 V0\" stroke=\"#3b3a36\" stroke-width=\"3\"/><circle cx=\"30\" cy=\"0\" r=\"4\" fill=\"#b44320\"/>\n          <path d=\"M56 22 l10 6 -10 6z\" fill=\"#b44320\"/>\n        " }
+}
+const robotTurn = { E: 0, S: 90, W: 180, N: 270 } as const
 export function Robot({ world, direction }: { world?: string; direction: Dir }) {
- return <svg className="robot-art" viewBox={world === 'handheld' ? '-2 -2 12 12' : '-3 -8 75 65'} aria-hidden="true" style={{transform:`rotate(${{E:0,S:90,W:180,N:270}[direction]}deg)`}}><g fill="#0f380f" filter={world === 'sketchbook' ? 'url(#sketchbook-rough)' : undefined} dangerouslySetInnerHTML={{__html:world === 'handheld' ? "<path d=\"M3 0h2v1H3zM1 1h6v5H1zM0 3h1v2H0zM7 3h1v2H7zM1 6h2v2H1zM5 6h2v2H5z\"/><path d=\"M2 2h1v1H2zM5 2h1v1H5z\" fill=\"#9bbc0f\"/>" : "\n          <rect x=\"6\" y=\"8\" width=\"48\" height=\"38\" rx=\"10\" fill=\"#bfe3ff\" stroke=\"#3b3a36\" stroke-width=\"3\"/>\n          <circle cx=\"22\" cy=\"26\" r=\"4\" fill=\"#3b3a36\"/><circle cx=\"38\" cy=\"26\" r=\"4\" fill=\"#3b3a36\"/>\n          <path d=\"M24 37 q6 5 12 0\" stroke=\"#3b3a36\" stroke-width=\"3\" fill=\"none\"/>\n          <path d=\"M30 8 V0\" stroke=\"#3b3a36\" stroke-width=\"3\"/><circle cx=\"30\" cy=\"0\" r=\"4\" fill=\"#b44320\"/>\n          <path d=\"M56 22 l10 6 -10 6z\" fill=\"#b44320\"/>\n        "}} /></svg>
+ const art = robotArt(world)
+ return <svg className="robot-art" viewBox={art.viewBox} aria-hidden="true" style={{transform:`rotate(${robotTurn[direction]}deg)`}}><g fill="#0f380f" filter={world === 'sketchbook' ? 'url(#sketchbook-rough)' : undefined} dangerouslySetInnerHTML={{__html:art.html}} /></svg>
+}
+// T98: inside the SVG board, draw the robot with SVG transforms only. iPad Safari/Chrome (WebKit) ignores the
+// cell's translate for HTML inside <foreignObject>, so the robot stayed in its first cell and only turned in place.
+export function RobotArt({ world, direction, size }: { world?: string; direction: Dir; size: number }) {
+ const art = robotArt(world)
+ return <g transform={`rotate(${robotTurn[direction]} ${size / 2} ${size / 2})`} aria-hidden="true"><svg width={size} height={size} viewBox={art.viewBox}><g fill="#0f380f" filter={world === 'sketchbook' ? 'url(#sketchbook-rough)' : undefined} dangerouslySetInnerHTML={{__html:art.html}} /></svg></g>
 }
 
 // SVG definitions copied verbatim from the approved HTML concepts; IDs are namespaced.
