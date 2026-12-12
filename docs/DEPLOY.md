@@ -58,6 +58,8 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 3. 새로 올릴 버전도 태그를 붙인 커밋으로 빌드합니다(`deploy/pi/deploy.sh <태그>`).
 4. 파이의 `releases/<이전 버전>` 폴더는 지우지 않습니다. 링크만 바꾸면 빌드 없이 즉시 되돌아갑니다.
 
+**태그 push 경로(2026-12-13)**: 파이에 Lealnspire 전용 배포 키(`~/.ssh/lealnspire_deploy`, GitHub Deploy keys `raspberry-m5`, 쓰기 허용)와 클론 `~/lealnspire/repo.git`(원격 `deploy` = `git@github-lealnspire:jobchoi/Lealnspire.git`, 443 포트)가 있어 파이에서 `git push deploy v<버전>`으로 태그를 올립니다. 키를 지우면 GitHub 같은 설정 화면에서 바로 막힙니다.
+
 **태그를 만들 수 없는 환경**(2026-12-12 확인): 클라우드 Claude 세션은 태그·Release 쓰기가 막혀 있고(HTTP 403), 파이의 GitHub 키는 다른 저장소 전용이라 push 불가. 이때는 사용자 PC에서 `git push origin v<버전>` 하거나, GitHub 웹의 **Releases → Draft a new release**에서 태그 이름과 대상 커밋을 넣고 Publish하면 태그와 Release가 함께 생깁니다. 그 전까지는 RELEASE.md 표에 커밋 SHA와 "태그 대기"를 적고, 파이 releases 폴더를 롤백 수단으로 씁니다.
 
 ## 라즈베리파이 메모 (준비만, 실제 배포는 사용자 결정 후)
