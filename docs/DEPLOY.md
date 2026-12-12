@@ -95,3 +95,5 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 ### 설정 반영 기록
 
 - 파이 `~/lealnspire/`에 `serve.json`·`nginx.conf`를 복사하고 `docker compose up -d`(ts가 바뀌면 web도 재시작). 공개 주소는 재시작 동안 몇 초 끊길 수 있습니다
+- 2026-12-12 반영 완료: 공개(443, Funnel)·시험(8443, tailnet 전용) 모두 200, 시험 주소는 외부 인터넷 경로에서 열리지 않음을 확인. 반영 당시 둘 다 v1.29.3(`staging` → `current`와 같은 폴더). 파이에 `serve.json.bak-20261212`·`nginx.conf.bak-20261212` 보관. 아이패드 실제 접속은 미확인
+- 다음 설정 반영 때 같이 올릴 것: html·assets 구역에도 noindex 헤더(nginx는 구역에 add_header가 있으면 위 설정을 물려받지 않음). 저장소에는 반영됨, 파이는 아직
