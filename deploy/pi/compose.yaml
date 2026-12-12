@@ -1,5 +1,5 @@
 # Lealnspire 정적 앱 — 라즈베리파이 배포 (DuctTape·블로그 자동화와 분리)
-# 주소: https://lealnspire.<tailnet>.ts.net (tailnet only, Funnel 끔)
+# 주소: 공개 https://lealnspire.<tailnet>.ts.net (Funnel) / 시험 :8443 (tailnet only, Funnel 끔)
 # 구조: ts(Tailscale 별도 기기 "lealnspire", 사용자 공간 모드·권한 불필요) + web(nginx, ts의 네트워크 공유)
 # 호스트 포트를 열지 않음. 비밀값은 같은 폴더의 .env(TS_AUTHKEY, 권한 600)에만 둠 — 저장소에 넣지 않음
 services:
