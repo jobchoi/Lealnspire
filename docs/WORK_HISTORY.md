@@ -9,7 +9,7 @@
 - 시도 후 되돌림: 팔레트 버튼 `touch-action: none` → 터치로 비활성 블록을 끈 직후 '되돌리기' 누르기가 안 먹히는 회귀(drag.e2e '가득 찬 프로그램에 놓기 거부')가 생겨 빼고 dnd-kit 권장값 `manipulation` 유지
 - 참고: dnd-kit 터치 센서 문서(touch-action manipulation 권장), Apple 개발자 포럼(iOS 26.1에서 touch-callout 관련 보고)
 - 검증(클라우드 컨테이너, Chromium 1243): `npm run verify` 통과(587). `npm run e2e` 822 통과·17 실패·5 건너뜀(40분) → conditions·parameters 실패는 단독 재실행 통과(부하 시간 초과, T62와 같은 유형). english 6건과 `e2e:prod` 4건은 이 환경 문제: 안내 페이지에서 브라우저가 `/favicon.ico`를 요청해 404 콘솔 오류(안내 HTML에 아이콘 링크 없음), 영어 배치 검사는 develop에서도 똑같이 실패(글꼴 환경) — 이번 변경과 무관. 사용자 PC에서 다시 돌려 볼 것
-- 배포: 아이가 기다려서 파이에서 직접 빌드(`~/lealnspire/site/releases/v1.29.1`), 공개 주소 전환은 사용자 승인 후
+- 배포: 아이가 기다려서 파이에서 직접 빌드(`~/lealnspire/site/releases/v1.29.1`, 커밋 61ef487, `bugfix/ipad-touch`). 사용자 승인(12-12 21:00 KST) 후 `current` 전환 → 공개 주소 200, `index-DUgICMjf.js`, 파일 26개 일치. 되돌리기용 v1.29.0 보존. **태그 v1.29.1·develop/master 반영은 아직**(클라우드 세션에서 develop push가 막힘)
 - 2차(사용자 11:27 '회전 A안과 함께 블록은 터치 말고 끌어다 옮겨 놓는 형태로 하기로 했었다'): 아이는 누르고 기다리지 않고 바로 끌기 때문에 180ms 누름 조건에서는 끌기가 시작되지 않고 취소됨 → 터치 끌기도 6px 움직이면 바로 시작. `QuickTouchSensor.ts`(dnd-kit TouchSensor 확장): 블록에서 시작한 제스처의 touchmove를 처음부터 취소해 스크롤이 먼저 시작되지 않게 함, 놓은 뒤 50ms 클릭 차단은 새 터치에서 해제(마우스 센서와 같은 규칙)
   - 시도 후 버림: CSS `touch-action: none` — 크롬이 touchmove를 취소 불가로 보내고, 빠르게 손을 떼면 플링이 생겨 **다음 누르기(되돌리기 등)가 1초 뒤에도 먹히지 않음**(헤드리스 크롬에서 재현, 손 떼기 전 300ms 멈추면 정상). JS로 취소하는 방식은 이 문제 없음
   - E2E `drag.e2e.ts` 터치 끌기 도우미: 누른 직후 미리보기를 기대하던 것(180ms 누름 설계)을 '조금 움직인 뒤'로 바꿈 — 설계 변경에 맞춘 것
