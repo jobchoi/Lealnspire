@@ -70,3 +70,30 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 - 미검증: 파이 재부팅 후 자동 기동(DuctTape 등 다른 서비스가 있어 재부팅 시험 안 함), 실제 휴대폰·태블릿 접속
 - 공개 확인(2026-12-02): DNS-over-HTTPS로 받은 공개 중계 IP(103.84.155.x 2곳)로 `/`·`/guide.html` 200. 이 PC는 Tailscale이 DNS를 가로채 일반 nslookup은 100.x를 돌려줌 — 공개 경로 시험은 DoH 또는 휴대폰 LTE(Tailscale 끔)로
 - **T84-8 서버(`/api`)를 붙일 때 주의**: 아이 기록이 서버에 저장되므로 API는 별도 포트(tailnet only)에 두거나, 인증·동의 절차를 갖춘 뒤 공개. Funnel은 포트 단위(443·8443·10000)로 켜짐
+
+## 시험 주소와 배포 순서 (2026-12-12, STAGE1)
+
+> 사용자 요청(2026-12-12): 공개 반영 전에 아이패드로 먼저 확인할 시험(스테이징) 주소. T84-8-다(기록 서버 `/api`)와는 별개입니다 — 이것은 같은 정적 앱의 두 번째 사본이라 새 의존성이 없습니다.
+
+- **시험 주소: https://lealnspire.tail1a38c1.ts.net:8443** — **tailnet 전용**(Funnel 끔). 같은 `ts`·`web` 컨테이너에 nginx 서버 하나(`127.0.0.1:81`, 루트 `site/staging`)와 serve 8443 → 81만 더했습니다
+- **아이패드·휴대폰으로 열려면 그 기기에 Tailscale 앱을 깔고 같은 계정으로 로그인해 연결(VPN 켬)** 해야 합니다. 연결을 끄면 시험 주소는 열리지 않고 공개 주소만 열립니다
+- **기록은 공개 주소와 따로 저장**됩니다(포트가 달라 출처가 다름). 시험 주소에서 놀아도 아이의 실제 기록은 섞이지 않습니다. 반대로 시험 주소에서는 처음부터 시작하는 상태로 보입니다
+- 검색 노출 방지 `X-Robots-Tag: noindex`(tailnet 전용이라 원래 외부에서는 안 보임)
+
+### 배포 순서 (모든 공개 반영에 적용)
+
+1. **시험 배포**: 후보(릴리스 브랜치·기능 브랜치·태그)를 시험 주소에 올립니다
+   `deploy/pi/deploy.sh release/1.30.0 staging` → `site/staging`이 `releases/release_1.30.0-<커밋>`을 가리킴
+2. **아이패드 확인**: Tailscale 연결 상태에서 시험 주소를 열어 바뀐 부분과 터치·끌어 놓기를 직접 확인합니다. 문제가 있으면 고치고 1로
+3. **현재 공개 버전 보존**: `readlink ~/lealnspire/site/current`로 지금 공개 중인 버전을 확인하고, 그 버전이 GitHub 태그(+Release)로 남아 있는지 확인합니다. 없으면 먼저 태그를 만들어 push합니다(롤백 대비, 태그 규칙은 [RELEASE.md](RELEASE.md))
+4. **공개 반영**(사용자 승인 후): 새 버전 태그를 붙이고 `deploy/pi/deploy.sh v1.30.0` (같은 커밋을 시험에서 확인했다면 `deploy/pi/deploy.sh --promote`로 시험 빌드를 그대로 공개)
+5. **공개 확인**: 공개 주소를 새로 고쳐 버전을 확인합니다. 문제가 생기면 `ln -sfn releases/<이전태그> current`로 즉시 되돌립니다
+
+- 파이 위에서 직접 실행할 때는 `PI_HOST=local deploy/pi/deploy.sh …`
+- 오래된 `releases/` 폴더는 가끔 정리합니다(공개·시험이 가리키는 폴더와 직전 공개 버전은 남김). microSD 32GB이므로 한 버전당 크기를 `du -sh`로 가끔 확인
+
+### 설정 반영 기록
+
+- 파이 `~/lealnspire/`에 `serve.json`·`nginx.conf`를 복사하고 `docker compose up -d`(ts가 바뀌면 web도 재시작). 공개 주소는 재시작 동안 몇 초 끊길 수 있습니다
+- 2026-12-12 반영 완료: 공개(443, Funnel)·시험(8443, tailnet 전용) 모두 200, 시험 주소는 외부 인터넷 경로에서 열리지 않음을 확인. 반영 당시 둘 다 v1.29.3(`staging` → `current`와 같은 폴더). 파이에 `serve.json.bak-20261212`·`nginx.conf.bak-20261212` 보관. 아이패드 실제 접속은 미확인
+- 다음 설정 반영 때 같이 올릴 것: html·assets 구역에도 noindex 헤더(nginx는 구역에 add_header가 있으면 위 설정을 물려받지 않음). 저장소에는 반영됨, 파이는 아직
