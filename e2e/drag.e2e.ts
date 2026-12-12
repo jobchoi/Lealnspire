@@ -19,6 +19,9 @@ async function drag(page: Page, from: Locator, to: Locator, touch: boolean, frac
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points })
     try {
       await send('touchStart', [start])
+      // T98: 누르고 기다리지 않고 바로 끈다 — 손가락이 조금 움직이면 끌기가 시작된다
+      const len = Math.hypot(end.x - start.x, end.y - start.y) || 1
+      for (const d of [10, 20]) await send('touchMove', [{ x: start.x + (end.x - start.x) / len * d, y: start.y + (end.y - start.y) / len * d }])
       if (outcome !== 'disabled') await expect(page.locator('.drag-preview')).toBeVisible()
       for (let i = 1; i <= 10; i++) await send('touchMove', [{ x: start.x + (end.x - start.x) * i / 10, y: start.y + (end.y - start.y) * i / 10 }])
       await checkPreview()

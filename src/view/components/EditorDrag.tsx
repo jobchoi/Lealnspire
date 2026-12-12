@@ -1,4 +1,4 @@
-import { DndContext, DragOverlay, KeyboardSensor, TouchSensor, pointerWithin, useDndContext, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
+import { DndContext, DragOverlay, KeyboardSensor, pointerWithin, useDndContext, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 import type { CollisionDetection, DragEndEvent, KeyboardCoordinateGetter } from '@dnd-kit/core'
 import { cloneElement, createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react'
@@ -8,6 +8,7 @@ import type { BlockType } from '../../model/types'
 import { t } from '../../i18n/I18n'
 import { dragPreviewTransform } from './dragPreview'
 import { MousePointerSensor } from './MousePointerSensor'
+import { QuickTouchSensor } from './QuickTouchSensor'
 
 type Source = ({ id: string } | { type: BlockType; fn?: string }) & { label: string; content: ReactNode; className?: string }
 type Destination = { target: InsertionTarget; index: number; label: string; area?: boolean } | { trash: true }
@@ -126,7 +127,7 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
 
   const sensors = useSensors(
     useSensor(MousePointerSensor, { activationConstraint: { distance: 7 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
+    useSensor(QuickTouchSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: coordinates, keyboardCodes: { start: ['Space'], end: ['Space', 'Enter'], cancel: ['Escape', 'Tab'] }, scrollBehavior: 'auto' }),
   )
   const clear = () => { setSource(undefined); setPreviewTransform(undefined); keyboardDrop.current = undefined }
