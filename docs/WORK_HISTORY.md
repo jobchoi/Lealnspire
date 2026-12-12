@@ -22,7 +22,7 @@
   - ④ viewport 설정은 정상. 게임 화면 최대 폭 1280px·첫 화면 960px 제한, 세로 아이패드에서 맵이 왼쪽 좁은 칸이라 작게 보임 → 사용자 캡처 받은 뒤 결정
 - 4차(사용자 22:34 KST, v1.29.2 아이패드 확인): 화면 리사이징·끌어 놓기는 안정. 새 보고: 실행하면 로봇이 제자리에서만 움직임
   - 원인: 이번 변경과 무관. 스케치북·게임기 SVG 지도가 로봇을 칸별 `<g transform="translate(...)">` 안의 `<foreignObject>`(HTML svg + CSS rotate)로 그림 → WebKit은 foreignObject 안 HTML에 조상 transform을 적용하지 않는 오래된 버그가 있어 첫 칸에 그려진 채 회전만 보임. 우주·바다는 아이소메트릭 SVG라 해당 없음(테스트에 이미 'foreignObject 없음' 검사 있음)
-  - 수정: `Symbols.tsx`에 `RobotArt`(SVG rotate + 중첩 svg), `Board.tsx`에서 사용. 단위 테스트 추가(스케치북·게임기 지도에 foreignObject 없음). 크롬에서 실행 뒤 칸 이동·남쪽 방향 그림 확인(v1.29.3)
+  - 수정: `Symbols.tsx`에 `RobotArt`(SVG rotate + 중첩 svg), `Board.tsx`에서 사용. 단위 테스트 추가(스케치북·게임기 지도에 foreignObject 없음). 크롬에서 실행 뒤 칸 이동·남쪽 방향 그림 확인(v1.29.3). verify 589, `e2e:quick` 364 통과·1 실패(english 안내 페이지 favicon 404, 이 환경 문제). 사용자 승인(22:53 KST) 후 파이 `current` → v1.29.3(`index-9OT8NrqF.js`, 공개 200)
 - 남은 확인: **실제 아이패드에서 끌기·누르기**(사용자). 안 되면 iPadOS 버전과 증상(누르기도 안 되는지)을 받아 다음 원인(옛 사파리에서 없는 기능 등)으로 넘어감
 
 ## 2026-12-10 — v1.29.0 릴리스·파이 배포, T86·T83 Codex 구현(검증 전) (결정 사용자, 기획 GPT, 구현 Codex, QC·배포·기록 Claude, 회사 PC)
