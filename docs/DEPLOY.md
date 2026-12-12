@@ -75,7 +75,7 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 | 때(UTC) | 주소 | 버전 | 비고 |
 |---|---|---|---|
 | 2026-12-12 22:3x | 시험 :8443 | v1.31.0 `7bb2a05` | 파이에 Node가 없어 임시 컨테이너로 빌드, 나머지는 deploy.sh 순서대로 수동. 되돌리기 `ln -sfn releases/v1.29.3 staging` |
-| 2026-12-12 22:4x | 공개 | v1.31.0 `7bb2a05` | 사용자 선택(시험판을 공개로). `releases/v1.31.0`(시험판 폴더 복사). 되돌리기 `ln -sfn releases/v1.30.0 current`. v1.30.0·v1.31.0 **태그 대기**(이 환경들에서 태그 push 불가) |
+| 2026-12-12 22:4x | 공개 | v1.31.0 `7bb2a05` | 사용자 선택(시험판을 공개로). `releases/v1.31.0`(시험판 폴더 복사). 되돌리기 `ln -sfn releases/v1.30.0 current`. 태그 v1.29.3·v1.30.0·v1.31.0은 2026-12-13 파이 배포 키로 push 완료 |
 | 2026-12-12 | 파이 허브 | — | `~/web-server/hub/modules/lealnspire.json` 카드 추가(공개·시험판 링크). 허브 저장소 파이 로컬 커밋 b547792 |
 
 ## 라즈베리파이 실제 배포 (2026-12-02, DEPLOY1)
