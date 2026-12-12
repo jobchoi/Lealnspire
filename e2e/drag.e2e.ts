@@ -103,11 +103,19 @@ test.describe('블록 끌어 놓기 @layout', () => {
     const frame = game.workspace.locator('.repeat-frame').first()
     // 좁은 화면은 틀이 레이아웃 상자가 없어(display: contents) 반복 머리 타일의 오른쪽 끝으로 확인
     const target = (await frame.boundingBox())?.width ? frame : game.tile('1')
-    await drag(page, game.palette('L'), target, hasTouch, .97)
+    const frameBox = await frame.boundingBox()
+    // 괄호 안 빈 곳(오른쪽 가장자리 20px는 '뒤'라서 그 바로 안쪽)
+    await drag(page, game.palette('L'), target, hasTouch, frameBox?.width ? (frameBox.width - 30) / frameBox.width : .97)
     await expect(game.tile('1.2')).toHaveAccessibleName(/왼쪽/)
     await drag(page, game.palette('R'), game.tile('1'), hasTouch, .6)
     await expect(game.tile('1.3')).toHaveAccessibleName(/오른쪽/)
     expect(await game.blockCount()).toBe(4)
+    if (target === frame) {
+      // 넓은 화면: 괄호 오른쪽 바깥 가장자리는 반복 '뒤'
+      const box = (await frame.boundingBox())!
+      await drag(page, game.palette('F'), frame, hasTouch, (box.width - 4) / box.width)
+      await expect(game.tile('2')).toHaveAccessibleName(/앞으로/)
+    }
   })
 
   test('자기 몸체와 가득 찬 프로그램에 놓기 거부', async ({ page, hasTouch }) => {

@@ -203,7 +203,7 @@ export function DropArea({ children, id, destination, disabled }: { children: Bu
   return cloneElement(children as Div, { ref: setNodeRef, 'data-drop-over': highlighted || undefined } as ComponentPropsWithRef<'div'>)
 }
 
-export function DropSlot({ id, destination, position }: { id: string; destination: Destination; position: 'before' | 'after' | 'inside' }) {
+export function DropSlot({ id, destination, position }: { id: string; destination: Destination; position: 'before' | 'after' | 'inside' | 'frame-after' }) {
   const { setNodeRef, isOver } = useDroppable({ id, data: { destination } })
   const highlighted = useDropHighlight(isOver, destination)
   return <span ref={setNodeRef} aria-hidden="true" className={`drop-slot drop-${position}`} data-drop-over={highlighted || undefined} />

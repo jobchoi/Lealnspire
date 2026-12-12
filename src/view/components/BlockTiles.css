@@ -199,6 +199,13 @@
 .block-tile:has(.drop-inside):not(:has(.drop-after)) .drop-inside { right: 0; }
 .drop-before[data-drop-over] { border-left: 4px solid var(--drop-ink); }
 .drop-after[data-drop-over] { border-right: 4px solid var(--drop-ink); }
+/* T98: the outer right edge of a repeat bracket places the block after the repeat (the rest of the bracket = inside) */
+.repeat-frame:has(> .drop-frame-after) { position: relative; }
+.drop-frame-after { left: auto; right: -4px; width: 20px; }
+.drop-frame-after[data-drop-over] { border-right: 5px solid var(--drop-ink); }
+/* Where the bracket has no box of its own (display: contents), the edge slot would stick to some other box */
+.theme-handheld .workspace .drop-frame-after { display: none; }
+@media (max-width: 700px) { .play-page .workspace .drop-frame-after { display: none; } }
 .drop-inside[data-drop-over], .editor [data-drop-over]:not(.drop-slot) {
   outline: 3px solid var(--drop-ink);
   outline-offset: -3px;
