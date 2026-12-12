@@ -158,7 +158,7 @@
   "stage8Goal": "Mix order and repeat to get through the maze.",
   "themes": {
     "play": "Start {name}",
-    "playLocked": "{name} (locked, open the stage list)",
+    "playLocked": "{name} (locked)",
     "choose": "Play again in another world",
     "introduction": "Learn sequences and loops in four worlds.",
     "sketchbook": {

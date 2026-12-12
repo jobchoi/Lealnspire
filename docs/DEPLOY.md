@@ -70,6 +70,14 @@ HTML(`index.html`, `guide.html`)은 `Cache-Control: no-cache`로 재검증하도
 - 기록은 출처(주소·포트)마다 따로 저장되므로, 파이의 주소나 포트를 바꾸면 아이들 기록이 안 보입니다. 처음 정한 주소를 유지하세요.
 - 같은 집·교실 네트워크 안에서만 쓰면 오프라인(PWA)은 필요 없습니다(T32 보류).
 
+## 배포 기록 (최근)
+
+| 때(UTC) | 주소 | 버전 | 비고 |
+|---|---|---|---|
+| 2026-12-12 22:3x | 시험 :8443 | v1.31.0 `7bb2a05` | 파이에 Node가 없어 임시 컨테이너로 빌드, 나머지는 deploy.sh 순서대로 수동. 되돌리기 `ln -sfn releases/v1.29.3 staging` |
+| 2026-12-12 22:4x | 공개 | v1.31.0 `7bb2a05` | 사용자 선택(시험판을 공개로). `releases/v1.31.0`(시험판 폴더 복사). 되돌리기 `ln -sfn releases/v1.30.0 current`. v1.30.0·v1.31.0 **태그 대기**(이 환경들에서 태그 push 불가) |
+| 2026-12-12 | 파이 허브 | — | `~/web-server/hub/modules/lealnspire.json` 카드 추가(공개·시험판 링크). 허브 저장소 파이 로컬 커밋 b547792 |
+
 ## 라즈베리파이 실제 배포 (2026-12-02, DEPLOY1)
 
 - 주소: **https://lealnspire.tail1a38c1.ts.net** — **공개(Funnel, 2026-12-02 사용자 승인: 정적 앱·서버 개인정보 없음·상시 운영 아님)**. 처음엔 tailnet only였음. 되돌리기: `serve.json`의 `AllowFunnel`을 false → `docker compose restart ts`. 이 주소가 기록 저장 출처이므로 바꾸지 않습니다(위 "기록의 저장 범위")

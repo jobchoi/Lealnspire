@@ -158,7 +158,7 @@
   "stage8Goal": "순서와 반복을 섞어 미로를 지나가요.",
   "themes": {
     "play": "{name} 바로 시작",
-    "playLocked": "{name} (아직 잠김, 스테이지 목록 열기)",
+    "playLocked": "{name} (아직 잠김)",
     "choose": "다른 월드로 다시 풀기",
     "introduction": "네 가지 월드에서 순서와 반복을 배워요.",
     "sketchbook": {
