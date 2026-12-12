@@ -8,6 +8,8 @@
 - 수정: `BlockTiles.css`에서 팔레트 버튼·블록 타일·'여기에 넣기'·끄는 미리보기에 `-webkit-user-select/user-select: none`, `-webkit-touch-callout: none`. `EditorDrag.tsx`에서 터치 끌기 시작 때 글자 선택 해제
 - 시도 후 되돌림: 팔레트 버튼 `touch-action: none` → 터치로 비활성 블록을 끈 직후 '되돌리기' 누르기가 안 먹히는 회귀(drag.e2e '가득 찬 프로그램에 놓기 거부')가 생겨 빼고 dnd-kit 권장값 `manipulation` 유지
 - 참고: dnd-kit 터치 센서 문서(touch-action manipulation 권장), Apple 개발자 포럼(iOS 26.1에서 touch-callout 관련 보고)
+- 검증(클라우드 컨테이너, Chromium 1243): `npm run verify` 통과(587). `npm run e2e` 822 통과·17 실패·5 건너뜀(40분) → conditions·parameters 실패는 단독 재실행 통과(부하 시간 초과, T62와 같은 유형). english 6건과 `e2e:prod` 4건은 이 환경 문제: 안내 페이지에서 브라우저가 `/favicon.ico`를 요청해 404 콘솔 오류(안내 HTML에 아이콘 링크 없음), 영어 배치 검사는 develop에서도 똑같이 실패(글꼴 환경) — 이번 변경과 무관. 사용자 PC에서 다시 돌려 볼 것
+- 배포: 아이가 기다려서 파이에서 직접 빌드(`~/lealnspire/site/releases/v1.29.1`), 공개 주소 전환은 사용자 승인 후
 - 남은 확인: **실제 아이패드에서 끌기·누르기**(사용자). 안 되면 iPadOS 버전과 증상(누르기도 안 되는지)을 받아 다음 원인(옛 사파리에서 없는 기능 등)으로 넘어감
 
 ## 2026-12-10 — v1.29.0 릴리스·파이 배포, T86·T83 Codex 구현(검증 전) (결정 사용자, 기획 GPT, 구현 Codex, QC·배포·기록 Claude, 회사 PC)
