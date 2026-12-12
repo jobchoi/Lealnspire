@@ -157,6 +157,8 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
     return t('drag.over', { place: dropLabel(drop) })
   }
   return <DropValidation.Provider value={canDrop}><DndContext sensors={sensors} collisionDetection={collision} onDragStart={({ active, activatorEvent }) => {
+    // iPad Safari: a text selection left from the long press can cancel the touch mid-drag
+    if (activatorEvent.type === 'touchstart') document.getSelection()?.removeAllRanges()
     setSource(active.data.current?.source)
     setPreviewTransform(dragPreviewTransform(activatorEvent))
   }}

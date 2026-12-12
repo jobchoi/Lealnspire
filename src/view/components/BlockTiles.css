@@ -206,6 +206,13 @@
 .editor .palette[data-drop-over] { outline-style: dashed; }
 .editor [data-dragging] { opacity: .45; }
 .editor :is(.palette button, .block-tile):enabled { cursor: grab; }
+/* iPad·iPhone 사파리: 길게 누르면 글자 선택·확대경·메뉴가 끼어들어 터치가 취소(touchcancel)되고 끌기가 끊긴다.
+   끌 수 있는 블록에서는 글자 선택과 길게 누르기 메뉴를 끈다. */
+.editor :is(.palette button, .block-tile, .empty-repeat), .drag-preview {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 .drag-preview {
   box-sizing: border-box;
   width: 100%;
