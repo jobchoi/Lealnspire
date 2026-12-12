@@ -196,6 +196,7 @@
 .block-tile:has(.drop-inside) .drop-before { right: 75%; }
 .block-tile:has(.drop-inside) .drop-after { left: 75%; }
 .drop-inside { left: 25%; right: 25%; }
+.block-tile:has(.drop-inside):not(:has(.drop-after)) .drop-inside { right: 0; }
 .drop-before[data-drop-over] { border-left: 4px solid var(--drop-ink); }
 .drop-after[data-drop-over] { border-right: 4px solid var(--drop-ink); }
 .drop-inside[data-drop-over], .editor [data-drop-over]:not(.drop-slot) {

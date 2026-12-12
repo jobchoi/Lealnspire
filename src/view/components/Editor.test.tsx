@@ -16,6 +16,9 @@ describe('drag preview presentation', () => {
   it('lifts touch artwork by its own height plus a finger gap', () => {
     expect(dragPreviewTransform({ type: 'touchstart' })).toBe('translateY(calc(-100% - 32px))')
   })
+  it('keeps touch artwork with the finger on wide (tablet) screens', () => {
+    expect(dragPreviewTransform({ type: 'touchstart' }, true)).toBe('translateY(-35%)')
+  })
   it.each(['pointerdown', 'mousedown', 'keydown'])('preserves the original preview position for %s', type => {
     expect(dragPreviewTransform({ type })).toBeUndefined()
   })

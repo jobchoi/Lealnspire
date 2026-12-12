@@ -1,14 +1,14 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, fontsReady, Game, test } from './helpers'
 
-async function drag(page: Page, from: Locator, to: Locator, touch: boolean, fraction = .5, outcome: 'drop' | 'reject' | 'disabled' = 'drop') {
+async function drag(page: Page, from: Locator, to: Locator, touch: boolean, fraction = .5, outcome: 'drop' | 'reject' | 'disabled' = 'drop', yFraction = .5) {
   await fontsReady(page)
   await from.scrollIntoViewIfNeeded()
   await to.scrollIntoViewIfNeeded()
   const source = (await from.boundingBox())!
   const target = (await to.boundingBox())!
   const start = { x: source.x + source.width / 2, y: source.y + source.height / 2 }
-  const end = { x: target.x + target.width * fraction, y: target.y + target.height / 2 }
+  const end = { x: target.x + target.width * fraction, y: target.y + target.height * yFraction }
   const checkPreview = async () => {
     if (outcome === 'drop') await expect(page.locator('[data-drop-over]')).toBeVisible()
     else await expect(page.locator('[data-drop-over]')).toHaveCount(0)
@@ -59,12 +59,16 @@ test.describe('블록 끌어 놓기 @layout', () => {
     await game.add('R')
     await drag(page, game.tile('2'), game.tile('1'), hasTouch)
     await expect(game.tile('1.2')).toHaveAccessibleName(/오른쪽/)
-    await drag(page, game.tile('1.2'), game.tile('1'), hasTouch, .9)
-    await expect(game.tile('2')).toHaveAccessibleName(/오른쪽/)
+    // T98(사용자 결정 2026-12-12): 반복 틀 위 어디에 놓아도 안으로 — 반복 오른쪽 끝도 이제 '안쪽'
+    await drag(page, game.tile('1.1'), game.tile('1'), hasTouch, .9)
+    await expect(game.tile('1.2')).toHaveAccessibleName(/왼쪽/)
+    // 반복 밖(뒤)으로 빼려면 작업 공간의 빈 곳에 놓는다
+    await drag(page, game.tile('1.2'), game.workspace, hasTouch, .5, 'drop', .95)
+    await expect(game.tile('2')).toHaveAccessibleName(/왼쪽/)
     await drag(page, game.tile('2'), game.palette('N'), hasTouch)
     await expect(game.tile('2')).toHaveCount(0)
     await game.press(game.button('되돌리기'))
-    await expect(game.tile('2')).toHaveAccessibleName(/오른쪽/)
+    await expect(game.tile('2')).toHaveAccessibleName(/왼쪽/)
     await game.noHorizontalScroll()
   })
 
@@ -88,6 +92,23 @@ test.describe('블록 끌어 놓기 @layout', () => {
       await page.screenshot({ path: `e2e-results/screens/t7-${info.project.name}-${world}.png` })
     })
   }
+
+  test('T98 반복 틀(괄호) 위 어디에 놓아도 반복 안 끝에 들어간다', async ({ page, hasTouch }) => {
+    const game = new Game(page)
+    await game.fresh()
+    await game.start()
+    await game.add('N')
+    await drag(page, game.palette('F'), game.button('여기에 넣기'), hasTouch)
+    await expect(game.tile('1.1')).toHaveAccessibleName(/앞으로/)
+    const frame = game.workspace.locator('.repeat-frame').first()
+    // 좁은 화면은 틀이 레이아웃 상자가 없어(display: contents) 반복 머리 타일의 오른쪽 끝으로 확인
+    const target = (await frame.boundingBox())?.width ? frame : game.tile('1')
+    await drag(page, game.palette('L'), target, hasTouch, .97)
+    await expect(game.tile('1.2')).toHaveAccessibleName(/왼쪽/)
+    await drag(page, game.palette('R'), game.tile('1'), hasTouch, .6)
+    await expect(game.tile('1.3')).toHaveAccessibleName(/오른쪽/)
+    expect(await game.blockCount()).toBe(4)
+  })
 
   test('자기 몸체와 가득 찬 프로그램에 놓기 거부', async ({ page, hasTouch }) => {
     const game = new Game(page)

@@ -117,11 +117,12 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
       return surface?.contains(hitElement)
     }) : keyboardDrop.current === undefined ? [] : [{ id: keyboardDrop.current }]
     const destination = (id: string | number) => args.droppableContainers.find(container => container.id === id)?.data.current?.destination as Destination | undefined
-    // Prefer tile and body slots over the surrounding workspace.
+    // Prefer tile and body slots over areas; among areas (workspace, repeat frames) the innermost wins.
+    const size = (id: string | number) => { const rect = args.droppableRects.get(id); return rect ? rect.width * rect.height : Infinity }
     const hit = hits.find(hit => {
       const drop = destination(hit.id)
       return drop && ('trash' in drop || !drop.area)
-    }) ?? hits[0]
+    }) ?? [...hits].sort((a, b) => size(a.id) - size(b.id))[0]
     return hit ? [hit] : []
   }
 
@@ -161,7 +162,7 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
     // iPad Safari: a text selection left from the long press can cancel the touch mid-drag
     if (activatorEvent.type === 'touchstart') document.getSelection()?.removeAllRanges()
     setSource(active.data.current?.source)
-    setPreviewTransform(dragPreviewTransform(activatorEvent))
+    setPreviewTransform(dragPreviewTransform(activatorEvent, window.matchMedia('(min-width: 701px)').matches))
   }}
     autoScroll={false} onDragEnd={finish} onDragCancel={clear} accessibility={{
       screenReaderInstructions: { draggable: t('drag.instructions') },

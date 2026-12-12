@@ -62,17 +62,20 @@ export function BlockTiles({ insertionTarget = {}, onChooseBody, activeHandlerId
           title={searchMatch && !alternative ? text : undefined} onClick={() => onChooseBody(target)}>{t('emptyRepeat')}</button>
       </DropArea>
     }
+    // T98: a block dropped anywhere on a repeat-like frame (header tile or bracket) goes inside, at the end.
+    // Placing after the frame uses the next block's left edge or the empty workspace.
+    const wrapsInside = hasBody(block) && !(block.type === 'if' && block.else)
     const draggableTile = onChooseBody && !locked ? <DragTile item={{ id: block.id }} slots={<>
       <DropSlot id={`before:${block.id}`} position="before" destination={{ target: insertionTarget, index, label: t('drag.before', { order }) }} />
       {hasBody(block) && <DropSlot id={`inside:${block.id}`} position="inside" destination={{ target: bodyTarget, index: block.body.length, label: t('drag.inside', { order }) }} />}
-      <DropSlot id={`after:${block.id}`} position="after" destination={{ target: insertionTarget, index: index + 1, label: t('drag.after', { order }) }} />
+      {!wrapsInside && <DropSlot id={`after:${block.id}`} position="after" destination={{ target: insertionTarget, index: index + 1, label: t('drag.after', { order }) }} />}
     </>}>{tile}</DragTile> : tile
     const body = hasBody(block) ? <>
         {targetId === block.id && !targetElse && <span className="insertion-marker" aria-label={t('selected')}>⤵</span>}
         {block.type === 'if' && block.else && <span className="branch-label">{glossary.if.keyword}</span>}
         {block.body.length ? <BlockTiles insertionTarget={bodyTarget} onChooseBody={onChooseBody} activeHandlerId={activeHandlerId} returned={returned} functions={functions} call={call} theme={theme} program={block.body} selectedId={selectedId} targetId={targetId} targetElse={targetElse} activeBlockId={activeBlockId} check={check} checks={checks} loops={loops} failedBlockId={failedBlockId} locked={locked} onSelect={onSelect} parent={path} branch={block.type === 'if' && block.else ? glossary.if.keyword : branch} ribbons={lanes} /> : emptyBody()}
     </> : null
-    return <li key={block.id} data-repeat-tone={hasBody(block) ? path.reduce((sum, i) => sum + i, parent.length) % 3 : undefined} data-repeat-depth={hasBody(block) ? parent.length + 1 : undefined} className={hasBody(block) ? `repeat-frame${block.type === 'on' ? ' on-frame' : ''}${block.type === 'while' ? ' while-frame' : ''}${block.type === 'if' ? ` if-frame${block.else ? ' has-else' : ''}` : ''}${branchCheck?.blockId === block.id && !branchCheck.result ? ' if-skipped' : ''}${selected || targetId === block.id ? ' frame-selected' : ''}` : 'tile-item'}>
+    const frame = <li key={block.id} data-repeat-tone={hasBody(block) ? path.reduce((sum, i) => sum + i, parent.length) % 3 : undefined} data-repeat-depth={hasBody(block) ? parent.length + 1 : undefined} className={hasBody(block) ? `repeat-frame${block.type === 'on' ? ' on-frame' : ''}${block.type === 'while' ? ' while-frame' : ''}${block.type === 'if' ? ` if-frame${block.else ? ' has-else' : ''}` : ''}${branchCheck?.blockId === block.id && !branchCheck.result ? ' if-skipped' : ''}${selected || targetId === block.id ? ' frame-selected' : ''}` : 'tile-item'}>
       {theme.world === 'sketchbook' && block.type === 'repeat' && <svg className="crayon-bracket" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 4 C2 4 2 36 6 36 M94 4 C98 4 98 36 94 36" stroke="#e4572e" strokeWidth="2.4" fill="none" vectorEffect="non-scaling-stroke" filter="url(#sketchbook-rough)"/></svg>}
       {draggableTile}
       {hasBody(block) && (block.type === 'if' && block.else ? <div className="if-branch">{body}</div> : body)}
@@ -84,5 +87,6 @@ export function BlockTiles({ insertionTarget = {}, onChooseBody, activeHandlerId
         </div>
       </div>}
     </li>
+    return wrapsInside && onChooseBody ? <DropArea key={block.id} id={`frame:${block.id}`} destination={{ target: bodyTarget, index: block.body.length, label: t('drag.inside', { order }), area: true }} disabled={locked}>{frame}</DropArea> : frame
   })}</ol>
 }
