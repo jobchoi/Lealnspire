@@ -1,12 +1,13 @@
 # 작업 기록 (WORK_HISTORY)
 
-## 2026-12-13 — ALG1 한붓그리기·벽 따라가기 미로 v1.32.0 (선택 사용자, 구현·검증 Claude, 클라우드 세션)
+## 2026-12-13 — ALG1 한붓그리기·벽 따라가기 미로 v1.33.0 (선택 사용자, 구현·검증 Claude, 클라우드 세션)
 
 - 사용자 선택(결정 카드): "한붓그리기 + 미로 탈출". 브랜치 `feature/ALG1-euler-maze`(공개 v1.31.0의 `feature/T100-home-world-start` 위, 기획 커밋 체리픽)
 - 모델: `src/model/euler.ts`(차수·홀수 점·연결·그리기·되돌리기·상태, 퍼즐 6개), 미로 `mazeStages`(m-1~3)·`playableStages`(코스 뒤 선택 퍼즐)·`logicStageId`·`stageUnit`(미로는 이력 단원 0). 잠금은 u6-4 완료 뒤 차례로(`isUnlocked`)
 - 컨트롤러·화면: `EulerController`, `AlgorithmsPage`(모음), `EulerPage`(점 누르기·손가락 쓸기·키보드 Enter), 홈 '알고리즘 퍼즐' 버튼. 미로는 기존 PlayPage(논리 편집기 켬), 목록 버튼·마지막 미로 다음은 모음 화면으로
 - 미로 설계: 시뮬레이션으로 후보 10개 중 정답 통과·우회 실패 맵 7개 선택. m-1 첫 안은 'if 오른쪽'이 빠진 코드였으나 실패까지 300프레임 넘게 제자리를 돌아(빠르게도 45초) 'while 앞 막힘'이 빠진 코드로 바꿈(19·23프레임에 부딪힘)
 - 테스트: 단위 `euler.test.ts`·`maze.test.ts`·`EulerController.test.ts`, 기존 T100 전체 개방 테스트의 범위 끝을 `playableStages.length`로(미로가 코스 뒤에 붙어서). `npm run verify` 614 통과. E2E `e2e/algorithms.e2e.ts` 데스크톱·휴대폰 7개 통과(Playwright 1.64, 이 컨테이너의 chromium 1243 사용). 스크린샷 직접 확인: 목록(잠긴 미로 안내), 집 막힘, 봉투 정답, 미로 1 화면 — 탭 강조 파란 원이 점 옆에 어긋나 보여 `-webkit-tap-highlight-color: transparent`
+- 시험 주소: 처음 ALG1만 올려 T101 시험판을 덮음 → PM 결정(T101 먼저 v1.32.0, ALG1 v1.33.0)에 따라 `origin/feature/T101-factory-missions`를 이 브랜치에 merge(이미 push한 브랜치라 rebase 대신 merge)해 통합 빌드로 다시 올림. 배포는 `feature/staging`의 deploy.sh만 — 사고 방지를 위해 `deploy/pi/`를 feature/staging 것으로 맞춰 둠(옛 스크립트는 staging 인자를 무시하고 공개를 바꿨음)
 - 남은 것: 시험 주소 배포·아이패드 확인, 미로 화면의 뒤로 버튼 글자가 '스테이지 목록'(누르면 알고리즘 퍼즐로 감), 한붓그리기 푼 표시 저장 없음(잠정)
 
 ## 2026-12-13 — ALG1 알고리즘 퍼즐 보강 기획 (요청 사용자, 기획 Claude)
@@ -14,6 +15,13 @@
 - 사용자 요청으로 그래프·정렬·최단 경로·백트래킹·재귀 등 빈 영역을 메우는 퍼즐 후보 7개를 비교한 기획서 작성: `docs/design/ALG1-algorithm-puzzles-plan.md`
 - 원칙: 손으로 풀기 → 규칙 발견 → 블록으로 풀기 3층, 반례 맵, 횟수 세기. 추천 1 한붓그리기(로봇 그리드 재사용) 2 미로 탈출(벽 따라가기→DFS 스택→BFS 큐) 3 하노이(손) 또는 업다운(이진 탐색)
 - 홈 카드 추가는 진행 중인 홈 화면 미션 카드 작업 병합 뒤로 미룸. 코드 변경 없음(문서만, verify 미실행)
+## 2026-12-13 — T101 공장 미션 v1.32.0 (Claude, 클라우드 세션)
+
+- 사용자 의견: "공장쪽은 텍스트와 블럭들이 많이 있는데, 직관적으로 뭘 해야 하는지 알 수가 없네". 원인: 정답 없는 자유 제작이라 목표가 없고, 전체 개방이면 블록 20여 개·주문·신호 설정이 한 화면, 이름·저장 칸이 맨 위, '시작 상태 먼저' 순서가 안 보임
+- 제안 A(미션 카드)·B(예시 공장 먼저)·C(화면 정리만) → 사용자 A 선택
+- 구현: `src/model/factory/missions.ts`(미션 5개, `reachedGoal`·`goalPicture`·`missionOpen`), `FactoryMissionPage`·`FactoryMissionList`(FactoryPage.tsx), `FactoryCode`의 `limit`(팔레트·조건·반복 값 제한, React context로 하위 필드에 전달). 미션 편집기는 `unlockAll` 진행으로 만들어 단원 잠금 없이 미션 블록만 씀(잠정). 깬 미션은 설정 `factoryMissions`
+- 자유 공장 정리(C 일부): 안내 문장 추가, 이름·저장·그림 세계를 아래로, 탭 번호
+- 검증(클라우드 컨테이너): `npm run verify` 통과(테스트 605개, 미션 모범 풀이 5개가 허용 블록만으로 목표 도달 확인), E2E `factory-missions`(4건)·`factory`·`home-worlds` 데스크톱·휴대폰 30건 통과, 미션 목록·미션 화면 스크린샷(1280·375) 직접 확인. 처음 안내 문장이 '시작 모습을 만들고…'로 미션과 맞지 않아 미션 전용 문장으로 고침
 
 ## 2026-12-13 — T100 홈 월드 카드·테스트용 전체 개방 v1.31.0 (Claude, 클라우드 세션)
 

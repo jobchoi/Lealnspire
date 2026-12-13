@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Progress, ProgressRepository } from '../../model/ProgressRepository'
 import type { Atom, Block, Box, Condition, Frame, Pile, Shape, StartState, Value } from '../../model/factory/types'
 import { FactoryEditorController, FactoryProjectsController, type FactoryTarget } from '../../controller/FactoryEditorController'
@@ -7,7 +7,12 @@ import { useController } from '../hooks/useController'
 import { t } from '../../i18n/I18n'
 import { ConceptDefs } from '../theme/Symbols'
 import { worlds } from '../theme/themes'
+import { goalPicture, missionOpen, missions, reachedGoal, type Mission } from '../../model/factory/missions'
 import './FactoryPage.css'
+
+/** T101 missions: keep only the palette, conditions and values a mission needs */
+type Limit = { blocks: Block['type'][]; atoms?: Atom['kind'][] }
+const LimitContext = createContext<Limit | undefined>(undefined)
 
 const piles: Pile[] = ['leaf', 'moon', 'sun']
 const places = ['belt', ...piles] as const
@@ -66,18 +71,20 @@ function makeAtom(kind: Atom['kind']): Atom {
 }
 const initialCondition: Condition = { kind: 'atom', atom: { kind: 'beltHasBoxes' } }
 function ConditionFields({ condition, onChange, editor, block }: { condition: Condition; onChange: (c: Condition) => void; editor: FactoryEditorController; block: Extract<Block, { type: ('if' | 'while') }> }) {
-  const allowed = (c: Condition) => editor.canReplace({ ...block, condition: c })
+  const limit = useContext(LimitContext)
+  const logic = editor.units.includes(6) && !limit
+  const allowed = (c: Condition) => editor.canReplace({ ...block, condition: c }) && (!limit?.atoms || limit.atoms.includes((c.kind === 'atom' ? c.atom : c.kind === 'not' && c.operand.kind === 'atom' ? c.operand.atom : makeAtom('beltHasBoxes')).kind))
   const atomField = (c: Condition, change: (c: Condition) => void, title: string) => {
     const a = c.kind === 'atom' ? c.atom : c.kind === 'not' && c.operand.kind === 'atom' ? c.operand.atom : makeAtom('beltHasBoxes')
     const wrap = (atom: Atom): Condition => c.kind === 'not' ? { kind: ('not' as const), operand: { kind: 'atom', atom } } : { kind: 'atom', atom }
     return <fieldset><legend>{title}</legend><Select title={label('condition')} value={a.kind} choices={atomKinds.filter(kind => allowed(wrap(makeAtom(kind)))).map(value => ({ value, name: label(`atoms.${value}`) }))} onChange={v => change(wrap(makeAtom(v as Atom['kind'])))} />
       {'pile' in a && <Select title={label('pile')} value={a.pile} choices={options(piles)} onChange={v => change(wrap({ ...a, pile: v as Pile }))} />}
       {'shape' in a && <Select title={label('shape')} value={a.shape} choices={shapes.map(value => ({ value, name: value }))} onChange={v => change(wrap({ ...a, shape: v as Shape }))} />}
-      {editor.units.includes(6) && <label><input type="checkbox" checked={c.kind === 'not'} onChange={() => change(c.kind === 'not' ? c.operand : { kind: ('not' as const), operand: c })} />{label('not')}</label>}
+      {logic && <label><input type="checkbox" checked={c.kind === 'not'} onChange={() => change(c.kind === 'not' ? c.operand : { kind: ('not' as const), operand: c })} />{label('not')}</label>}
     </fieldset>
   }
   const left = condition.kind === 'and' || condition.kind === 'or' ? condition.left : condition
-  return <div className="factory-condition">{editor.units.includes(6) && <Select title={label('logic')} value={condition.kind === 'and' || condition.kind === 'or' ? condition.kind : 'atom'} choices={options(['atom', 'and', 'or'])} onChange={v => onChange(v === 'atom' ? left : { kind: v as 'and' | 'or', left, right: initialCondition })} />}
+  return <div className="factory-condition">{logic && <Select title={label('logic')} value={condition.kind === 'and' || condition.kind === 'or' ? condition.kind : 'atom'} choices={options(['atom', 'and', 'or'])} onChange={v => onChange(v === 'atom' ? left : { kind: v as 'and' | 'or', left, right: initialCondition })} />}
     {atomField(left, c => onChange(condition.kind === 'and' || condition.kind === 'or' ? { ...condition, left: c } : c), label('left'))}
     {(condition.kind === 'and' || condition.kind === 'or') && atomField(condition.right, c => onChange({ ...condition, right: c }), label('right'))}
   </div>
@@ -90,6 +97,7 @@ function blockCandidates(editor: FactoryEditorController): Block[] {
   return [{ id, type: 'takeBelt' }, { id, type: 'takePile', pile: 'leaf' }, { id, type: 'putPile', pile: 'leaf' }, { id, type: ('repeat' as const), count: 2, body: [] }, { id, type: ('if' as const), condition: initialCondition, body: [], else: [] }, { id, type: ('while' as const), condition: initialCondition, body: [] }, ...editor.doc.functions.map(f => ({ id, type: 'call' as const, fn: f.id, ...(f.param ? { arg: { kind: 'number' as const, value: 2 } } : {}) })), { id, type: ('set' as const), variable: 'A', value: 0 }, { id, type: ('change' as const), variable: 'A', by: 1 }, { id, type: ('return' as const), value: { kind: 'number', value: 2 } }, ...signals.map(signal => ({ id, type: ('on' as const), signal, body: [] })), { id, type: 'forEach', body: [] }, { id, type: 'breakForEach' }]
 }
 function BlockFields({ block: b, editor }: { block: Block; editor: FactoryEditorController }) {
+  const limit = useContext(LimitContext)
   const replace = (next: Block) => editor.replace(b.id, next)
   const valueField = (value: Value, choices: Value[], change: (v: Value) => void) => <>
     <Select title={label('source')} value={JSON.stringify({ ...value, ...(value.kind === 'number' ? { value: 2 } : {}) })} choices={choices.map(v => ({ value: JSON.stringify(v), name: valueName(v) }))} onChange={v => change(JSON.parse(v) as Value)} />
@@ -103,7 +111,7 @@ function BlockFields({ block: b, editor }: { block: Block; editor: FactoryEditor
       const build = (v: Value) => ({ ...base, ...repeatValue(v) }) as Block
       const value: Value = b.count !== undefined ? { kind: 'number', value: b.count } : b.countVariable ? { kind: 'A' } : b.countParam ? { kind: 'param' } : b.countSource ?? { kind: 'number', value: 2 }
       const calls = editor.doc.functions.flatMap(f => { const next: Block = { ...base, countCall: { fn: f.id, ...(f.param ? { arg: { kind: 'number', value: 2 } } : {}) } }; return editor.canReplace(next) ? [next] : [] })
-      return <>{!b.countCall && valueField(value, values().filter(v => editor.canReplace(build(v))), v => replace(build(v)))}
+      return <>{!b.countCall && valueField(value, values().filter(v => (!limit || v.kind === 'number') && editor.canReplace(build(v))), v => replace(build(v)))}
         {calls.map(c => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={c.id + ('countCall' in c ? c.countCall?.fn : '')} onClick={() => replace(c)}>{label('returned')} {'countCall' in c && c.countCall?.fn}</button>)}
         {b.countCall && <><span>{label('returned')}: {b.countCall.fn}</span><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={() => replace({ ...base, count: 2 })}>{label('number')}</button>{b.countCall.arg && valueField(b.countCall.arg, [{ kind: 'number', value: 2 }, ...(editor.units.includes(5) ? [{ kind: 'A' as const }] : [])], v => { if (v.kind === 'number' || v.kind === 'A') replace({ ...base, countCall: { ...b.countCall!, arg: v } }) })}</>}
       </>
@@ -117,7 +125,7 @@ function BlockFields({ block: b, editor }: { block: Block; editor: FactoryEditor
   </div>
 }
 function targetKey(target: FactoryTarget) { return JSON.stringify(target) }
-export function FactoryCode({ editor, activeId }: { editor: FactoryEditorController; activeId?: string | null }) {
+export function FactoryCode({ editor, activeId, limit }: { editor: FactoryEditorController; activeId?: string | null; limit?: Limit }) {
   const { input, locked, canUndo } = useController(editor)
   const [target, setTarget] = useState<FactoryTarget>({ kind: 'main' })
   const [notice, setNotice] = useState(false)
@@ -126,14 +134,14 @@ export function FactoryCode({ editor, activeId }: { editor: FactoryEditorControl
   collect(input.program.main, label('main'))
   input.program.functions.forEach(f => { const name = `${label('function')} ${f.icon === 'star' ? '☆' : '☾'}`; targets.push({ target: { kind: ('function' as const), id: f.id }, name }); collect(f.body, name) })
   const currentTarget = targets.find(v => targetKey(v.target) === targetKey(target))?.target ?? targets[0].target
-  const candidates = blockCandidates(editor).filter(b => editor.canAdd(b, currentTarget))
+  const candidates = blockCandidates(editor).filter(b => (!limit || limit.blocks.includes(b.type)) && editor.canAdd(b, currentTarget))
   const tree = (list: Block[], container: FactoryTarget) => <ol className="factory-code-list">{list.map((b, i) => <li key={b.id} className={`factory-tile${activeId === b.id ? ' factory-active' : ''}`} aria-current={activeId === b.id ? 'step' : undefined}>
     <strong>{i + 1}. {label(b.type)} {b.type === 'call' && (input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾')}</strong><BlockFields block={b} editor={editor} />
     <div className="factory-actions"><button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={i === 0} aria-label={label('moveUp')} onClick={() => editor.move(b.id, container, i - 1)}>↑</button><button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={i === list.length - 1} aria-label={label('moveDown')} onClick={() => editor.move(b.id, container, i + 1)}>↓</button><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={() => { setNotice(!editor.duplicate(b.id, container, i + 1)) }}>{label('duplicate')}</button><button className="ui-button ui-button--danger ui-button--compact" type="button" onClick={() => editor.remove(b.id)}>{label('remove')}</button></div>
     {'body' in b && <div className="factory-nest"><button className="ui-button ui-button--secondary ui-button--compact" type="button" aria-pressed={targetKey(currentTarget) === targetKey({ kind: 'body', id: b.id })} onClick={() => setTarget({ kind: 'body', id: b.id })}>{label('body')}</button>{tree(b.body, { kind: 'body', id: b.id })}</div>}
     {b.type === 'if' && <div className="factory-nest"><button className="ui-button ui-button--secondary ui-button--compact" type="button" aria-pressed={targetKey(currentTarget) === targetKey({ kind: ('else' as const), id: b.id })} onClick={() => setTarget({ kind: ('else' as const), id: b.id })}>{label('else')}</button>{tree(b.else ?? [], { kind: ('else' as const), id: b.id })}</div>}
   </li>)}</ol>
-  return <section aria-label={label('code')}>
+  return <LimitContext.Provider value={limit}><section aria-label={label('code')}>
     {!editor.units.includes(1) && <p>{label('locked')}</p>}
     <p>{t('factory.blocks', { count: editor.total })}</p>
     <fieldset disabled={locked}><legend>{label('workspace')}</legend>
@@ -141,13 +149,13 @@ export function FactoryCode({ editor, activeId }: { editor: FactoryEditorControl
       <div className="factory-palette" aria-label={label('palette')}>{candidates.map((b, i) => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={i} aria-label={t('factory.addBlock', { block: `${label(b.type)}${b.type === 'on' ? ` ${b.signal}` : b.type === 'call' ? ` ${input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾'}` : ''}` })} onClick={() => { setNotice(!editor.add({ ...b, id: editor.nextBlockId() }, currentTarget)) }}>{label(b.type)} {b.type === 'on' && b.signal}{b.type === 'call' && (input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾')}</button>)}</div>
       {tree(input.program.main, { kind: 'main' })}
       {input.program.functions.map(f => <section key={f.id}><h3>{label('function')} {f.icon === 'star' ? '☆' : '☾'} {f.param && label('param')}</h3><button className="ui-button ui-button--danger ui-button--compact" type="button" aria-label={t('factory.deleteFunction', { name: f.icon === 'star' ? '☆' : '☾' })} onClick={() => setNotice(!editor.removeFunction(f.id))}>{label('remove')}</button>{tree(f.body, { kind: ('function' as const), id: f.id })}</section>)}
-      {editor.units.includes(1) && editor.units.includes(4) && <div className="factory-actions"><button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={input.program.functions.length >= 2} onClick={() => editor.createFunction()}>{label('createFunction')}</button>{editor.units.includes(7) && <button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={input.program.functions.length >= 2} onClick={() => editor.createFunction(true)}>{label('paramFunction')}</button>}</div>}
+      {!limit && editor.units.includes(1) && editor.units.includes(4) && <div className="factory-actions"><button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={input.program.functions.length >= 2} onClick={() => editor.createFunction()}>{label('createFunction')}</button>{editor.units.includes(7) && <button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={input.program.functions.length >= 2} onClick={() => editor.createFunction(true)}>{label('paramFunction')}</button>}</div>}
       <button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={!canUndo} onClick={() => editor.undo()}>{label('undo')}</button>
     </fieldset>
     {notice && <p role="status">{label('rejected')}</p>}
-    {numbers(11, 1).filter(unit => !editor.units.includes(unit)).map(unit => <p key={unit}>{t('factory.unitLock', { unit })}</p>)}
-    <FactoryInputs editor={editor} />
-  </section>
+    {!limit && numbers(11, 1).filter(unit => !editor.units.includes(unit)).map(unit => <p key={unit}>{t('factory.unitLock', { unit })}</p>)}
+    {!limit && <FactoryInputs editor={editor} />}
+  </section></LimitContext.Provider>
 }
 function FactoryInputs({ editor }: { editor: FactoryEditorController }) {
   const { input, locked } = useController(editor)
@@ -191,13 +199,14 @@ export function FactoryPage({ progress, onHome, supplied, projectControls }: { p
   useEffect(() => { playback.activate(); return playback.dispose }, [playback])
   const changed = playing.frame?.state.held?.id ?? playing.previous?.state.held?.id
   return <section className={`factory-page theme-${world} world-${world}`}><ConceptDefs /><header><h1 data-page-title tabIndex={-1}>{label('title')}</h1><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={onHome}>{t('home')}</button></header>
-    {projectControls}<Select title={label('theme')} value={world} choices={worlds.map(value => ({ value, name: t(`themes.${value}.name`) }))} onChange={v => setWorld(v as typeof world)} />
+    <p className="factory-guide">{label('freeGuide')}</p>
     <FactoryControls playback={playback} />
     <div role="status" className="factory-observation"><p>{!playing.started && playing.frame && !playing.finished ? label('stopped') : factoryObservation(playing.frame, playing.previous)}</p>{playing.finished && !playing.frame?.error && <p>{label('question')}</p>}</div>
     <div className="factory-columns"><div><FactoryPicture title={label('current')} state={playing.frame?.state ?? { ...editing.input.start, held: null }} changed={changed ? [changed] : []} /><p>{label('A')}: {playing.frame?.state.A ?? 0}</p><details><summary>{label('compare')}</summary><FactoryPicture title={label('start')} state={editing.input.start} /></details></div>
-      <div><div className="factory-tabs" role="group" aria-label={label('title')}>{['start', 'code'].map(v => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={v} aria-pressed={tab === v} onClick={() => setTab(v)}>{label(v)}</button>)}</div>
+      <div><div className="factory-tabs" role="group" aria-label={label('title')}>{['start', 'code'].map((v, i) => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={v} aria-pressed={tab === v} onClick={() => setTab(v)}><span aria-hidden="true">{i + 1}. </span>{label(v)}</button>)}</div>
       {tab === 'start' ? <FactorySetup editor={playback.editor} /> : <FactoryCode editor={playback.editor} activeId={playing.frame?.activeBlockId} />}</div>
     </div>
+    {projectControls}<Select title={label('theme')} value={world} choices={worlds.map(value => ({ value, name: t(`themes.${value}.name`) }))} onChange={v => setWorld(v as typeof world)} />
   </section>
 }
 
@@ -211,6 +220,9 @@ export function FactoryProjectsPage({ repository, onHome }: { repository: Progre
   const [controller] = useState(() => new FactoryProjectsController(repository))
   const state = useController(controller)
   const [deleting, setDeleting] = useState<string>()
+  const [mission, setMission] = useState<number>()
+  const [cleared, setCleared] = useState(() => repository.getClearedMissions())
+  const clearMission = useCallback((id: string) => { repository.markMissionCleared(id); setCleared(repository.getClearedMissions()) }, [repository])
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => { root.current?.querySelector<HTMLElement>('[data-page-title]')?.focus() }, [state.editing, state.session])
   useEffect(() => () => controller.dispose(), [controller])
@@ -252,7 +264,9 @@ export function FactoryProjectsPage({ repository, onHome }: { repository: Progre
     {state.notice === 'snapshotLimit' && <fieldset><legend>{label('chooseVersion')}</legend>{state.projects.find(p => p.id === state.projectId)?.snapshots.map(v => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={v.id} onClick={() => save(v.id)}>{t('factory.replaceVersion', { number: v.sequence, date: v.savedAt.slice(0, 10) })}</button>)}</fieldset>}
   </section>
   return <div ref={root}>
-    {state.editing && controller.editor ? <FactoryProjectEditor key={state.session} controller={controller} onHome={() => leave('home')} controls={controls} /> : <section className="factory-page"><header><h1 data-page-title tabIndex={-1}>{label('myProjects')}</h1><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={onHome}>{t('home')}</button></header>
+    {mission !== undefined && !state.editing ? <FactoryMissionPage key={mission} index={mission} onCleared={clearMission} onBack={() => setMission(undefined)} onNext={mission + 1 < missions.length ? () => setMission(mission + 1) : undefined} /> : state.editing && controller.editor ? <FactoryProjectEditor key={state.session} controller={controller} onHome={() => leave('home')} controls={controls} /> : <section className="factory-page"><header><h1 data-page-title tabIndex={-1}>{label('title')}</h1><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={onHome}>{t('home')}</button></header>
+      <FactoryMissionList cleared={cleared} allOpen={repository.getUnlockAll()} onOpen={setMission} />
+      <h2>{label('myProjects')}</h2><p>{label('freeIntro')}</p>
       <button className="ui-button ui-button--primary" type="button" onClick={() => controller.open(undefined, undefined, t('factory.defaultName', { number: state.projects.length + 1 }))}>{label('newProject')}</button>
       {!state.projects.length && <p>{label('noProjects')}</p>}{state.volatile && <p role="status">{label('saveStatus.unavailable')}</p>}{cards}
     </section>}
@@ -265,4 +279,36 @@ export function FactoryProjectsPage({ repository, onHome }: { repository: Progre
 function FactoryProjectEditor({ controller, onHome, controls }: { controller: FactoryProjectsController; onHome: () => void; controls: ReactNode }) {
   const [playback] = useState(() => new FactoryPlaybackController(controller.editor!))
   return <FactoryPage progress={controller.repository.getProgress()} onHome={onHome} supplied={playback} projectControls={controls} />
+}
+
+/** T101 mission page: one goal picture, only the needed blocks, compare with the goal at the end */
+export function FactoryMissionPage({ index, onBack, onNext, onCleared }: { index: number; onBack: () => void; onNext?: () => void; onCleared: (id: string) => void }) {
+  const mission: Mission = missions[index]
+  const [playback] = useState(() => new FactoryPlaybackController(new FactoryEditorController({ start: structuredClone(mission.start), program: { main: [], functions: [] }, orders: [], target: 0, signals: [] }, { stages: {}, unlockAll: true })))
+  const playing = useController(playback)
+  const editing = useController(playback.editor)
+  useEffect(() => { playback.activate(); return playback.dispose }, [playback])
+  const done = playing.finished && !!playing.frame && !playing.frame.error
+  const success = done && reachedGoal(playing.frame!.state, mission.goal)
+  useEffect(() => { if (success) onCleared(mission.id) }, [success, mission.id, onCleared])
+  const changed = playing.frame?.state.held?.id ?? playing.previous?.state.held?.id
+  return <section className="factory-page factory-mission theme-sketchbook world-sketchbook"><ConceptDefs /><header><h1 data-page-title tabIndex={-1}>{t('factory.missionTitle', { number: index + 1, title: t(`factory.missionList.${mission.id}.title`) })}</h1><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={onBack}>{label('missionsBack')}</button></header>
+    <p className="factory-mission-goal">{t(`factory.missionList.${mission.id}.goal`)}</p>
+    <ol className="factory-mission-steps"><li>{label('missionStep1')}</li><li>{label('missionStep2')}</li><li>{label('missionStep3')}</li></ol>
+    <div className="factory-columns"><FactoryPicture title={label('current')} state={playing.frame?.state ?? { ...editing.input.start, held: null }} changed={changed ? [changed] : []} /><div className="factory-mission-target"><FactoryPicture title={label('goalPicture')} state={goalPicture(mission.goal)} /></div></div>
+    <FactoryControls playback={playback} />
+    <div role="status" className={`factory-observation${success ? ' factory-success' : ''}`}>
+      {success ? <p><strong>{label('missionSuccess')}</strong></p> : done ? <p>{label('missionDifferent')}</p> : <p>{!playing.frame ? label('missionReady') : !playing.started && !playing.finished ? label('stopped') : factoryObservation(playing.frame, playing.previous)}</p>}
+    </div>
+    {success && <div className="ui-actions">{onNext ? <button className="ui-button ui-button--primary" type="button" onClick={onNext}>{label('missionNext')}</button> : <button className="ui-button ui-button--primary" type="button" onClick={onBack}>{label('missionAllDone')}</button>}</div>}
+    <FactoryCode editor={playback.editor} activeId={playing.frame?.activeBlockId} limit={{ blocks: mission.blocks, atoms: mission.atoms }} />
+  </section>
+}
+function FactoryMissionList({ cleared, allOpen, onOpen }: { cleared: readonly string[]; allOpen: boolean; onOpen: (index: number) => void }) {
+  return <section className="factory-missions" aria-labelledby="factory-missions-title"><h2 id="factory-missions-title">{label('missions')}</h2><p>{label('missionsIntro')}</p>
+    <ol>{missions.map((m, i) => { const open = allOpen || missionOpen(i, cleared), done = cleared.includes(m.id)
+      return <li key={m.id}><button className={`factory-mission-card ui-button ui-button--${open && !done ? 'primary' : 'secondary'}`} type="button" disabled={!open} onClick={() => onOpen(i)}>
+        <span aria-hidden="true">{done ? '✓' : open ? '▶' : '🔒'}</span> {i + 1}. {t(`factory.missionList.${m.id}.title`)}{done ? ` (${label('missionDone')})` : ''}
+      </button></li> })}</ol>
+  </section>
 }

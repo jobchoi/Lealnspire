@@ -1068,7 +1068,45 @@
       "missingReturn": "A value call did not return a value",
       "indexRange": "Read an index outside the order list",
       "stepLimit": "Reached the computation or loop safety limit"
-    }
+    },
+    "freeGuide": "A free factory with no right answer. 1. Place boxes in the start state → 2. build code → run it. Not sure what to do? Try the missions first.",
+    "missions": "Missions",
+    "missionsIntro": "Make it look exactly like the goal picture. Each mission you clear opens the next.",
+    "freeIntro": "Build any boxes and code you like. There is no right answer.",
+    "missionTitle": "Mission {number}. {title}",
+    "missionsBack": "Missions",
+    "missionStep1": "Press blocks in the block box below to add them to your code.",
+    "missionStep2": "Choose the options inside each block (which pile, how many times).",
+    "missionStep3": "Press Run and check whether the current picture matches the goal.",
+    "goalPicture": "Goal",
+    "missionSuccess": "Success! It matches the goal.",
+    "missionDifferent": "It ended, but it does not match the goal. Compare the two pictures and fix your code.",
+    "missionNext": "Next mission",
+    "missionAllDone": "All missions done! Back to the list",
+    "missionDone": "done",
+    "missionList": {
+      "m1": {
+        "title": "Move your first box",
+        "goal": "Move the ◆ box from the belt to the leaf pile. Take it, then put it."
+      },
+      "m2": {
+        "title": "Move with a loop",
+        "goal": "Move all three ○ boxes to the sun pile. A loop needs fewer blocks."
+      },
+      "m3": {
+        "title": "Flip a pile (stack)",
+        "goal": "Move every box from the leaf pile to the moon pile. Piles give the top box first. How does the order change?"
+      },
+      "m4": {
+        "title": "Sort by shape",
+        "goal": "◆ goes to the leaf pile and ○ goes to the moon pile. Use \"if\" to check the shape you hold."
+      },
+      "m5": {
+        "title": "Until the belt is empty",
+        "goal": "Do not count the boxes. Keep moving them to the sun pile while the belt has boxes."
+      }
+    },
+    "missionReady": "Add blocks, then press Run."
   },
   "drag": {
     "instructions": "Press Shift and Space together to pick up a block. Use the arrow keys to choose a spot, then press Space or Enter to drop. Press Escape to cancel.",

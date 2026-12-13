@@ -59,3 +59,12 @@
 
 .factory-page.world-space { --factory-ink:#182749; --factory-paper:#e6edfc; }
 .factory-page.world-sea { --factory-ink:#164853; --factory-paper:#e0f7f7; }
+
+/* T101 미션 */
+.factory-missions ol { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
+.factory-mission-card { min-height:48px; }
+.factory-mission-goal { font-size:1.2rem; font-weight:700; }
+.factory-mission-steps { margin:0 0 12px; }
+.factory-mission-target .factory-picture { outline:3px dashed #2f855a; outline-offset:4px; }
+.factory-success { background:#e6f6ea; border-radius:12px; padding:4px 12px; }
+.factory-guide { font-weight:700; }

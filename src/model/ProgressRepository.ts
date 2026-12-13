@@ -186,16 +186,18 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
   let seenDemos: string[] = []
   let language: 'ko' | 'en' | undefined
   let unlockAll = false
+  let clearedMissions: string[] = []
   try {
     const settings: unknown = JSON.parse(storage?.getItem(settingsKey) ?? 'null')
     if (record(settings) && (settings.version === 1 || settings.version === 2) && (settings.lang === 'ko' || settings.lang === 'en')) language = settings.lang
     if (record(settings) && settings.version === 2 && Array.isArray(settings.seenDemos) && settings.seenDemos.every(id => demoIds.includes(id))) seenDemos = [...new Set(settings.seenDemos)]
     if (record(settings) && settings.version === 2 && settings.unlockAll === true) unlockAll = true
+    if (record(settings) && settings.version === 2 && Array.isArray(settings.factoryMissions)) clearedMissions = [...new Set(settings.factoryMissions.filter((id): id is string => typeof id === 'string' && /^m\d{1,2}$/.test(id)))]
     if (record(settings) && (settings.version === 1 || settings.version === 2) && ('lang' in settings || 'seenDemos' in settings)) persistSettings()
   } catch { /* Invalid or unavailable settings use the default language. */ }
   function persistSettings() {
     try {
-      const raw = JSON.stringify({ version: 2, ...(language ? { lang: language } : {}), seenDemos, ...(unlockAll ? { unlockAll: true } : {}) })
+      const raw = JSON.stringify({ version: 2, ...(language ? { lang: language } : {}), seenDemos, ...(unlockAll ? { unlockAll: true } : {}), ...(clearedMissions.length ? { factoryMissions: clearedMissions } : {}) })
       settingsBytes = raw.length * 2
       storage?.setItem(settingsKey, raw)
     }
@@ -366,6 +368,8 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
     getLanguage: () => language,
     getUnlockAll: () => unlockAll,
     saveUnlockAll(value: boolean) { unlockAll = value; persistSettings() },
+    getClearedMissions: () => [...clearedMissions],
+    markMissionCleared(id: string) { if (!/^m\d{1,2}$/.test(id) || clearedMissions.includes(id)) return; clearedMissions = [...clearedMissions, id]; persistSettings() },
     saveLanguage(lang: 'ko' | 'en') {
       language = lang
       persistSettings()
@@ -385,6 +389,7 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
       progress = empty()
       history = emptyHistory(); historyBytes = 0; historyDirty = false; learnerId = createId(); historyStartedAt = now(); pastDetailsUnavailable = false
       progressWritable = true; historyWritable = true; preservedBytes = 0; identityPersisted = false; progressBytes = 0; recovered = false
+      if (clearedMissions.length) { clearedMissions = []; persistSettings() }
       return true
     },
     getProgressDocument: () => clone(progressDocument()),
@@ -445,6 +450,8 @@ export class ProgressRepository {
   saveLanguage = (lang: 'ko' | 'en') => this.store.saveLanguage(lang)
   getUnlockAll = () => this.store.getUnlockAll()
   saveUnlockAll = (value: boolean) => this.store.saveUnlockAll(value)
+  getClearedMissions = () => this.store.getClearedMissions()
+  markMissionCleared = (id: string) => this.store.markMissionCleared(id)
   clear = () => this.store.clear()
   getProgressDocument = () => this.store.getProgressDocument()
   getHistory = () => this.store.getHistory()
