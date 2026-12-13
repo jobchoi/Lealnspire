@@ -7,6 +7,8 @@
 - 구현: `src/model/factory/missions.ts`(미션 5개, `reachedGoal`·`goalPicture`·`missionOpen`), `FactoryMissionPage`·`FactoryMissionList`(FactoryPage.tsx), `FactoryCode`의 `limit`(팔레트·조건·반복 값 제한, React context로 하위 필드에 전달). 미션 편집기는 `unlockAll` 진행으로 만들어 단원 잠금 없이 미션 블록만 씀(잠정). 깬 미션은 설정 `factoryMissions`
 - 자유 공장 정리(C 일부): 안내 문장 추가, 이름·저장·그림 세계를 아래로, 탭 번호
 - 검증(클라우드 컨테이너): `npm run verify` 통과(테스트 605개, 미션 모범 풀이 5개가 허용 블록만으로 목표 도달 확인), E2E `factory-missions`(4건)·`factory`·`home-worlds` 데스크톱·휴대폰 30건 통과, 미션 목록·미션 화면 스크린샷(1280·375) 직접 확인. 처음 안내 문장이 '시작 모습을 만들고…'로 미션과 맞지 않아 미션 전용 문장으로 고침
+- 전체 `e2e:quick`(데스크톱 전체 + 휴대폰 @smoke) 377건 모두 통과(38분, 클라우드 컨테이너)
+- 배포: 파이 시험 주소에 한 번 올렸으나 알고리즘 퍼즐(ALG1) 빌드로 바뀜 → PM 조율로 ALG1이 이 브랜치 위에 v1.33.0 통합 빌드를 시험 주소에 올리기로 함. 배포는 feature/staging의 deploy.sh만 사용(이 브랜치의 옛 deploy.sh는 staging 인자를 무시함)
 
 ## 2026-12-13 — T100 홈 월드 카드·테스트용 전체 개방 v1.31.0 (Claude, 클라우드 세션)
 
