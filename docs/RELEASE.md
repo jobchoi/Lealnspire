@@ -49,6 +49,9 @@
 | `v1.31.0` | `7bb2a05` (feature/T100-home-world-start) | 홈 월드 카드 바로 시작·흔들림, 테스트용 전체 개방(T100) — 시험 주소 확인 뒤 **2026-12-12 밤 사용자 선택으로 공개 배포**(파이 `releases/v1.31.0`, 되돌리기 `releases/v1.30.0`). 태그 `v1.31.0` 있음(2026-12-13, 파이 배포 키로 push) |
 | `v1.31.1` | feature/T100-home-world-start | 잠긴 월드 카드 화면 읽기 이름 정리(E2E 3건 수정) — 미배포(v1.32.0에 포함) |
 | `v1.32.0` | feature/T101-factory-missions | 공장 미션 5개(T101) — 시험 주소 먼저, 공개는 사용자 승인 |
+| `v1.33.0` | feature/ALG1-euler-maze | 알고리즘 퍼즐(ALG1) + T101 통합 — 시험 주소 |
+| `v1.33.1` | feature/T101b-mission-hints | 미션 ①②③ 안내(T101b) — 시험 주소 |
+| `v1.34.0` | feature/T101c-mission-redesign | 공장 미션 화면 새 구조(T101c, A+B) — 시험 주소, 공개는 사용자 승인 |
 
 변경 내용은 [CHANGELOG.md](../CHANGELOG.md). 태그는 주석 태그(`git tag -a`)로 만들고 메시지에 요약을 적습니다.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { goalPicture, missionOpen, missions, reachedGoal, slotMatches, slots } from './missions'
+import { fillSlots, goalPicture, leafCount, missionOpen, missions, overlay, reachedGoal, slotMatches, slots } from './missions'
 import { run } from './interpreter'
 import { validInput } from './program'
 import type { Block, ProgramDocument, RunInput } from './types'
@@ -23,7 +23,7 @@ describe('T101 공장 미션', () => {
     missions.forEach((mission, i) => {
       const doc = input(i, solutions[i])
       expect(validInput(doc), mission.id).toBe(true)
-      expect(types(solutions[i]).every(type => mission.blocks.includes(type as Block['type'])), mission.id).toBe(true)
+      expect(types(solutions[i]).every(type => mission.palette.some(p => p.type === type) || (mission.mode === 'slots' && mission.solution.some(b => b.type === type))), mission.id).toBe(true)
       const result = run(doc)
       expect(result.result, mission.id).toBe('ended')
       expect(reachedGoal(result.state, mission.goal), mission.id).toBe(true)
@@ -57,5 +57,27 @@ describe('T101c 자리 힌트', () => {
     expect(slotMatches(expected, slots([{ id: 'r', type: 'repeat', count: 2, body: [take, put('leaf')] }]))).toEqual(['full', 'full', 'type'])
     expect(slotMatches(expected, slots([take, put('sun')]))).toEqual(['none', 'none', 'none'])
     expect(slots(missions[3].solution).filter(s => s.branch === 'else')).toHaveLength(1)
+  })
+})
+
+describe('T101c 빈칸 채우기·그림 겹치기', () => {
+  it('빈칸 수는 틀을 뺀 블록 수, 다 채우면 모범 풀이와 같은 결과, 빈칸은 빠진다', () => {
+    const m2 = missions[1]
+    expect(leafCount(m2.solution)).toBe(2)
+    expect(leafCount(missions[3].solution)).toBe(3)
+    const full = fillSlots(m2.solution, [m2.palette[0], m2.palette[3]])
+    expect(reachedGoal(run(input(1, full)).state, m2.goal)).toBe(true)
+    expect(fillSlots(m2.solution, [null, null])).toEqual([{ ...m2.solution[0], body: [] }])
+    expect(fillSlots(missions[0].solution, [missions[0].palette[0], null]).map(b => b.type)).toEqual(['takeBelt'])
+  })
+  it('미션 팔레트 블록은 선택 칸 없이 완성된 블록이고, 빈칸 미션은 팔레트만으로 채울 수 있다', () => {
+    for (const m of missions) {
+      expect(m.palette.length).toBeGreaterThan(1)
+      if (m.mode === 'slots') expect(slots(m.solution).filter(s => !['repeat', 'if', 'while'].includes(s.type)).every(s => m.palette.some(p => p.type === s.type && (!('pile' in p) || p.pile === s.pile)))).toBe(true)
+    }
+  })
+  it('겹친 그림: 자리마다 지금·목표, 같으면 ok', () => {
+    expect(overlay(['◆'], ['◆', '○'])).toEqual([{ now: '◆', goal: '◆', ok: true }, { now: undefined, goal: '○', ok: false }])
+    expect(overlay(['△'], [])).toEqual([{ now: '△', goal: undefined, ok: false }])
   })
 })

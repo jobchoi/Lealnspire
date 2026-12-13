@@ -1087,15 +1087,15 @@
     "missionList": {
       "m1": {
         "title": "Move your first box",
-        "goal": "Build code that moves the ◆ box on the belt to the leaf pile. Add 'Take from belt', then 'Put on pile'."
+        "goal": "Move the ◆ box to the dashed spot on the leaf pile. Put the right blocks in the 2 slots."
       },
       "m2": {
         "title": "Move with a loop",
-        "goal": "Move all three ○ boxes to the sun pile. A loop needs fewer blocks. (To put blocks inside the loop, choose the loop under \"Where to add blocks\")"
+        "goal": "All three ○ boxes to the sun pile! Fill the 2 slots inside the loop and it repeats 3 times."
       },
       "m3": {
         "title": "Flip a pile (stack)",
-        "goal": "Move every box from the leaf pile to the moon pile. Piles give the top box first. How does the order change?"
+        "goal": "Move every box from the leaf pile to the moon pile. Piles give the top box first. Look at the dashed order!"
       },
       "m4": {
         "title": "Sort by shape",
@@ -1117,6 +1117,50 @@
       "full": "correct",
       "type": "right block, different option",
       "none": "not yet"
+    },
+    "m": {
+      "scene": "Factory picture",
+      "belt": "Belt",
+      "empty": "empty",
+      "now": "now",
+      "goal": "goal",
+      "claw": "Claw",
+      "legend": "Dashed box = goal spot. It turns green when the same shape lands there.",
+      "pile": {
+        "leaf": "leaf pile",
+        "moon": "moon pile",
+        "sun": "sun pile"
+      },
+      "block": {
+        "takeBelt": "Take from belt",
+        "takePile": "Take from {pile}",
+        "putPile": "Put on {pile}",
+        "repeat": "Repeat {count}",
+        "if": "If holding {shape}",
+        "while": "While the belt has boxes"
+      },
+      "else": "Otherwise",
+      "slotFilled": "Slot {number}: {block} (press to clear)",
+      "slotEmpty": "Empty slot {number} (press to choose)",
+      "addMain": "Add here (at the end)",
+      "addInside": "Add inside this",
+      "addElse": "Add to otherwise",
+      "fewer": "One fewer repeat",
+      "more": "One more repeat",
+      "remove": "Remove {block}",
+      "success": "Success! It matches the goal.",
+      "different": "It ended, but it does not match the goal. Compare with the dashed boxes.",
+      "readySlots": "Fill the empty (yellow) slot. Press a block above to put it there.",
+      "readyRun": "All filled. Press Go!",
+      "readyFree": "Press a block to add it at the yellow + spot. To add somewhere else, press that + first.",
+      "go": "Go!",
+      "step": "One step",
+      "reset": "Start over",
+      "blocks": "Blocks (press to add)",
+      "programSlots": "Program — fill the slots",
+      "programFree": "Program — runs from top to bottom",
+      "program": "Program",
+      "addBlock": "Add {block}"
     }
   },
   "drag": {

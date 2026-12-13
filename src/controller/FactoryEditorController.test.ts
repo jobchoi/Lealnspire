@@ -349,3 +349,13 @@ describe('factory activity history', () => {
     c.close()
   })
 })
+
+it('T101c setMain: 프로그램을 한 번에 바꾸고 되돌릴 수 있으며, 잠긴 동안에는 바꾸지 않는다', () => {
+  const e = new FactoryEditorController(undefined, { stages: {}, unlockAll: true })
+  expect(e.setMain([{ id: 'a', type: 'takeBelt' }])).toBe(true)
+  expect(e.doc.main.map(b => b.type)).toEqual(['takeBelt'])
+  e.undo()
+  expect(e.doc.main).toEqual([])
+  e.setLocked(true)
+  expect(e.setMain([{ id: 'a', type: 'takeBelt' }])).toBe(false)
+})

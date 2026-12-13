@@ -1,4 +1,4 @@
-import type { Atom, Block, Pile, Shape, StartState, State } from './types'
+import type { Block, Condition, Pile, Shape, StartState, State } from './types'
 
 /**
  * T101 공장 미션(잠정): 목표 모습 하나와 그 목표에 필요한 블록만 주는 짧은 과제.
@@ -7,10 +7,12 @@ import type { Atom, Block, Pile, Shape, StartState, State } from './types'
 export type Goal = { belt: Shape[]; piles: Record<Pile, Shape[]> }
 export type Mission = {
   id: string
-  /** 목표를 만들 때 쓰는 블록 종류(팔레트에 이것만 보인다) */
-  blocks: Block['type'][]
-  /** if·while 조건으로 고를 수 있는 것 */
-  atoms?: Atom['kind'][]
+  /**
+   * T101c: 'slots' = 빈칸 채우기(반복 같은 틀은 주어지고 빈칸에 블록을 넣음), 'free' = 자유롭게 쌓기.
+   * palette = 선택 칸 없이 완성된 블록(더미마다 따로). 반복 횟수만 블록 위에서 바꾼다.
+   */
+  mode: 'slots' | 'free'
+  palette: Block[]
   start: StartState
   goal: Goal
   /** 모범 풀이(자리 힌트에 종류·순서만 보여 준다) */
@@ -23,13 +25,21 @@ const start = (belt: Shape[], piles: Partial<Record<Pile, Shape[]>> = {}): Start
   ({ belt: boxes(belt), piles: { leaf: boxes(piles.leaf ?? []), moon: boxes(piles.moon ?? []), sun: boxes(piles.sun ?? []) } })
 const goal = (belt: Shape[], piles: Partial<Record<Pile, Shape[]>>): Goal => ({ belt, piles: { leaf: piles.leaf ?? [], moon: piles.moon ?? [], sun: piles.sun ?? [] } })
 
+const take = (): Block => ({ id: 'p', type: 'takeBelt' })
+const takeFrom = (pile: Pile): Block => ({ id: 'p', type: 'takePile', pile })
+const put = (pile: Pile): Block => ({ id: 'p', type: 'putPile', pile })
+const loop = (count: number): Block => ({ id: 'p', type: 'repeat', count, body: [] })
+const held = (shape: Shape): Condition => ({ kind: 'atom', atom: { kind: 'heldShape', shape } })
+const ifHeld = (shape: Shape): Block => ({ id: 'p', type: 'if', condition: held(shape), body: [], else: [] })
+const whileBelt = (): Block => ({ id: 'p', type: 'while', condition: { kind: 'atom', atom: { kind: 'beltHasBoxes' } }, body: [] })
+
 export const missions: Mission[] = [
-  { id: 'm1', blocks: ['takeBelt', 'putPile'], start: start(['◆']), goal: goal([], { leaf: ['◆'] }), solution: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'leaf' }] },
-  { id: 'm2', blocks: ['takeBelt', 'putPile', 'repeat'], start: start(['○', '○', '○']), goal: goal([], { sun: ['○', '○', '○'] }), solution: [{ id: 's0', type: 'repeat', count: 3, body: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'sun' }] }] },
+  { id: 'm1', mode: 'slots', palette: [take(), put('leaf'), put('moon'), put('sun')], start: start(['◆']), goal: goal([], { leaf: ['◆'] }), solution: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'leaf' }] },
+  { id: 'm2', mode: 'slots', palette: [take(), put('leaf'), put('moon'), put('sun')], start: start(['○', '○', '○']), goal: goal([], { sun: ['○', '○', '○'] }), solution: [{ id: 's0', type: 'repeat', count: 3, body: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'sun' }] }] },
   // 스택: 맨 위부터 꺼내므로 옮기면 순서가 뒤집힌다(배열은 바닥부터)
-  { id: 'm3', blocks: ['takePile', 'putPile', 'repeat'], start: start([], { leaf: ['◆', '○', '△'] }), goal: goal([], { moon: ['△', '○', '◆'] }), solution: [{ id: 's0', type: 'repeat', count: 3, body: [{ id: 's1', type: 'takePile', pile: 'leaf' }, { id: 's2', type: 'putPile', pile: 'moon' }] }] },
-  { id: 'm4', blocks: ['takeBelt', 'putPile', 'repeat', 'if'], atoms: ['heldShape'], start: start(['◆', '○', '◆', '○']), goal: goal([], { leaf: ['◆', '◆'], moon: ['○', '○'] }), solution: [{ id: 's0', type: 'repeat', count: 4, body: [{ id: 's1', type: 'takeBelt' }, { id: 's3', type: 'if', condition: { kind: 'atom', atom: { kind: 'heldShape', shape: '◆' } }, body: [{ id: 's4', type: 'putPile', pile: 'leaf' }], else: [{ id: 's5', type: 'putPile', pile: 'moon' }] }] }] },
-  { id: 'm5', blocks: ['takeBelt', 'putPile', 'while'], atoms: ['beltHasBoxes', 'beltEmpty'], start: start(['△', '◆', '△', '○', '◆']), goal: goal([], { sun: ['△', '◆', '△', '○', '◆'] }), solution: [{ id: 's0', type: 'while', condition: { kind: 'atom', atom: { kind: 'beltHasBoxes' } }, body: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'sun' }] }] },
+  { id: 'm3', mode: 'free', palette: [takeFrom('leaf'), takeFrom('moon'), put('leaf'), put('moon'), put('sun'), loop(3)], start: start([], { leaf: ['◆', '○', '△'] }), goal: goal([], { moon: ['△', '○', '◆'] }), solution: [{ id: 's0', type: 'repeat', count: 3, body: [{ id: 's1', type: 'takePile', pile: 'leaf' }, { id: 's2', type: 'putPile', pile: 'moon' }] }] },
+  { id: 'm4', mode: 'free', palette: [take(), put('leaf'), put('moon'), put('sun'), loop(4), ifHeld('◆')], start: start(['◆', '○', '◆', '○']), goal: goal([], { leaf: ['◆', '◆'], moon: ['○', '○'] }), solution: [{ id: 's0', type: 'repeat', count: 4, body: [{ id: 's1', type: 'takeBelt' }, { id: 's3', type: 'if', condition: { kind: 'atom', atom: { kind: 'heldShape', shape: '◆' } }, body: [{ id: 's4', type: 'putPile', pile: 'leaf' }], else: [{ id: 's5', type: 'putPile', pile: 'moon' }] }] }] },
+  { id: 'm5', mode: 'free', palette: [take(), put('leaf'), put('moon'), put('sun'), whileBelt()], start: start(['△', '◆', '△', '○', '◆']), goal: goal([], { sun: ['△', '◆', '△', '○', '◆'] }), solution: [{ id: 's0', type: 'while', condition: { kind: 'atom', atom: { kind: 'beltHasBoxes' } }, body: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'sun' }] }] },
 ]
 
 const shapes = (list: { shape: Shape }[]) => list.map(b => b.shape)
@@ -66,4 +76,26 @@ export function slotMatches(expected: Slot[], actual: Slot[]): ('full' | 'type' 
     if (!a || a.type !== e.type || a.depth !== e.depth || a.branch !== e.branch) return 'none'
     return e.pile && a.pile !== e.pile ? 'type' : 'full'
   })
+}
+
+/** 빈칸 채우기: 모범 풀이에서 '틀'(반복·만약·동안)은 남기고 나머지 블록 자리를 빈칸으로 */
+export function leafCount(list: Block[]): number {
+  return list.reduce((n, b) => n + ('body' in b ? leafCount(b.body) + (b.type === 'if' ? leafCount(b.else ?? []) : 0) : 1), 0)
+}
+/** 빈칸(차례대로)을 채운 프로그램. 빈 칸은 빠진다. id는 자리 번호로 만든다 */
+export function fillSlots(solution: Block[], fills: readonly (Block | null)[]): Block[] {
+  let n = 0
+  const walk = (list: Block[]): Block[] => list.flatMap((b): Block[] => {
+    if (!('body' in b)) { const i = n++; const f = fills[i]; return f ? [{ ...structuredClone(f), id: `slot-${i}` }] : [] }
+    const copy = structuredClone(b)
+    copy.body = walk(b.body)
+    if (copy.type === 'if' && b.type === 'if') copy.else = walk(b.else ?? [])
+    return [copy]
+  })
+  return walk(solution)
+}
+/** 그림 겹치기: 자리마다 지금 상자와 목표 상자를 함께 — 맞으면 ok */
+export type CellView = { now?: Shape; goal?: Shape; ok: boolean }
+export function overlay(now: Shape[], goalShapes: Shape[]): CellView[] {
+  return Array.from({ length: Math.max(now.length, goalShapes.length) }, (_, i) => ({ now: now[i], goal: goalShapes[i], ok: now[i] !== undefined && now[i] === goalShapes[i] }))
 }

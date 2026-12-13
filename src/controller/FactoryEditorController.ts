@@ -91,7 +91,11 @@ export class FactoryEditorController extends Observable<EditorState> {
       return true
     })
   }
-  remove(id: string): boolean {
+  /** T101c 빈칸 채우기: 화면이 만든 프로그램 전체를 한 번에 바꾼다(검사·되돌리기는 같음) */
+  setMain(main: Block[]): boolean {
+    return this.edit(next => { next.program.main = structuredClone(main); return true })
+  }
+    remove(id: string): boolean {
     return this.edit(next => { const list = lists(next.program).find(l => l.some(b => b.id === id)); if (!list) return false; list.splice(list.findIndex(b => b.id === id), 1); return true })
   }
   replace(id: string, block: Block): boolean {

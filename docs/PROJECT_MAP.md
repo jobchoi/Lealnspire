@@ -79,6 +79,7 @@ E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 �
 | `view/components/ResultModal.test.tsx` | 성공·실패·별·다음·마지막 안내 렌더링 |
 | `view/components/ResultModal.tsx` | 결과 표시, 모달 포커스·Tab·Escape 처리 |
 | `view/hooks/useController.ts` | React useSyncExternalStore 구독 어댑터(SSR snapshot 포함) |
+| `view/pages/FactoryMission.tsx`, `FactoryMission.css`, `factoryObservation.ts` | T101c 공장 미션 한 화면(그림·해 보기 왼쪽, 블록·프로그램 오른쪽). 미션 1~2 빈칸 채우기, 3~5 자유 쌓기. 실행 관찰 문장은 factoryObservation.ts(공장 화면과 함께 씀) |
 | `view/pages/HomePage.tsx` | 첫 화면·시작·이어하기·목록 버튼 |
 | `view/pages/PlayPage.tsx` | 게임 화면 조합, Controller 구독과 이벤트 전달 |
 | `view/pages/StageSelectPage.tsx` | 스테이지 카드·잠금·최고 별 표시 |

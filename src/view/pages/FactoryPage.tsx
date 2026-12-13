@@ -1,17 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Progress, ProgressRepository } from '../../model/ProgressRepository'
-import type { Atom, Block, Box, Condition, Frame, Pile, Shape, StartState, Value } from '../../model/factory/types'
+import type { Atom, Block, Box, Condition, Pile, Shape, StartState, Value } from '../../model/factory/types'
 import { FactoryEditorController, FactoryProjectsController, type FactoryTarget } from '../../controller/FactoryEditorController'
 import { FactoryPlaybackController } from '../../controller/FactoryPlaybackController'
 import { useController } from '../hooks/useController'
 import { t } from '../../i18n/I18n'
 import { ConceptDefs } from '../theme/Symbols'
 import { worlds } from '../theme/themes'
-import { goalPicture, missionOpen, missions, reachedGoal, slotMatches, slots, type Mission } from '../../model/factory/missions'
+import { missionOpen, missions } from '../../model/factory/missions'
+import { FactoryMissionPage } from './FactoryMission'
+import { factoryObservation } from './factoryObservation'
 import './FactoryPage.css'
 
 /** T101 missions: keep only the palette, conditions and values a mission needs */
-type Limit = { blocks: Block['type'][]; atoms?: Atom['kind'][]; solution?: Block[] }
+type Limit = { blocks: Block['type'][]; atoms?: Atom['kind'][] }
 const LimitContext = createContext<Limit | undefined>(undefined)
 
 const piles: Pile[] = ['leaf', 'moon', 'sun']
@@ -39,7 +41,7 @@ export function FactoryPicture({ state, title, changed = [] }: { state: StartSta
     {'held' in state && <div className="factory-held" role="group" aria-label={`${label('held')}: ${state.held?.shape ?? label('empty')}`}><strong>{label('held')}</strong><svg aria-hidden="true" viewBox="0 0 60 30"><path d="M30 0v9M15 25 9 13h42l-6 12M9 13l21-4 21 4" fill="none" stroke="currentColor" strokeWidth="3" /></svg>{state.held ? <FactoryBox box={state.held} highlight={changed.includes(state.held.id)} /> : <span>{label('empty')}</span>}</div>}
   </section>
 }
-function PileIcon({ pile }: { pile: Pile }) {
+export function PileIcon({ pile }: { pile: Pile }) {
   return <svg className="factory-pile-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">{pile === 'leaf' ? <><path d="M4 20C0 6 12 3 21 3c0 12-3 20-17 17ZM4 20 17 7" /></> : pile === 'moon' ? <path d="M18 3A9 9 0 1 0 21 17 10 10 0 0 1 18 3Z" /> : <><circle cx="12" cy="12" r="5" /><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3 3l3 3m12 12 3 3M3 21l3-3M18 6l3-3" /></>}</svg>
 }
 export function FactorySetup({ editor }: { editor: FactoryEditorController }) {
@@ -149,7 +151,6 @@ export function FactoryCode({ editor, activeId, limit }: { editor: FactoryEditor
       {limit && <h3 className="factory-palette-title"><span aria-hidden="true">① </span>{label('paletteTitle')}</h3>}
       <div className={`factory-palette${limit && !input.program.main.length ? ' factory-palette--hint' : ''}`} aria-label={label('palette')}>{candidates.map((b, i) => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={i} aria-label={t('factory.addBlock', { block: `${label(b.type)}${b.type === 'on' ? ` ${b.signal}` : b.type === 'call' ? ` ${input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾'}` : ''}` })} data-type={b.type} onClick={() => { const id = editor.nextBlockId(); const added = editor.add({ ...b, id }, currentTarget); setNotice(!added); if (added && limit && 'body' in b) setTarget({ kind: 'body', id }) }}>{label(b.type)} {b.type === 'on' && b.signal}{b.type === 'call' && (input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾')}</button>)}</div>
       {limit && <h3 className="factory-palette-title"><span aria-hidden="true">② </span>{label('codeTitle')}</h3>}
-      {limit?.solution && <SlotHint solution={limit.solution} main={input.program.main} />}
       {limit && !input.program.main.length && <p className="factory-code-empty">{label('codeEmpty')}</p>}
       {tree(input.program.main, { kind: 'main' })}
       {input.program.functions.map(f => <section key={f.id}><h3>{label('function')} {f.icon === 'star' ? '☆' : '☾'} {f.param && label('param')}</h3><button className="ui-button ui-button--danger ui-button--compact" type="button" aria-label={t('factory.deleteFunction', { name: f.icon === 'star' ? '☆' : '☾' })} onClick={() => setNotice(!editor.removeFunction(f.id))}>{label('remove')}</button>{tree(f.body, { kind: ('function' as const), id: f.id })}</section>)}
@@ -168,25 +169,6 @@ function FactoryInputs({ editor }: { editor: FactoryEditorController }) {
     {editor.units.includes(11) && <Select title={label('targetNumber')} value={input.target} choices={numeric(10)} onChange={v => editor.setTarget(Number(v))} />}
     {editor.units.includes(9) && <><p>{input.signals.join(' → ') || label('empty')} ({input.signals.length}/20)</p><div className="factory-actions">{signals.map(signal => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={signal} disabled={input.signals.length >= 20} onClick={() => editor.setSignals([...input.signals, signal])}>{t('factory.addSignal', { signal })}</button>)}<button className="ui-button ui-button--danger ui-button--compact" type="button" disabled={!input.signals.length} onClick={() => editor.setSignals(input.signals.slice(0, -1))}>{label('removeSignal')}</button></div></>}
   </fieldset>
-}
-function factoryObservation(frame: Frame | null, previous: Frame | null) {
-  if (!frame) return label('ready')
-  if (frame.error) return t(`factory.errors.${frame.error.code}`, { ...frame.error.params, pile: frame.error.params.pile ? label(frame.error.params.pile) : '' })
-  if (frame.event === 'end') return label('ended')
-  if (frame.event === 'unconnected') return label('unconnected')
-  if (frame.event === 'signal') return t('factory.signalDelivered', { signal: frame.context.signal?.signal ?? '' })
-  if (frame.event === 'check') return label('checked')
-  if (previous && !previous.state.held && frame.state.held) {
-    const place = previous.state.belt.some(b => b.id === frame.state.held!.id) ? 'belt' : piles.find(p => previous.state.piles[p].some(b => b.id === frame.state.held!.id)) ?? 'belt'
-    return t('factory.took', { place: label(place), shape: frame.state.held.shape })
-  }
-  if (previous?.state.held && !frame.state.held) {
-    const place = piles.find(p => frame.state.piles[p].some(b => b.id === previous.state.held!.id)) ?? 'leaf'
-    return t('factory.put', { place: label(place), shape: previous.state.held.shape })
-  }
-  if (previous && frame.state.A !== previous.state.A) return t('factory.changed', { value: frame.state.A })
-  if (typeof frame.value === 'number') return t('factory.read', { value: frame.value })
-  return label('observing')
 }
 export function FactoryControls({ playback }: { playback: FactoryPlaybackController }) {
   const state = useController(playback)
@@ -285,35 +267,6 @@ function FactoryProjectEditor({ controller, onHome, controls }: { controller: Fa
   return <FactoryPage progress={controller.repository.getProgress()} onHome={onHome} supplied={playback} projectControls={controls} />
 }
 
-/** T101 mission page: one goal picture, only the needed blocks, compare with the goal at the end */
-export function FactoryMissionPage({ index, onBack, onNext, onCleared }: { index: number; onBack: () => void; onNext?: () => void; onCleared: (id: string) => void }) {
-  const mission: Mission = missions[index]
-  const [playback] = useState(() => new FactoryPlaybackController(new FactoryEditorController({ start: structuredClone(mission.start), program: { main: [], functions: [] }, orders: [], target: 0, signals: [] }, { stages: {}, unlockAll: true })))
-  const playing = useController(playback)
-  const editing = useController(playback.editor)
-  useEffect(() => { playback.activate(); return playback.dispose }, [playback])
-  const done = playing.finished && !!playing.frame && !playing.frame.error
-  const success = done && reachedGoal(playing.frame!.state, mission.goal)
-  useEffect(() => { if (success) onCleared(mission.id) }, [success, mission.id, onCleared])
-  const changed = playing.frame?.state.held?.id ?? playing.previous?.state.held?.id
-  return <section className="factory-page factory-mission theme-sketchbook world-sketchbook"><ConceptDefs /><header><h1 data-page-title tabIndex={-1}>{t('factory.missionTitle', { number: index + 1, title: t(`factory.missionList.${mission.id}.title`) })}</h1><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={onBack}>{label('missionsBack')}</button></header>
-    <p className="factory-mission-goal">{t(`factory.missionList.${mission.id}.goal`)}</p>
-    <ol className="factory-mission-steps"><li>{label('missionStep1')}</li><li>{label('missionStep2')}</li><li>{label('missionStep3')}</li></ol>
-    <div className="factory-mission-layout">
-      <div className="factory-mission-side"><FactoryPicture title={label('current')} state={playing.frame?.state ?? { ...editing.input.start, held: null }} changed={changed ? [changed] : []} /><div className="factory-mission-target"><FactoryPicture title={label('goalPicture')} state={goalPicture(mission.goal)} /></div>
-    <div role="status" className={`factory-observation${success ? ' factory-success' : ''}`}>
-      {success ? <p><strong>{label('missionSuccess')}</strong></p> : done ? <p>{label('missionDifferent')}</p> : <p>{!playing.frame ? label('missionReady') : !playing.started && !playing.finished ? label('stopped') : factoryObservation(playing.frame, playing.previous)}</p>}
-    </div>
-    {success && <div className="ui-actions">{onNext ? <button className="ui-button ui-button--primary" type="button" onClick={onNext}>{label('missionNext')}</button> : <button className="ui-button ui-button--primary" type="button" onClick={onBack}>{label('missionAllDone')}</button>}</div>}
-      </div>
-      <div className="factory-mission-work">
-    <FactoryCode editor={playback.editor} activeId={playing.frame?.activeBlockId} limit={{ blocks: mission.blocks, atoms: mission.atoms, solution: mission.solution }} />
-        <h3 className="factory-palette-title"><span aria-hidden="true">③ </span>{label('runTitle')}</h3>
-    <FactoryControls playback={playback} />
-      </div>
-    </div>
-  </section>
-}
 function FactoryMissionList({ cleared, allOpen, onOpen }: { cleared: readonly string[]; allOpen: boolean; onOpen: (index: number) => void }) {
   return <section className="factory-missions" aria-labelledby="factory-missions-title"><h2 id="factory-missions-title">{label('missions')}</h2><p>{label('missionsIntro')}</p>
     <ol>{missions.map((m, i) => { const open = allOpen || missionOpen(i, cleared), done = cleared.includes(m.id)
@@ -321,17 +274,4 @@ function FactoryMissionList({ cleared, allOpen, onOpen }: { cleared: readonly st
         <span aria-hidden="true">{done ? '✓' : open ? '▶' : '🔒'}</span> {i + 1}. {t(`factory.missionList.${m.id}.title`)}{done ? ` (${label('missionDone')})` : ''}
       </button></li> })}</ol>
   </section>
-}
-
-/** T101c slot hint: shows which kind of block belongs in each position, with a check when it matches */
-function SlotHint({ solution, main }: { solution: Block[]; main: Block[] }) {
-  const [open, setOpen] = useState(false)
-  const expected = slots(solution), marks = slotMatches(expected, slots(main))
-  return <div className="factory-slot-hint">
-    <button className="ui-button ui-button--secondary ui-button--compact" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{label(open ? 'slotHintHide' : 'slotHint')}</button>
-    {open && <ol aria-label={label('slotHint')}>{expected.map((slot, i) => <li key={i} data-type={slot.type} className={`factory-slot factory-slot--${marks[i]}`} style={{ marginLeft: `${slot.depth * 1.4}rem` }}>
-      <span aria-hidden="true">{marks[i] === 'full' ? '✓' : marks[i] === 'type' ? '△' : '○'}</span> {i + 1}. {slot.branch === 'else' ? `${label('else')}: ` : ''}{label(slot.type)}{slot.pile ? ` (${label(slot.pile)})` : ''}
-      <span className="visually-hidden">{label(`slotState.${marks[i]}`)}</span>
-    </li>)}</ol>}
-  </div>
 }
