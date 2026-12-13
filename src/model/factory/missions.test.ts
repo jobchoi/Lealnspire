@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { goalPicture, missionOpen, missions, reachedGoal } from './missions'
+import { goalPicture, missionOpen, missions, reachedGoal, slotMatches, slots } from './missions'
 import { run } from './interpreter'
 import { validInput } from './program'
 import type { Block, ProgramDocument, RunInput } from './types'
@@ -42,5 +42,20 @@ describe('T101 공장 미션', () => {
     expect(missionOpen(0, [])).toBe(true)
     expect(missionOpen(1, [])).toBe(false)
     expect(missionOpen(1, ['m1'])).toBe(true)
+  })
+})
+
+describe('T101c 자리 힌트', () => {
+  it('미션의 모범 풀이도 목표에 닿고, 자리 비교는 종류·깊이·더미를 본다', () => {
+    missions.forEach((m, i) => {
+      const result = run(input(i, structuredClone(m.solution)))
+      expect(reachedGoal(result.state, m.goal), m.id).toBe(true)
+    })
+    const expected = slots(missions[1].solution)
+    expect(expected.map(s => `${s.depth}:${s.type}`)).toEqual(['0:repeat', '1:takeBelt', '1:putPile'])
+    expect(slotMatches(expected, [])).toEqual(['none', 'none', 'none'])
+    expect(slotMatches(expected, slots([{ id: 'r', type: 'repeat', count: 2, body: [take, put('leaf')] }]))).toEqual(['full', 'full', 'type'])
+    expect(slotMatches(expected, slots([take, put('sun')]))).toEqual(['none', 'none', 'none'])
+    expect(slots(missions[3].solution).filter(s => s.branch === 'else')).toHaveLength(1)
   })
 })

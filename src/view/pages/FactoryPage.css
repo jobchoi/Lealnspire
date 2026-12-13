@@ -79,3 +79,31 @@
 .factory-mission .factory-bin { min-height:150px; }
 .factory-mission-steps { list-style:none; padding-left:0; }
 @media (max-width: 760px) { .factory-mission .factory-bin { min-height:110px; } }
+
+/* T101c: 스크롤 없이 — 넓은 화면은 그림(왼쪽, 고정)과 블록 작업(오른쪽)을 나란히 */
+.factory-mission-layout { display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; }
+@media (min-width: 700px) {
+  .factory-mission-layout { grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); align-items:start; }
+  .factory-mission-side { position:sticky; top:8px; max-height:calc(100vh - 16px); overflow:auto; }
+}
+.factory-mission-side .factory-picture { padding:6px; }
+.factory-mission-side .factory-picture h2 { font-size:1rem; margin:0 0 4px; }
+.factory-mission-side .factory-picture p { margin:2px 0; font-size:.8rem; }
+.factory-mission .factory-bin { min-height:96px; }
+.factory-mission-side .factory-box { width:28px; height:28px; flex-basis:28px; }
+.factory-mission-side .factory-mission-target { margin-top:10px; }
+/* 한 줄 블록, 종류별 색: 집기 파랑, 놓기 초록, 반복·동안 주황, 만약 보라 */
+.factory-mission .factory-tile { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:4px 8px; margin:6px 0; border-left-width:8px; }
+.factory-mission .factory-tile > strong { min-width:7.5em; }
+.factory-mission .factory-tile .factory-field { flex-direction:row; align-items:center; gap:4px; }
+.factory-mission .factory-tile .factory-actions { margin-left:auto; gap:4px; }
+.factory-mission .factory-tile .factory-actions .ui-button { min-width:44px; padding:0 8px; }
+.factory-mission .factory-nest { flex-basis:100%; margin-top:2px; }
+.factory-mission [data-type="takeBelt"], .factory-mission [data-type="takePile"] { border-color:#2b6cb0; background:#e7f0fb; }
+.factory-mission [data-type="putPile"] { border-color:#2f855a; background:#e6f5ec; }
+.factory-mission [data-type="repeat"], .factory-mission [data-type="while"] { border-color:#c05621; background:#fdf0e5; }
+.factory-mission [data-type="if"] { border-color:#6b46c1; background:#f1ecfb; }
+.factory-slot-hint ol { list-style:none; padding:6px; margin:6px 0; border:2px dashed #8a99a8; border-radius:10px; }
+.factory-slot { border-left:6px solid #8a99a8; border-radius:6px; padding:4px 8px; margin:4px 0; opacity:.75; }
+.factory-slot--full { opacity:1; font-weight:700; }
+.factory-slot .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

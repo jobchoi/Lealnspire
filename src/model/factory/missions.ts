@@ -13,6 +13,8 @@ export type Mission = {
   atoms?: Atom['kind'][]
   start: StartState
   goal: Goal
+  /** 모범 풀이(자리 힌트에 종류·순서만 보여 준다) */
+  solution: Block[]
 }
 
 let serial = 0
@@ -22,12 +24,12 @@ const start = (belt: Shape[], piles: Partial<Record<Pile, Shape[]>> = {}): Start
 const goal = (belt: Shape[], piles: Partial<Record<Pile, Shape[]>>): Goal => ({ belt, piles: { leaf: piles.leaf ?? [], moon: piles.moon ?? [], sun: piles.sun ?? [] } })
 
 export const missions: Mission[] = [
-  { id: 'm1', blocks: ['takeBelt', 'putPile'], start: start(['◆']), goal: goal([], { leaf: ['◆'] }) },
-  { id: 'm2', blocks: ['takeBelt', 'putPile', 'repeat'], start: start(['○', '○', '○']), goal: goal([], { sun: ['○', '○', '○'] }) },
+  { id: 'm1', blocks: ['takeBelt', 'putPile'], start: start(['◆']), goal: goal([], { leaf: ['◆'] }), solution: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'leaf' }] },
+  { id: 'm2', blocks: ['takeBelt', 'putPile', 'repeat'], start: start(['○', '○', '○']), goal: goal([], { sun: ['○', '○', '○'] }), solution: [{ id: 's0', type: 'repeat', count: 3, body: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'sun' }] }] },
   // 스택: 맨 위부터 꺼내므로 옮기면 순서가 뒤집힌다(배열은 바닥부터)
-  { id: 'm3', blocks: ['takePile', 'putPile', 'repeat'], start: start([], { leaf: ['◆', '○', '△'] }), goal: goal([], { moon: ['△', '○', '◆'] }) },
-  { id: 'm4', blocks: ['takeBelt', 'putPile', 'repeat', 'if'], atoms: ['heldShape'], start: start(['◆', '○', '◆', '○']), goal: goal([], { leaf: ['◆', '◆'], moon: ['○', '○'] }) },
-  { id: 'm5', blocks: ['takeBelt', 'putPile', 'while'], atoms: ['beltHasBoxes', 'beltEmpty'], start: start(['△', '◆', '△', '○', '◆']), goal: goal([], { sun: ['△', '◆', '△', '○', '◆'] }) },
+  { id: 'm3', blocks: ['takePile', 'putPile', 'repeat'], start: start([], { leaf: ['◆', '○', '△'] }), goal: goal([], { moon: ['△', '○', '◆'] }), solution: [{ id: 's0', type: 'repeat', count: 3, body: [{ id: 's1', type: 'takePile', pile: 'leaf' }, { id: 's2', type: 'putPile', pile: 'moon' }] }] },
+  { id: 'm4', blocks: ['takeBelt', 'putPile', 'repeat', 'if'], atoms: ['heldShape'], start: start(['◆', '○', '◆', '○']), goal: goal([], { leaf: ['◆', '◆'], moon: ['○', '○'] }), solution: [{ id: 's0', type: 'repeat', count: 4, body: [{ id: 's1', type: 'takeBelt' }, { id: 's3', type: 'if', condition: { kind: 'atom', atom: { kind: 'heldShape', shape: '◆' } }, body: [{ id: 's4', type: 'putPile', pile: 'leaf' }], else: [{ id: 's5', type: 'putPile', pile: 'moon' }] }] }] },
+  { id: 'm5', blocks: ['takeBelt', 'putPile', 'while'], atoms: ['beltHasBoxes', 'beltEmpty'], start: start(['△', '◆', '△', '○', '◆']), goal: goal([], { sun: ['△', '◆', '△', '○', '◆'] }), solution: [{ id: 's0', type: 'while', condition: { kind: 'atom', atom: { kind: 'beltHasBoxes' } }, body: [{ id: 's1', type: 'takeBelt' }, { id: 's2', type: 'putPile', pile: 'sun' }] }] },
 ]
 
 const shapes = (list: { shape: Shape }[]) => list.map(b => b.shape)
@@ -46,4 +48,22 @@ export function goalPicture(target: Goal): StartState {
 /** 미션이 열렸는지: 앞 미션을 깼어야 한다(첫 미션은 항상) */
 export function missionOpen(index: number, cleared: readonly string[]): boolean {
   return index === 0 || cleared.includes(missions[index - 1]?.id ?? '')
+}
+
+/** 자리 힌트: 블록을 실행 순서대로 펼친 줄(깊이·종류·더미·안쪽 구분) */
+export type Slot = { depth: number; type: Block['type']; pile?: Pile; branch?: 'body' | 'else' }
+export function slots(list: Block[], depth = 0, branch?: 'body' | 'else'): Slot[] {
+  return list.flatMap(b => [
+    { depth, type: b.type, ...('pile' in b ? { pile: b.pile } : {}), ...(branch ? { branch } : {}) },
+    ...('body' in b ? slots(b.body, depth + 1, 'body') : []),
+    ...(b.type === 'if' && b.else ? slots(b.else, depth + 1, 'else') : []),
+  ])
+}
+/** 각 자리에 같은 종류·같은 깊이의 블록이 있는지(더미 선택까지 맞으면 full) */
+export function slotMatches(expected: Slot[], actual: Slot[]): ('full' | 'type' | 'none')[] {
+  return expected.map((e, i) => {
+    const a = actual[i]
+    if (!a || a.type !== e.type || a.depth !== e.depth || a.branch !== e.branch) return 'none'
+    return e.pile && a.pile !== e.pile ? 'type' : 'full'
+  })
 }

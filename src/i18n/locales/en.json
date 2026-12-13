@@ -1110,7 +1110,14 @@
     "paletteTitle": "Block box — press a block to add it to the code below (no dragging needed)",
     "codeTitle": "Code — runs from top to bottom",
     "codeEmpty": "Empty for now. Press a block in the block box above. ↑",
-    "runTitle": "Run and compare with the goal"
+    "runTitle": "Run and compare with the goal",
+    "slotHint": "Show slot hint",
+    "slotHintHide": "Hide slot hint",
+    "slotState": {
+      "full": "correct",
+      "type": "right block, different option",
+      "none": "not yet"
+    }
   },
   "drag": {
     "instructions": "Press Shift and Space together to pick up a block. Use the arrow keys to choose a spot, then press Space or Enter to drop. Press Escape to cancel.",
