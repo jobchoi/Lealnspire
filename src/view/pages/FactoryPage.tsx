@@ -145,8 +145,11 @@ export function FactoryCode({ editor, activeId, limit }: { editor: FactoryEditor
     {!editor.units.includes(1) && <p>{label('locked')}</p>}
     <p>{t('factory.blocks', { count: editor.total })}</p>
     <fieldset disabled={locked}><legend>{label('workspace')}</legend>
-      <Select title={label('target')} value={targetKey(currentTarget)} choices={targets.map(v => ({ value: targetKey(v.target), name: v.name }))} onChange={v => setTarget(JSON.parse(v) as FactoryTarget)} />
-      <div className="factory-palette" aria-label={label('palette')}>{candidates.map((b, i) => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={i} aria-label={t('factory.addBlock', { block: `${label(b.type)}${b.type === 'on' ? ` ${b.signal}` : b.type === 'call' ? ` ${input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾'}` : ''}` })} onClick={() => { setNotice(!editor.add({ ...b, id: editor.nextBlockId() }, currentTarget)) }}>{label(b.type)} {b.type === 'on' && b.signal}{b.type === 'call' && (input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾')}</button>)}</div>
+      {(!limit || targets.length > 1) && <Select title={label('target')} value={targetKey(currentTarget)} choices={targets.map(v => ({ value: targetKey(v.target), name: v.name }))} onChange={v => setTarget(JSON.parse(v) as FactoryTarget)} />}
+      {limit && <h3 className="factory-palette-title"><span aria-hidden="true">① </span>{label('paletteTitle')}</h3>}
+      <div className={`factory-palette${limit && !input.program.main.length ? ' factory-palette--hint' : ''}`} aria-label={label('palette')}>{candidates.map((b, i) => <button className="ui-button ui-button--secondary ui-button--compact" type="button" key={i} aria-label={t('factory.addBlock', { block: `${label(b.type)}${b.type === 'on' ? ` ${b.signal}` : b.type === 'call' ? ` ${input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾'}` : ''}` })} onClick={() => { setNotice(!editor.add({ ...b, id: editor.nextBlockId() }, currentTarget)) }}>{label(b.type)} {b.type === 'on' && b.signal}{b.type === 'call' && (input.program.functions.find(f => f.id === b.fn)?.icon === 'star' ? '☆' : '☾')}</button>)}</div>
+      {limit && <h3 className="factory-palette-title"><span aria-hidden="true">② </span>{label('codeTitle')}</h3>}
+      {limit && !input.program.main.length && <p className="factory-code-empty">{label('codeEmpty')}</p>}
       {tree(input.program.main, { kind: 'main' })}
       {input.program.functions.map(f => <section key={f.id}><h3>{label('function')} {f.icon === 'star' ? '☆' : '☾'} {f.param && label('param')}</h3><button className="ui-button ui-button--danger ui-button--compact" type="button" aria-label={t('factory.deleteFunction', { name: f.icon === 'star' ? '☆' : '☾' })} onClick={() => setNotice(!editor.removeFunction(f.id))}>{label('remove')}</button>{tree(f.body, { kind: ('function' as const), id: f.id })}</section>)}
       {!limit && editor.units.includes(1) && editor.units.includes(4) && <div className="factory-actions"><button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={input.program.functions.length >= 2} onClick={() => editor.createFunction()}>{label('createFunction')}</button>{editor.units.includes(7) && <button className="ui-button ui-button--secondary ui-button--compact" type="button" disabled={input.program.functions.length >= 2} onClick={() => editor.createFunction(true)}>{label('paramFunction')}</button>}</div>}
@@ -296,12 +299,13 @@ export function FactoryMissionPage({ index, onBack, onNext, onCleared }: { index
     <p className="factory-mission-goal">{t(`factory.missionList.${mission.id}.goal`)}</p>
     <ol className="factory-mission-steps"><li>{label('missionStep1')}</li><li>{label('missionStep2')}</li><li>{label('missionStep3')}</li></ol>
     <div className="factory-columns"><FactoryPicture title={label('current')} state={playing.frame?.state ?? { ...editing.input.start, held: null }} changed={changed ? [changed] : []} /><div className="factory-mission-target"><FactoryPicture title={label('goalPicture')} state={goalPicture(mission.goal)} /></div></div>
+    <FactoryCode editor={playback.editor} activeId={playing.frame?.activeBlockId} limit={{ blocks: mission.blocks, atoms: mission.atoms }} />
+    <h3 className="factory-palette-title"><span aria-hidden="true">③ </span>{label('runTitle')}</h3>
     <FactoryControls playback={playback} />
     <div role="status" className={`factory-observation${success ? ' factory-success' : ''}`}>
       {success ? <p><strong>{label('missionSuccess')}</strong></p> : done ? <p>{label('missionDifferent')}</p> : <p>{!playing.frame ? label('missionReady') : !playing.started && !playing.finished ? label('stopped') : factoryObservation(playing.frame, playing.previous)}</p>}
     </div>
     {success && <div className="ui-actions">{onNext ? <button className="ui-button ui-button--primary" type="button" onClick={onNext}>{label('missionNext')}</button> : <button className="ui-button ui-button--primary" type="button" onClick={onBack}>{label('missionAllDone')}</button>}</div>}
-    <FactoryCode editor={playback.editor} activeId={playing.frame?.activeBlockId} limit={{ blocks: mission.blocks, atoms: mission.atoms }} />
   </section>
 }
 function FactoryMissionList({ cleared, allOpen, onOpen }: { cleared: readonly string[]; allOpen: boolean; onOpen: (index: number) => void }) {

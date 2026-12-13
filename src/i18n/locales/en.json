@@ -1075,9 +1075,9 @@
     "freeIntro": "Build any boxes and code you like. There is no right answer.",
     "missionTitle": "Mission {number}. {title}",
     "missionsBack": "Missions",
-    "missionStep1": "Press blocks in the block box below to add them to your code.",
-    "missionStep2": "Choose the options inside each block (which pile, how many times).",
-    "missionStep3": "Press Run and check whether the current picture matches the goal.",
+    "missionStep1": "① Press a block in the yellow block box. It is added to your code in order.",
+    "missionStep2": "② In your code, choose each block’s options (which pile, how many times).",
+    "missionStep3": "③ Press Run at the bottom and check whether the current picture matches the goal.",
     "goalPicture": "Goal",
     "missionSuccess": "Success! It matches the goal.",
     "missionDifferent": "It ended, but it does not match the goal. Compare the two pictures and fix your code.",
@@ -1087,11 +1087,11 @@
     "missionList": {
       "m1": {
         "title": "Move your first box",
-        "goal": "Move the ◆ box from the belt to the leaf pile. Take it, then put it."
+        "goal": "Build code that moves the ◆ box on the belt to the leaf pile. Add 'Take from belt', then 'Put on pile'."
       },
       "m2": {
         "title": "Move with a loop",
-        "goal": "Move all three ○ boxes to the sun pile. A loop needs fewer blocks."
+        "goal": "Move all three ○ boxes to the sun pile. A loop needs fewer blocks. (To put blocks inside the loop, choose the loop under \"Where to add blocks\")"
       },
       "m3": {
         "title": "Flip a pile (stack)",
@@ -1106,7 +1106,11 @@
         "goal": "Do not count the boxes. Keep moving them to the sun pile while the belt has boxes."
       }
     },
-    "missionReady": "Add blocks, then press Run."
+    "missionReady": "Add blocks, then press Run.",
+    "paletteTitle": "Block box — press a block to add it to the code below (no dragging needed)",
+    "codeTitle": "Code — runs from top to bottom",
+    "codeEmpty": "Empty for now. Press a block in the block box above. ↑",
+    "runTitle": "Run and compare with the goal"
   },
   "drag": {
     "instructions": "Press Shift and Space together to pick up a block. Use the arrow keys to choose a spot, then press Space or Enter to drop. Press Escape to cancel.",

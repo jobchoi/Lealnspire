@@ -68,3 +68,14 @@
 .factory-mission-target .factory-picture { outline:3px dashed #2f855a; outline-offset:4px; }
 .factory-success { background:#e6f6ea; border-radius:12px; padding:4px 12px; }
 .factory-guide { font-weight:700; }
+
+/* T101b: 블록을 어디서 넣는지 — 블록 상자 노란 바탕, 코드가 비었을 때 반짝임, 빈 코드 칸 자리 */
+.factory-mission .factory-palette { background:#fff3c4; border:3px solid #e0a800; border-radius:14px; padding:10px; }
+.factory-palette-title { font-size:1.05rem; margin:14px 0 6px; }
+.factory-code-empty { border:3px dashed #8a99a8; border-radius:12px; padding:16px; text-align:center; color:#3d4b59; }
+@keyframes factory-palette-pulse { 0%,100% { box-shadow:0 0 0 0 #e0a80066; } 50% { box-shadow:0 0 0 10px #e0a80000; } }
+.factory-palette--hint { animation:factory-palette-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce) { .factory-palette--hint { animation:none; } }
+.factory-mission .factory-bin { min-height:150px; }
+.factory-mission-steps { list-style:none; padding-left:0; }
+@media (max-width: 760px) { .factory-mission .factory-bin { min-height:110px; } }
