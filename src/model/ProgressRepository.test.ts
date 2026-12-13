@@ -639,3 +639,17 @@ describe('T100 테스트용 전체 개방', () => {
     expect(isUnlocked(createProgressStore(storage).getProgress(), 1)).toBe(false)
   })
 })
+
+describe('T101 공장 미션 기록', () => {
+  it('깬 미션은 설정에 남고, 이상한 값은 버리며, 기록 지우기로 함께 지워진다', () => {
+    const storage = fakeStorage()
+    const store = createProgressStore(storage)
+    store.markMissionCleared('m1'); store.markMissionCleared('m1'); store.markMissionCleared('<script>')
+    expect(createProgressStore(storage).getClearedMissions()).toEqual(['m1'])
+    storage.setItem(settingsKey, JSON.stringify({ version: 2, seenDemos: [], factoryMissions: ['m2', 3, 'bad id'] }))
+    const reopened = createProgressStore(storage)
+    expect(reopened.getClearedMissions()).toEqual(['m2'])
+    expect(reopened.clear()).toBe(true)
+    expect(createProgressStore(storage).getClearedMissions()).toEqual([])
+  })
+})
