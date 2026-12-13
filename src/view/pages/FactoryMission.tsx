@@ -25,24 +25,52 @@ function Shape({ shape, ghost = false, ok = false }: { shape: Shape; ghost?: boo
 }
 const shapes = (list: Box[]) => list.map(b => b.shape)
 const read = (list: Shape[]) => list.join(' ') || m('empty')
-function Scene({ state, goal }: { state: State; goal: Goal }) {
+/** Station the claw stands over: 0 = belt, 1..3 = piles. */
+type Station = 0 | 1 | 2 | 3
+function stationOf(block: Block | undefined): Station | null {
+  if (!block) return null
+  if (block.type === 'takeBelt') return 0
+  if (block.type === 'takePile' || block.type === 'putPile') return (piles.indexOf(block.pile) + 1) as Station
+  return null
+}
+/** The story strip, the claw on a rail over four stations (belt + three piles) and the goal drawn as dashed boxes. */
+function Scene({ state, goal, at, acting, wrong }: { state: State; goal: Goal; at: Station; acting: boolean; wrong: Pile[] }) {
   return <section className="mission-scene" aria-label={m('scene')}>
-    <div className="mission-belt" role="group" aria-label={`${m('belt')}: ${read(shapes(state.belt))}`}>
-      <span className="mission-belt-arrow" aria-hidden="true">←</span>{state.belt.map(b => <Shape key={b.id} shape={b.shape} />)}<span className="mission-belt-label">{m('belt')}</span>
-    </div>
-    <div className="mission-piles">{piles.map(p => {
-      const cells = overlay(shapes(state.piles[p]), goal.piles[p])
-      return <div key={p} className="mission-pile" role="group" aria-label={`${m(`pile.${p}`)}: ${m('now')} ${read(shapes(state.piles[p]))}, ${m('goal')} ${read(goal.piles[p])}`}>
-        <div className="mission-bin">{cells.map((c, i) => c.now ? <Shape key={i} shape={c.now} ok={c.ok} /> : <Shape key={i} shape={c.goal!} ghost />)}</div>
-        <strong><PileIcon pile={p} />{m(`pile.${p}`)}</strong>
+    <ol className="mission-story">
+      <li><span aria-hidden="true">📦</span>{m('story.belt')}</li>
+      <li><span aria-hidden="true">✋</span>{m('story.claw')}</li>
+      <li><span aria-hidden="true">🧺</span>{m('story.piles')}</li>
+    </ol>
+    <div className="mission-rail">
+      <div className="mission-claw" style={{ ['--at' as string]: at }} role="group" aria-label={`${m('claw')}: ${state.held?.shape ?? m('empty')}`}>
+        <svg aria-hidden="true" viewBox="0 0 60 30"><path d="M30 0v9M15 25 9 13h42l-6 12M9 13l21-4 21 4" fill="none" stroke="currentColor" strokeWidth="3" /></svg>
+        {state.held ? <Shape shape={state.held.shape} /> : <span className="mission-claw-empty">{m('clawEmpty')}</span>}
       </div>
-    })}</div>
-    <div className="mission-claw" role="group" aria-label={`${m('claw')}: ${state.held?.shape ?? m('empty')}`}>
-      <svg aria-hidden="true" viewBox="0 0 60 30"><path d="M30 0v9M15 25 9 13h42l-6 12M9 13l21-4 21 4" fill="none" stroke="currentColor" strokeWidth="3" /></svg>
-      {state.held ? <Shape shape={state.held.shape} /> : <span>{m('empty')}</span>}
+    </div>
+    <div className="mission-stations">
+      <div className={`mission-station${acting && at === 0 ? ' mission-station--acting' : ''}`} role="group" aria-label={`${m('belt')}: ${read(shapes(state.belt))}`}>
+        <div className="mission-bin mission-inbox">{state.belt.map((b, i) => <span key={b.id} className="mission-inbox-item">{i === 0 && <small>{m('next')}</small>}<Shape shape={b.shape} /></span>)}</div>
+        <strong><span aria-hidden="true">📦</span>{m('belt')}</strong>
+      </div>
+      {piles.map((p, i) => {
+        const cells = overlay(shapes(state.piles[p]), goal.piles[p])
+        return <div key={p} className={`mission-station${acting && at === i + 1 ? ' mission-station--acting' : ''}${wrong.includes(p) ? ' mission-station--wrong' : ''}`} role="group" aria-label={`${m(`pile.${p}`)}: ${m('now')} ${read(shapes(state.piles[p]))}, ${m('goal')} ${read(goal.piles[p])}`}>
+          <div className="mission-bin">{cells.map((c, j) => c.now ? <Shape key={j} shape={c.now} ok={c.ok} /> : <Shape key={j} shape={c.goal!} ghost />)}</div>
+          <strong><PileIcon pile={p} />{m(`pile.${p}`)}</strong>
+        </div>
+      })}
     </div>
     <p className="mission-legend"><Shape shape="◆" ghost /> {m('legend')}</p>
   </section>
+}
+/** Finds a block anywhere in the program tree. */
+function findBlock(list: Block[], id: string | null | undefined): Block | undefined {
+  if (!id) return undefined
+  for (const b of list) {
+    if (b.id === id) return b
+    if ('body' in b) { const inner = findBlock(b.body, id) ?? (b.type === 'if' ? findBlock(b.else ?? [], id) : undefined); if (inner) return inner }
+  }
+  return undefined
 }
 
 /** Name and icon of a complete block. */
@@ -69,7 +97,7 @@ export function FactoryMissionPage({ index, onBack, onNext, onCleared }: { index
   const editor = playback.editor
   const playing = useController(playback)
   const editing = useController(editor)
-  useEffect(() => { playback.activate(); return playback.dispose }, [playback])
+  useEffect(() => { playback.activate(); playback.setSpeed('slow'); return playback.dispose }, [playback])
   // Slots mode keeps the chosen block for each empty slot; free mode keeps an insertion lane.
   const total = mission.mode === 'slots' ? leafCount(mission.solution) : 0
   const [fills, setFills] = useState<(Block | null)[]>(() => Array.from({ length: total }, () => null))
@@ -107,6 +135,12 @@ export function FactoryMissionPage({ index, onBack, onNext, onCleared }: { index
     editor.replace(b.id, { ...b, count })
   }
   const state: State = playing.frame?.state ?? { ...editing.input.start, held: null, A: 0 }
+  const active = findBlock(editing.input.program.main, playing.frame?.activeBlockId)
+  const place = playing.frame ? stationOf(active) : 0
+  // The claw stays where its last move/pick happened; adjusting state while rendering is React's documented pattern for derived memory.
+  const [clawAt, setClawAt] = useState<Station>(0)
+  if (place !== null && place !== clawAt) setClawAt(place)
+  const wrong = done && !success ? piles.filter(p => JSON.stringify(shapes(state.piles[p])) !== JSON.stringify(mission.goal.piles[p])) : []
   // Program views
   const slotTree = (list: Block[], first: number): [ReactNode[], number] => {
     let at = first
@@ -115,13 +149,13 @@ export function FactoryMissionPage({ index, onBack, onNext, onCleared }: { index
         const [inner, afterBody] = slotTree(b.body, at)
         const [other, afterElse] = b.type === 'if' ? slotTree(b.else ?? [], afterBody) : [[], afterBody]
         at = afterElse
-        return <div key={i} className={`mission-frame mission-frame--${b.type}`}><span className="mission-frame-head"><BlockFace block={b} /></span>
+        return <div key={i} className={`mission-frame mission-frame--${b.type}${playing.frame?.activeBlockId === b.id ? ' mission-active' : ''}`}><span className="mission-frame-head"><BlockFace block={b} /></span>
           <div className="mission-lane">{inner}</div>
           {b.type === 'if' && <><span className="mission-frame-head">{m('else')}</span><div className="mission-lane">{other}</div></>}
         </div>
       }
       const here = at++, fill = fills[here]
-      return <button key={i} type="button" disabled={busy} className={`mission-slot${fill ? ` mission-tile mission-tile--${fill.type}` : ''}${selected === here && !fill ? ' mission-slot--next' : ''}`} aria-label={fill ? m('slotFilled', { number: here + 1, block: blockName(fill) }) : m('slotEmpty', { number: here + 1 })} onClick={() => fill ? setSlot(here, null) : setSelected(here)}>
+      return <button key={i} type="button" disabled={busy} className={`mission-slot${fill ? ` mission-tile mission-tile--${fill.type}` : ''}${selected === here && !fill ? ' mission-slot--next' : ''}${playing.frame?.activeBlockId === `slot-${here}` ? ' mission-active' : ''}`} aria-label={fill ? m('slotFilled', { number: here + 1, block: blockName(fill) }) : m('slotEmpty', { number: here + 1 })} onClick={() => fill ? setSlot(here, null) : setSelected(here)}>
         <span className="mission-slot-number" aria-hidden="true">{here + 1}</span>{fill ? <BlockFace block={fill} /> : <span aria-hidden="true">?</span>}
       </button>
     })
@@ -135,18 +169,19 @@ export function FactoryMissionPage({ index, onBack, onNext, onCleared }: { index
       {b.type === 'if' && <><span className="mission-frame-head">{m('else')}</span><div className="mission-lane">{freeTree(b.else ?? [], { kind: ('else' as const), id: b.id })}</div></>}
     </div>
     : <div key={b.id} className={`mission-tile mission-tile--${b.type}${playing.frame?.activeBlockId === b.id ? ' mission-active' : ''}`}><BlockFace block={b} /><button type="button" className="mission-remove" disabled={busy} aria-label={m('remove', { block: blockName(b) })} onClick={() => removeBlock(b.id)}>✕</button></div>)}{addHere(here)}</>
-  const status = success ? m('success') : done ? m('different') : playing.frame?.error ? factoryObservation(playing.frame, playing.previous) : !playing.frame ? (mission.mode === 'slots' ? m(missing ? 'readySlots' : 'readyRun') : m('readyFree')) : factoryObservation(playing.frame, playing.previous)
+  const status = success ? m('success') : done ? m(wrong.length ? 'differentAt' : 'different', { piles: wrong.map(p => m(`pile.${p}`)).join(', ') }) : playing.frame?.error ? factoryObservation(playing.frame, playing.previous) : !playing.frame ? (mission.mode === 'slots' ? m(missing ? 'readySlots' : 'readyRun') : m('readyFree')) : factoryObservation(playing.frame, playing.previous)
   return <section className="mission-page factory-page"><ConceptDefs />
     <header className="mission-header"><h1 data-page-title tabIndex={-1}>{t('factory.missionTitle', { number: index + 1, title: t(`factory.missionList.${mission.id}.title`) })}</h1><button className="ui-button ui-button--secondary ui-button--compact" type="button" onClick={onBack}>{t('factory.missionsBack')}</button></header>
     <p className="mission-goal"><span aria-hidden="true">☆ </span>{t(`factory.missionList.${mission.id}.goal`)}</p>
     <div className="mission-layout">
       <div className="mission-side">
-        <Scene state={state} goal={mission.goal} />
+        <Scene state={state} goal={mission.goal} at={clawAt} acting={!!playing.frame && place !== null && !done} wrong={wrong} />
         <div className="mission-run">
           <button className="mission-go" type="button" disabled={busy || (mission.mode === 'slots' && missing > 0) || !editing.input.program.main.length} onClick={() => { playback.reset(); playback.play() }}>{m('go')}</button>
           <button className="ui-button ui-button--secondary" type="button" disabled={busy || (mission.mode === 'slots' && missing > 0)} onClick={playback.step}>{m('step')}</button>
           <button className="ui-button ui-button--secondary" type="button" disabled={!playing.frame} onClick={playback.reset}>{m('reset')}</button>
         </div>
+        {playing.frame && !done && active && <p className="mission-now" aria-live="polite"><span>{m('nowRunning')}</span><span className={`mission-now-block mission-tile--${active.type}`}><BlockFace block={active} /></span></p>}
         <div role="status" className={`mission-status${success ? ' mission-status--success' : done ? ' mission-status--different' : ''}`}><p>{status}</p>
           {success && (onNext ? <button className="ui-button ui-button--primary" type="button" onClick={onNext}>{t('factory.missionNext')}</button> : <button className="ui-button ui-button--primary" type="button" onClick={onBack}>{t('factory.missionAllDone')}</button>)}
         </div>

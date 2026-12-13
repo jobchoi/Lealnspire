@@ -8,20 +8,30 @@
 .mission-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
 @media (min-width: 700px) { .mission-layout { grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:start; } .mission-side { position:sticky; top:8px; } }
 .mission-scene { border:3px solid #24384b; border-radius:14px; background:#fff; padding:8px 10px; }
-.mission-belt { display:flex; align-items:center; gap:6px; min-height:52px; border-bottom:4px double #24384b; padding:2px 4px; }
-.mission-belt-label { margin-left:auto; font-weight:700; }
-.mission-belt-arrow { font-size:1.2rem; }
-.mission-piles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
-.mission-pile { text-align:center; }
-.mission-pile strong { display:flex; align-items:center; justify-content:center; gap:4px; font-size:.95rem; }
-.mission-pile .factory-pile-icon { width:20px; height:20px; }
+.mission-story { margin:0 0 6px; padding:0; list-style:none; display:grid; gap:2px; font-size:.95rem; font-weight:700; }
+.mission-story li { display:flex; gap:6px; align-items:baseline; }
+.mission-rail { position:relative; height:74px; border-top:4px solid #8a99a8; margin:4px 0 2px; }
+.mission-claw { position:absolute; top:0; left:calc(var(--at, 0) * 25%); width:25%; display:flex; flex-direction:column; align-items:center; font-weight:700; transition:left .45s ease-in-out; color:#24384b; }
+.mission-claw svg { width:46px; height:24px; }
+.mission-claw-empty { font-size:.8rem; color:#6b7785; }
+.mission-stations { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.mission-station { text-align:center; border-radius:8px; transition:background-color .2s; }
+.mission-station strong { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 3px; font-size:.9rem; white-space:nowrap; }
+.mission-station .factory-pile-icon { width:20px; height:20px; }
+.mission-station--acting { background:#fff1c2; }
+.mission-station--wrong .mission-bin { border-color:#c53030; box-shadow:0 0 0 3px #fed7d7; }
+.mission-bin.mission-inbox { flex-direction:column; justify-content:flex-start; background:#f6f2e8; }
+.mission-inbox-item { display:flex; flex-direction:column; align-items:center; }
+.mission-inbox-item small { font-size:.7rem; font-weight:800; color:#2b6cb0; }
+.mission-now { display:flex; align-items:center; gap:10px; margin:10px 0 0; font-weight:800; }
+.mission-now-block { display:inline-flex; border:4px solid; border-radius:14px; padding:4px 10px; background:#fff; }
+.mission-now-block .mission-face { flex-direction:row; gap:6px; }
+.mission-now-block .mission-icon { font-size:1.2rem; }
 .mission-bin { display:flex; flex-direction:column-reverse; align-items:center; gap:3px; min-height:150px; border:3px solid #24384b; border-top:0; padding:4px; background:#eff6fa; }
 .mission-box { display:inline-flex; width:38px; height:38px; border:2px solid #24384b; border-radius:7px; background:#fff7de; color:#345776; padding:4px; flex:0 0 38px; }
 .mission-box svg { width:100%; height:100%; }
 .mission-box--ghost { border:3px dashed #2f855a; background:#e6f5ec99; color:#2f855a; opacity:.85; }
 .mission-box--ok { border:3px solid #2f855a; box-shadow:0 0 0 2px #c6f0d3; }
-.mission-claw { display:flex; align-items:center; gap:8px; margin-top:6px; font-weight:700; }
-.mission-claw svg { width:46px; height:24px; }
 .mission-legend { display:flex; align-items:center; gap:6px; margin:6px 0 0; font-size:.85rem; }
 .mission-legend .mission-box { width:24px; height:24px; flex-basis:24px; padding:2px; }
 .mission-run { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
@@ -46,6 +56,8 @@
 .mission-slot, .mission-tile { position:relative; width:104px; height:104px; border-radius:18px; display:inline-flex; align-items:center; justify-content:center; background:#fff; border:5px solid; padding:4px; }
 .mission-slot { border:3px dashed #8a99a8; color:#8a99a8; font-size:1.8rem; background:#fff; cursor:pointer; }
 .mission-slot.mission-tile { border-style:solid; border-width:5px; font-size:1rem; }
+.mission-slot.mission-tile--takeBelt, .mission-slot.mission-tile--takePile { border-color:#2b6cb0; color:#2b6cb0; }
+.mission-slot.mission-tile--putPile { border-color:#2f855a; color:#2f855a; }
 .mission-slot--next { border-color:#e0a800; background:#fff3c4; color:#b07d00; animation:mission-pulse 1.3s ease-in-out infinite; }
 .mission-slot-number { position:absolute; top:2px; left:8px; font-size:.8rem; font-weight:800; color:#5b6b7a; }
 .mission-add { width:64px; height:104px; }
@@ -59,9 +71,11 @@
 .mission-stepper { display:flex; gap:4px; }
 .mission-stepper button { width:44px; height:44px; min-width:44px; min-height:44px; border-radius:10px; border:2px solid currentColor; background:#fff; color:inherit; font-size:1.3rem; font-weight:800; padding:0; }
 .mission-lane { display:flex; flex-wrap:wrap; gap:10px; align-items:center; flex:1 1 100%; min-height:104px; background:#ffffffb0; border-radius:14px; padding:6px; }
+.mission-active { animation:mission-run .8s ease-in-out infinite alternate; }
+@keyframes mission-run { from { box-shadow:0 0 0 0 #f6ad5580; } to { box-shadow:0 0 0 8px #f6ad5540; } }
 .mission-active { outline:5px solid #f6ad55; outline-offset:2px; }
 @keyframes mission-pulse { 0%,100% { box-shadow:0 0 0 0 #e0a80066; } 50% { box-shadow:0 0 0 10px #e0a80000; } }
-@media (prefers-reduced-motion: reduce) { .mission-slot--next { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .mission-slot--next, .mission-active { animation:none; } .mission-claw { transition:none; } }
 @media (max-width: 700px) {
   .mission-block, .mission-slot, .mission-tile { width:84px; height:84px; }
   .mission-add { width:52px; height:84px; }
@@ -70,3 +84,6 @@
   .mission-icon { font-size:1.3rem; }
   .mission-name { font-size:.75rem; }
 }
+
+/* 실행 중에도 프로그램은 또렷하게(지금 블록 강조가 보이도록); 블록 상자만 흐리게 */
+.mission-program button:disabled { opacity:1; cursor:default; }

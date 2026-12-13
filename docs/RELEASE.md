@@ -51,7 +51,8 @@
 | `v1.32.0` | feature/T101-factory-missions | 공장 미션 5개(T101) — 시험 주소 먼저, 공개는 사용자 승인 |
 | `v1.33.0` | feature/ALG1-euler-maze | 알고리즘 퍼즐(ALG1) + T101 통합 — 시험 주소 |
 | `v1.33.1` | feature/T101b-mission-hints | 미션 ①②③ 안내(T101b) — 시험 주소 |
-| `v1.34.0` | feature/T101c-mission-redesign | 공장 미션 화면 새 구조(T101c, A+B) — 시험 주소, 공개는 사용자 승인 |
+| `v1.34.0` | feature/T101c-mission-redesign | 공장 미션 화면 새 구조(T101c, A+B) — 파이 빌드만(시험 주소 미전환) |
+| `v1.35.0` | feature/T101c-mission-redesign | 공장 이야기·집게 이동·한 단계씩·다른 더미 표시(T101d) — 시험 주소, 공개는 사용자 승인 |
 
 변경 내용은 [CHANGELOG.md](../CHANGELOG.md). 태그는 주석 태그(`git tag -a`)로 만들고 메시지에 요약을 적습니다.
 

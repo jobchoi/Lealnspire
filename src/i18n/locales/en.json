@@ -1148,7 +1148,7 @@
       "fewer": "One fewer repeat",
       "more": "One more repeat",
       "remove": "Remove {block}",
-      "success": "Success! It matches the goal.",
+      "success": "Done! Every box sits on its dashed spot.",
       "different": "It ended, but it does not match the goal. Compare with the dashed boxes.",
       "readySlots": "Fill the empty (yellow) slot. Press a block above to put it there.",
       "readyRun": "All filled. Press Go!",
@@ -1160,7 +1160,16 @@
       "programSlots": "Program — fill the slots",
       "programFree": "Program — runs from top to bottom",
       "program": "Program",
-      "addBlock": "Add {block}"
+      "addBlock": "Add {block}",
+      "story": {
+        "belt": "Boxes arrive one by one on the belt.",
+        "claw": "The claw holds only one box at a time.",
+        "piles": "Leaf, moon and sun are three places to stack boxes. Match the dashed spots to win!"
+      },
+      "clawEmpty": "empty claw",
+      "next": "next",
+      "nowRunning": "Running now",
+      "differentAt": "Finished, but {piles} differs from the dashed spots. Look at the red border and change a block."
     }
   },
   "drag": {
