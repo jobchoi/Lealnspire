@@ -1,5 +1,14 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-13 — ALG1 한붓그리기·벽 따라가기 미로 v1.32.0 (선택 사용자, 구현·검증 Claude, 클라우드 세션)
+
+- 사용자 선택(결정 카드): "한붓그리기 + 미로 탈출". 브랜치 `feature/ALG1-euler-maze`(공개 v1.31.0의 `feature/T100-home-world-start` 위, 기획 커밋 체리픽)
+- 모델: `src/model/euler.ts`(차수·홀수 점·연결·그리기·되돌리기·상태, 퍼즐 6개), 미로 `mazeStages`(m-1~3)·`playableStages`(코스 뒤 선택 퍼즐)·`logicStageId`·`stageUnit`(미로는 이력 단원 0). 잠금은 u6-4 완료 뒤 차례로(`isUnlocked`)
+- 컨트롤러·화면: `EulerController`, `AlgorithmsPage`(모음), `EulerPage`(점 누르기·손가락 쓸기·키보드 Enter), 홈 '알고리즘 퍼즐' 버튼. 미로는 기존 PlayPage(논리 편집기 켬), 목록 버튼·마지막 미로 다음은 모음 화면으로
+- 미로 설계: 시뮬레이션으로 후보 10개 중 정답 통과·우회 실패 맵 7개 선택. m-1 첫 안은 'if 오른쪽'이 빠진 코드였으나 실패까지 300프레임 넘게 제자리를 돌아(빠르게도 45초) 'while 앞 막힘'이 빠진 코드로 바꿈(19·23프레임에 부딪힘)
+- 테스트: 단위 `euler.test.ts`·`maze.test.ts`·`EulerController.test.ts`, 기존 T100 전체 개방 테스트의 범위 끝을 `playableStages.length`로(미로가 코스 뒤에 붙어서). `npm run verify` 614 통과. E2E `e2e/algorithms.e2e.ts` 데스크톱·휴대폰 7개 통과(Playwright 1.64, 이 컨테이너의 chromium 1243 사용). 스크린샷 직접 확인: 목록(잠긴 미로 안내), 집 막힘, 봉투 정답, 미로 1 화면 — 탭 강조 파란 원이 점 옆에 어긋나 보여 `-webkit-tap-highlight-color: transparent`
+- 남은 것: 시험 주소 배포·아이패드 확인, 미로 화면의 뒤로 버튼 글자가 '스테이지 목록'(누르면 알고리즘 퍼즐로 감), 한붓그리기 푼 표시 저장 없음(잠정)
+
 ## 2026-12-13 — ALG1 알고리즘 퍼즐 보강 기획 (요청 사용자, 기획 Claude)
 
 - 사용자 요청으로 그래프·정렬·최단 경로·백트래킹·재귀 등 빈 영역을 메우는 퍼즐 후보 7개를 비교한 기획서 작성: `docs/design/ALG1-algorithm-puzzles-plan.md`

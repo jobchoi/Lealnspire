@@ -1,6 +1,7 @@
 import { earnedChallenges } from './challenges'
 import type { Progress } from './ProgressRepository'
 import type { Stage } from './types'
+import { stageUnit } from './stages'
 import { emptyHistory, historyResults, isRecord, validDate, validHistoryEvent, factoryBlockTypes, factoryErrors } from './history'
 import type { ActivityKind, HistoryDocument, HistoryEvent, HistoryResult, PuzzleHistorySummary } from './history'
 
@@ -103,14 +104,14 @@ export function summarizeHistory(history: HistoryDocument, progress: Progress, s
   chunks.sort((a, b) => a.sequence - b.sequence).forEach(c => add(c.summary))
   for (const stage of stages) {
     const kind = stage.id.startsWith('b') ? 'bonus' : 'puzzle'
-    const unit = kind === 'bonus' ? 1 : Number(/^u(\d+)-/.exec(stage.id)?.[1] ?? 1)
+    const unit = kind === 'bonus' ? 1 : stageUnit(stage.id)
     puzzles[summaryKey(kind, stage.id)] ??= emptySummary(kind, stage.id, unit)
   }
   for (const s of Object.values(puzzles)) { s.completed = s.activityKind === 'puzzle' || s.activityKind === 'bonus' ? progress.stages[s.activityId]?.completed === true : undefined; s.needsAttention = s.recentResults.length === 3 && s.recentResults.every(r => r !== 'success') }
   const units: Record<number, { completed: number; total: number }> = {}
   for (const stage of stages) {
     if (stage.id.startsWith('b')) continue
-    const unit = Number(/^u(\d+)-/.exec(stage.id)?.[1] ?? 1)
+    const unit = stageUnit(stage.id)
     units[unit] ??= { completed: 0, total: 0 }; units[unit].total++
     if (progress.stages[stage.id]?.completed) units[unit].completed++
   }

@@ -8,7 +8,7 @@ import { compactHistory, historyLimits, parseHistory } from './historySummary'
 import { programDocument } from './types'
 import type { Program, ProgramDocument, ProgramInput, FunctionDef, Stage } from './types'
 import { normalizeLogicProgram, validDocument } from './program'
-import { allStages as stages, stages as unit1Stages } from './stages'
+import { playableStages as stages, stages as unit1Stages, logicStageId, stageUnit, mazeStageId } from './stages'
 
 export type StageProgress = { completed: boolean; bestStars: number; legacyEvaluationVersion?: 1; completionEvaluationVersion?: 2; challenges?: Record<string, ChallengeState>; lastProgram: Program; functions?: FunctionDef[] }
 // unlockAll은 저장되는 진행 기록이 아니라 설정(테스트용 전체 개방)을 읽을 때 붙는 값이다.
@@ -76,7 +76,7 @@ function stagePolicy(id: string) {
 }
 export function validStageDocument(value: unknown, id: string): value is ProgramDocument {
   const { palette, allowVariableCount } = stagePolicy(id)
-  return validDocument(value, palette, allowVariableCount, id.startsWith('u6-'), stages.find(stage => stage.id === id)?.params === true, stages.find(stage => stage.id === id)?.returns === true, stages.find(stage => stage.id === id)?.events === true, !!stages.find(stage => stage.id === id)?.lists, !!stages.find(stage => stage.id === id)?.search)
+  return validDocument(value, palette, allowVariableCount, logicStageId(id), stages.find(stage => stage.id === id)?.params === true, stages.find(stage => stage.id === id)?.returns === true, stages.find(stage => stage.id === id)?.events === true, !!stages.find(stage => stage.id === id)?.lists, !!stages.find(stage => stage.id === id)?.search)
 }
 
 const knownStageIds = new Set(stages.map(stage => stage.id))
@@ -102,7 +102,7 @@ function normalizeStages(entries: Record<string, unknown>, withFunctions = false
       bestStars: Number.isInteger(entry.bestStars) && (entry.bestStars as number) >= 0 && (entry.bestStars as number) <= 3
         ? entry.bestStars as number : 0,
       ...(withFunctions && Array.isArray(entry.functions) && entry.functions.length ? { functions: entry.functions as FunctionDef[] } : {}),
-      lastProgram: validStageDocument({ main: entry.lastProgram, functions: withFunctions ? entry.functions ?? [] : [] }, id) ? (id.startsWith('u6-') ? normalizeLogicProgram(entry.lastProgram as Program) : entry.lastProgram as Program) : [],
+      lastProgram: validStageDocument({ main: entry.lastProgram, functions: withFunctions ? entry.functions ?? [] : [] }, id) ? (logicStageId(id) ? normalizeLogicProgram(entry.lastProgram as Program) : entry.lastProgram as Program) : [],
     }]]
   }))
 }
@@ -148,6 +148,9 @@ function unknownVersion(value: unknown): boolean {
 export function isUnlocked(progress: Progress, stageIndex: number): boolean {
   if (!Number.isInteger(stageIndex) || stageIndex < 0 || stageIndex >= stages.length) return false
   if (progress.unlockAll) return true
+  // ALG1: 미로는 6단원(옆 센서·not)을 마친 뒤 차례로 열린다.
+  if (mazeStageId(stages[stageIndex].id)) return progress.stages['u6-4']?.completed === true
+    && (!mazeStageId(stages[stageIndex - 1].id) || progress.stages[stages[stageIndex - 1].id]?.completed === true)
   if (stages[stageIndex].variants) return unit1Stages.every(stage => progress.stages[stage.id]?.completed === true)
     && (stages[stageIndex - 1]?.variants ? progress.stages[stages[stageIndex - 1].id]?.completed === true : true)
   return stageIndex === 0 || progress.stages[stages[stageIndex - 1].id]?.completed === true
@@ -453,7 +456,7 @@ export class ProgressRepository {
   setReview = (id: string, selected: boolean) => {
     const visitId = this.historyId()
     const context = { visitId, activityKind: id.startsWith('b') ? 'bonus' as const : 'puzzle' as const, activityId: id,
-      unit: Number(/^u(\d+)-/.exec(id)?.[1] ?? 1), recordedAt: this.historyNow(), elapsedMs: 0,
+      unit: stageUnit(id), recordedAt: this.historyNow(), elapsedMs: 0,
       appVersion: '1.20.0', contentVersion: '1', evaluationVersion: '1' }
     this.appendHistory({ ...context, type: 'reviewChanged', data: { selected } }, true)
     this.appendHistory({ ...context, type: 'visitEnded', data: { reason: 'leave' } })

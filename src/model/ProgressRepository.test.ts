@@ -2,7 +2,7 @@ import { validDocument } from './program'
 import { EditorController } from '../controller/EditorController'
 import { describe, expect, it } from 'vitest'
 import { projectsKey, projectLimits, factoryProjectName, createProgressStore, isUnlocked, parseProgress, progressKey, progressV2Key, progressV4Key, progressV3Key, legacyHistoryKey, historyV2Key, historyKey, migrateV1toV2, settingsKey } from './ProgressRepository'
-import { allStages, stages } from './stages'
+import { allStages, playableStages, stages } from './stages'
 import type { Program } from './types'
 
 const program: Program = [{ id: 'r', type: 'repeat', count: 2, body: [{ id: 'f', type: 'forward' }] }]
@@ -631,7 +631,9 @@ describe('T100 테스트용 전체 개방', () => {
     const reopened = createProgressStore(storage)
     expect(reopened.getUnlockAll()).toBe(true)
     expect(allStages.every((_, index) => isUnlocked(reopened.getProgress(), index))).toBe(true)
-    expect(isUnlocked(reopened.getProgress(), allStages.length)).toBe(false)
+    // ALG1: 선택 퍼즐(미로)도 함께 열리고, 그 뒤 번호는 범위 밖이다.
+    expect(playableStages.every((_, index) => isUnlocked(reopened.getProgress(), index))).toBe(true)
+    expect(isUnlocked(reopened.getProgress(), playableStages.length)).toBe(false)
     expect(reopened.getProgressDocument().stages).toEqual({})
     expect(JSON.parse(storage.getItem(settingsKey)!).unlockAll).toBe(true)
     reopened.saveUnlockAll(false)

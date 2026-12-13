@@ -1,0 +1,32 @@
+/* ALG1 알고리즘 퍼즐 모음·한붓그리기 */
+.algorithms-page, .euler-page { width: 100%; max-width: 1040px; margin: auto; color: #302d28; }
+.algorithms-page h2 { margin-top: 1.5rem; font-size: 1.4rem; }
+.algorithms-cards { list-style: none; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.algorithms-card { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .8rem; border: 2px solid #69604f; border-radius: 12px; background: #fff9e8; color: #302d28; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.algorithms-card:disabled { background: #eeece7; color: #625f58; border-color: #8b857b; cursor: not-allowed; }
+.algorithms-card.world-space { background: #e0e8fc; } .algorithms-card.world-sea { background: #d5f3f4; }
+.algorithms-lock { padding: .5rem .8rem; border: 2px dashed #8b857b; border-radius: 8px; }
+.euler-thumb { width: 72px; height: 72px; }
+.euler-thumb line { stroke: #69604f; stroke-width: .18; stroke-linecap: round; }
+.euler-thumb circle { fill: #302d28; }
+.euler-goal { font-size: 1.15rem; }
+.euler-board { display: flex; justify-content: center; }
+.euler-board svg { -webkit-tap-highlight-color: transparent; width: min(92vw, 440px, 58vh); height: auto; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; background: #fffdf5; border: 2px solid #69604f; border-radius: 16px; }
+.euler-edge { stroke: #b8b0a0; stroke-width: .1; stroke-dasharray: .18 .14; stroke-linecap: round; }
+.euler-edge--drawn { stroke: #b42323; stroke-width: .2; stroke-dasharray: none; }
+.euler-point { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.euler-hit { fill: transparent; }
+.euler-dot { fill: #302d28; }
+.euler-point--next .euler-hit { fill: #f6d55c66; stroke: #c99a00; stroke-width: .05; animation: euler-glow 1.2s ease-in-out infinite alternate; }
+.euler-point--start .euler-dot { fill: #2f6b3a; }
+.euler-point--here .euler-dot { fill: #b42323; stroke: #b42323; stroke-width: .12; }
+.euler-point:focus-visible .euler-hit { stroke: #1f4fbf; stroke-width: .08; }
+.euler-degree { font-size: .42px; font-weight: 800; fill: #3b5d8a; }
+.euler-degree--odd { fill: #b42323; }
+.euler-status { min-height: 2.6em; font-size: 1.1rem; font-weight: 700; }
+.euler-learned { padding: .7rem 1rem; border-left: 6px solid #2f6b3a; background: #eaf4dc; border-radius: 8px; }
+.euler-controls { flex-wrap: wrap; gap: 8px; }
+.euler-controls .ui-button, .algorithms-page .ui-button, .euler-page .ui-button { min-height: 48px; }
+@keyframes euler-glow { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .euler-point--next .euler-hit { animation: none; } }
+@media (max-width: 600px) { .algorithms-page, .euler-page { padding: 12px; } .euler-goal { font-size: 1rem; } }

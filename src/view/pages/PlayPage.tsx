@@ -9,7 +9,7 @@ import { ConceptDefs, Symbol } from '../theme/Symbols'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { FunctionProgram } from '../../model/program'
 import type { HintTarget, Stage } from '../../model/types'
-import { bonusStages } from '../../model/stages'
+import { bonusStages, logicStageId } from '../../model/stages'
 import { Editor } from '../components/Editor'
 import { stageLabel, t } from '../../i18n/I18n'
 import { Board } from '../components/Board'
@@ -72,7 +72,7 @@ export function PlayPage({ stage, progressStore, onList, onNext, onNextUnit, las
   const focused = (kind: HintTarget['kind']) => targets.some(target => target.kind === kind) ? kind : undefined
   const mapTarget = targets.find(target => target.kind === 'map')
   const displayStage = controller.displayStage
-  const logicEnabled = stage.id.startsWith('u6-')
+  const logicEnabled = logicStageId(stage.id)
   const search = stage.search
   const searchFrame = controller.frame?.search
   const symbolText = (text: string) => text.split('🎯').map((part, index) => <Fragment key={index}>{index > 0 && <span className="search-target-inline" role="img" aria-label={t('search.target', { value: search?.target ?? 7 })}><Symbol name="target" /></span>}{part}</Fragment>)

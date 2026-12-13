@@ -33,6 +33,7 @@ export const t = i18n.t
 export function stageLabel(stage: { id: string; title: string }, card = false): string {
   const unit = /^u(\d+)-(\d+)$/.exec(stage.id)
   const prefix = unit ? (card ? `${unit[2]}. ` : t('unitStageLabel', { unit: unit[1], number: unit[2] }))
-    : /^\d+$/.test(stage.id) ? `${t('stage')} ${stage.id}: ` : ''
+    : /^\d+$/.test(stage.id) ? `${t('stage')} ${stage.id}: `
+    : /^m-(\d+)$/.test(stage.id) ? (card ? `${stage.id.slice(2)}. ` : t('maze.stageLabel', { number: stage.id.slice(2) })) : ''
   return prefix + t(stage.title)
 }

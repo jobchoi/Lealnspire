@@ -246,5 +246,32 @@ export const unit12Stages: Stage[] = [
   },
 ]
 
+// ALG1 [제안·잠정]: 벽 따라가기(오른손 법칙). 6단원 옆 센서·not 뒤에 열린다.
+// m-1은 while(앞이 막힌 동안 왼쪽)이 빠진 코드로 시작해 첫 모퉁이에서 부딪힌다.
+// 정답은 repeat 10 [repeat 10 [if not 오른쪽 막힘 [오른쪽], while 앞 막힘 [왼쪽], 앞으로]]이며 왼손 규칙도 통과한다.
+const mazeRule = (): Block[] => [{ id: 'outer', type: 'repeat', count: 10, body: [{ id: 'inner', type: 'repeat', count: 10, body: [
+  { id: 'if', type: 'if', condition: { kind: 'not', operand: { kind: 'atom', atom: 'blockedRight' } }, body: [{ id: 'right', type: 'turnRight' }] },
+  { id: 'while', type: 'while', condition: { kind: 'atom', atom: 'blockedAhead' }, body: [{ id: 'left', type: 'turnLeft' }] },
+  { id: 'forward', type: 'forward' },
+] }] }]
+const mazePuzzle = (number: number, world: Stage['world'], variants: string[][], area: HintHighlight, initialProgram?: Program): Stage => ({
+  id: `m-${number}`, world, title: `m${number}Title`, goal: `m${number}Goal`,
+  hints: { keys: [`m${number}Hint1`, `m${number}Hint2`], focus: [{ primary: { kind: 'map', area } }, { primary: { kind: 'workspace' } }] },
+  grid: variants[0], variants, startDir: 'E', maxBlocks: 7, starBlocks: 7,
+  palette: ['forward', 'turnLeft', 'turnRight', 'repeat', 'if', 'while'], solution: mazeRule(), ...(initialProgram ? { initialProgram } : {}),
+})
+export const mazeStages: Stage[] = [
+  mazePuzzle(1, 'sketchbook', [['S...#', '###.#', '#...#', '#.###', '#...G'], ['S....#', '####.#', '#....#', '#.####', '#....G']], 'walls',
+    mazeRule().map(outer => outer.type === 'repeat' ? { ...outer, body: outer.body.map(inner => inner.type === 'repeat' ? { ...inner, body: inner.body.filter(block => block.type !== 'while') } : inner) } : outer)),
+  mazePuzzle(2, 'space', [['S.#...', '#.#.#.', '#...#G', '###.##', '.....#', '.#.###'], ['S...#..', '#.#...#', '#.###.#', '#...#.#', '###.#..', '#...##.', '#.#...G']], 'path'),
+  mazePuzzle(3, 'sea', [['S..#...', '#.##.#.', '#....#.', '####.#.', '#....#.', '#.####.', '#......', '######G'], ['S.#....', '#.#.##.', '#...#..', '##.##.#', '#..#..#', '#.##.##', '#.....G'], ['S.#...#', '#.#.#.#', '#...#..', '####.#.', '#....#.', '#.##.#.', '#..#...', '##...#G']], 'goal'),
+]
+
 export const allStages = [...stages, ...bonusStages, ...unit2Stages, ...unit3Stages, ...unit4Stages, ...unit5Stages, ...unit6Stages, ...unit7Stages, ...unit8Stages, ...unit9Stages, ...unit10Stages, ...unit11Stages, ...unit12Stages]
-export const isLastStage = (index: number) => [stages, bonusStages, unit2Stages, unit3Stages, unit4Stages, unit5Stages, unit6Stages, unit7Stages, unit8Stages, unit9Stages, unit10Stages, unit11Stages, unit12Stages].some((_, group, groups) => index === groups.slice(0, group + 1).reduce((total, entries) => total + entries.length, 0) - 1)
+// ALG1: 코스(allStages) 뒤에 붙는 선택 퍼즐까지 포함한 전체. 진행 기록·잠금·스테이지 열기는 이 순서의 번호를 쓴다.
+export const playableStages = [...allStages, ...mazeStages]
+export const isLastStage = (index: number) => [stages, bonusStages, unit2Stages, unit3Stages, unit4Stages, unit5Stages, unit6Stages, unit7Stages, unit8Stages, unit9Stages, unit10Stages, unit11Stages, unit12Stages, mazeStages].some((_, group, groups) => index === groups.slice(0, group + 1).reduce((total, entries) => total + entries.length, 0) - 1)
+// ALG1: 미로(m-)는 6단원처럼 논리 조건을 쓰고, 단원 번호가 없어 학습 이력에는 0으로 남는다.
+export const logicStageId = (id: string) => id.startsWith('u6-') || id.startsWith('m-')
+export const stageUnit = (id: string) => id.startsWith('m-') ? 0 : Number(/^u(\d+)-/.exec(id)?.[1] ?? 1)
+export const mazeStageId = (id: string) => id.startsWith('m-')

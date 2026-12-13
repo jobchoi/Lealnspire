@@ -1081,5 +1081,79 @@
     "before": "the spot before Block {order}",
     "after": "the spot after Block {order}",
     "inside": "the spot inside Block {order}"
-  }
+  },
+  "algorithmsEntry": "Algorithm puzzles",
+  "algorithms": {
+    "title": "Algorithm puzzles",
+    "intro": "Puzzles where you find the method (the algorithm) yourself. Try it by hand first, then find the rule that makes it work."
+  },
+  "euler": {
+    "title": "One-stroke drawing",
+    "intro": "Draw every line without lifting your pencil and without going over the same line twice. You may pass a dot many times.",
+    "point": "Dot {number}",
+    "degree": "({count} lines)",
+    "here": "you are here",
+    "canGo": "can go",
+    "board": "One-stroke picture, {count} lines left",
+    "pickStart": "Tap a dot to start.",
+    "remaining": "{count} lines left. Tap a connected dot or slide your finger.",
+    "notNext": "No line is left to that dot. Try a glowing dot.",
+    "stuck": "Stuck! {count} lines are not drawn yet.",
+    "stuckHint": "Turn on 'Count lines' and start from a dot with an odd number of lines.",
+    "done": "All drawn! You went over every line once.",
+    "impossibleRight": "Right! This picture can't be drawn in one stroke.",
+    "impossibleWrong": "There is still a way. Try starting from another dot?",
+    "retry": "Start over",
+    "showDegrees": "Count lines",
+    "impossible": "Can't be done",
+    "next": "Next picture",
+    "e-1": {
+      "name": "Square",
+      "goal": "Draw the square in one stroke.",
+      "learned": "When every dot has 2 lines, you can start anywhere and you finish where you started."
+    },
+    "e-2": {
+      "name": "Butterfly",
+      "goal": "It's fine to pass the middle dot twice.",
+      "learned": "The middle dot has 4 lines: go in and out twice. A dot with an even number of lines lets you leave as often as you arrive."
+    },
+    "e-3": {
+      "name": "House with a roof",
+      "goal": "Starting just anywhere may get you stuck. Where should you start?",
+      "learned": "The two bottom dots have 3 lines (odd). With 2 odd dots, start at one and finish at the other."
+    },
+    "e-4": {
+      "name": "Envelope",
+      "goal": "Can it be done? If you think not, press 'Can't be done'.",
+      "learned": "All four dots have 3 lines (odd). With 4 or more odd dots, one stroke is impossible."
+    },
+    "e-5": {
+      "name": "Count the dots",
+      "goal": "Each dot shows its number of lines. Find the odd ones and start there.",
+      "learned": "Just counting lines tells you where to start before you draw. Finding a rule like this is an algorithm."
+    },
+    "e-6": {
+      "name": "Star",
+      "goal": "A big star with 10 lines. Count the lines, then start.",
+      "learned": "All five dots have 4 lines (even), so you can start anywhere. The mathematician Euler found this rule."
+    }
+  },
+  "maze": {
+    "title": "Maze escape: follow the wall",
+    "intro": "If you keep your right hand on the wall, can you get out of a maze? Use the same code for several mazes.",
+    "lock": "Opens after Unit 6 (logic).",
+    "stageLabel": "Maze {number}: "
+  },
+  "m1Title": "Right Hand on the Wall",
+  "m1Goal": "Add one thing to the code so the robot escapes both mazes.",
+  "m1Hint1": "If the right is open, turn right so your right hand stays on the wall. But what should you do when the way ahead is blocked?",
+  "m1Hint2": "Just before the forward block, add 'while blocked ahead, turn left'.",
+  "m2Title": "Dead Ends Are OK",
+  "m2Goal": "Escape two mazes with dead ends using the same code.",
+  "m2Hint1": "At a dead end, ahead and right are both blocked. How many turns get you out?",
+  "m2Hint2": "Right if the right is open, turn left while blocked ahead, then move forward. Repeat that many times.",
+  "m3Title": "Three Mazes, One Rule",
+  "m3Goal": "Escape three mazes of different sizes with the same code.",
+  "m3Hint1": "The rule (algorithm) doesn't need to know the maze. It checks in the same order in any maze.",
+  "m3Hint2": "If the goal sits in the middle of an island away from the outer walls, this method just goes around and around. Then you need a way to remember where you've been."
 }

@@ -8,6 +8,8 @@
 
 **다음 정리 작업**: `bugfix/ipad-touch` → `feature/T99-turn-preview` → `feature/T100-home-world-start`를 develop·master에 병합(사용자 확인 후). T100의 '마스터=관리자 화면 스위치'는 잠정 — 서버 계정(T84-8) 생기면 계정 권한으로 옮김
 
+**ALG1 알고리즘 퍼즐 v1.32.0**(2026-12-13, `feature/ALG1-euler-maze` = T100 v1.31.1 위): 한붓그리기 6개(손) + 벽 따라가기 미로 3개(블록, u6-4 뒤). verify 614·새 E2E 7개 통과. 시험 주소(:8443) 배포 → 사용자 아이패드 확인 → 공개 전 현재 공개 태그(v1.31.0) 확인 후 공개. 다음 묶음 후보는 TASKS ALG1
+
 ## 시작하는 법
 
 - 먼저 [PROJECT_MAP.md](PROJECT_MAP.md) → 이 파일 → [TASKS.md](TASKS.md)

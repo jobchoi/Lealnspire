@@ -51,6 +51,10 @@ E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 �
 | `model/editor.ts` | 재귀 ID 경로 찾기, 새 블록 ID와 기본 반복 생성 |
 | `model/engine.test.ts` | 맵 오류·회전·충돌·중첩 반복·성공·명령/반복 안전 상한 |
 | `model/grid.ts` | GridModel: 맵 검증·파싱과 좌표 키 |
+| `model/euler.ts`, `euler.test.ts` | ALG1 한붓그리기 규칙(차수·홀수 점·그리기·되돌리기)과 퍼즐 6개 |
+| `model/maze.test.ts` | ALG1 벽 따라가기 미로(m-1~3, `stages/index.ts`의 `mazeStages`·`playableStages`) 정답·우회 실패·잠금 |
+| `controller/EulerController.ts` | ALG1 한붓그리기 화면 상태(누르기·막힘·불가능 판단·푼 표시, 방문 동안만) |
+| `view/pages/AlgorithmsPage.tsx`, `EulerPage.tsx`, `AlgorithmsPage.css` | ALG1 알고리즘 퍼즐 모음 화면과 한붓그리기 화면(점 누르기·손가락 쓸기) |
 | `model/preview.ts` | T99 블록 하나 미리보기 계산(회전·앞으로·부딪힘) |
 | `model/interpreter.ts` | Interpreter: 명령 실행, 프레임 생성, 1000단계·반복 진입 안전장치 |
 | `model/program.test.ts` | 10개 상한·중첩 블록 수·불변 Program 소유권 |

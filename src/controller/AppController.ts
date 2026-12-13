@@ -1,17 +1,19 @@
 import { adminSummary } from '../model/adminSummary'
 import { learningSummary, summarizeHistory, summaryKey } from '../model/historySummary'
 import { Observable } from './Observable'
-import { allStages as stages, isLastStage } from '../model/stages'
+import { allStages as stages, playableStages, isLastStage, mazeStages, mazeStageId } from '../model/stages'
+import { EulerController } from './EulerController'
 import { ProgressRepository, isUnlocked } from '../model/ProgressRepository'
 import { continueStageIndex, stageCards, nextUnit } from './flow'
 import { GameController } from './GameController'
 import { predictions } from '../model/predictions'
 import { PredictionController } from './PredictionController'
-export type Screen = { page: 'home' | 'learning' | 'admin' | 'factory' } | { page: 'list'; unit?: number } | { page: 'play'; index: number } | { page: 'prediction'; id: string }
+export type Screen = { page: 'home' | 'learning' | 'admin' | 'factory' | 'algorithms' } | { page: 'euler'; index: number } | { page: 'list'; unit?: number } | { page: 'play'; index: number } | { page: 'prediction'; id: string }
 export class AppController extends Observable<Screen> {
   readonly repository: ProgressRepository
   prediction?: PredictionController
   game?: GameController
+  euler?: EulerController
   constructor(repository = new ProgressRepository()) { super({ page: 'home' }); this.repository = repository }
   get progress() { return this.repository.getProgress() }
   get continueIndex() { return continueStageIndex(this.progress) }
@@ -25,6 +27,19 @@ export class AppController extends Observable<Screen> {
       }) }
   }
   get adminData() { return { ...adminSummary(this.repository.getHistory(), this.progress, stages, this.repository.getProgressDocument()), persistent: this.repository.persistent, unlockAll: this.repository.getUnlockAll() } }
+  // ALG1 알고리즘 퍼즐: 한붓그리기(손으로)와 미로(블록). 미로는 일반 스테이지처럼 연다.
+  algorithms = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'algorithms' }) }
+  get mazeCards() {
+    const progress = this.progress
+    return mazeStages.map((stage, i) => { const index = stages.length + i; return { stage, index, unlocked: isUnlocked(progress, index), completed: progress.stages[stage.id]?.completed === true } })
+  }
+  get mazeCount() { return mazeStages.length }
+  openEuler = (index: number) => {
+    this.prediction?.dispose(); this.game?.dispose()
+    this.euler ??= new EulerController(index)
+    this.euler.open(index)
+    this.update({ page: 'euler', index: this.euler.getSnapshot().index })
+  }
   factory = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'factory' }) }
   admin = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'admin' }) }
   get reviews() { return summarizeHistory(this.repository.getHistory(), this.progress, stages).puzzles }
@@ -40,7 +55,7 @@ export class AppController extends Observable<Screen> {
     if (!isUnlocked(this.progress, index)) return
     this.prediction?.dispose()
     this.game?.dispose()
-    this.game = new GameController(stages[index], this.repository)
+    this.game = new GameController(playableStages[index], this.repository)
     this.update({ page: 'play', index })
   }
   clearProgress = () => {
@@ -93,12 +108,12 @@ export class AppController extends Observable<Screen> {
   home = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'home' }) }
   nextUnit = () => {
     if (this.state.page !== 'play') return
-    const target = nextUnit(stages[this.state.index].id)
+    const target = nextUnit(playableStages[this.state.index].id)
     if (target) this.openStage(target.index)
   }
   next = () => {
     if (this.state.page !== 'play') return
-    if (isLastStage(this.state.index)) this.list()
+    if (isLastStage(this.state.index)) { if (mazeStageId(playableStages[this.state.index].id)) this.algorithms(); else this.list() }
     else this.openStage(this.state.index + 1)
   }
 }

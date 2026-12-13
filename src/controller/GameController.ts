@@ -10,6 +10,7 @@ import { stageChallenges } from '../model/challenges'
 import { programDocument } from '../model/types'
 import type { Program, ProgramDocument, ProgramInput, RunResult, RunAllResult, Stage } from '../model/types'
 import type { ProgressRepository } from '../model/ProgressRepository'
+import { stageUnit } from '../model/stages'
 import { isLastFrame, nextFrameIndex, playbackSpeeds } from './playback'
 export type Scheduler = { set(callback: () => void, delay: number): unknown; clear(handle: unknown): void }
 // Include the initial frame; show a few loop cycles before skipping to the computed end.
@@ -74,7 +75,7 @@ export class GameController extends Observable<State> {
   private record<K extends keyof HistoryPayloads>(type: K, data: HistoryPayloads[K], attemptId?: string) {
     if (this.ended) return
     this.historyRepository.appendHistory({ type, data, visitId: this.visitId, ...(attemptId ? { attemptId } : {}),
-      activityKind: this.activityKind, activityId: this.activityId, unit: Number(/^u(\d+)-/.exec(this.stage.id)?.[1] ?? 1),
+      activityKind: this.activityKind, activityId: this.activityId, unit: stageUnit(this.stage.id),
       recordedAt: this.historyRepository.historyNow(), elapsedMs: this.elapsed(), appVersion: '1.20.0', contentVersion: '1', evaluationVersion: '2',
     } as HistoryEventInput, true)
   }

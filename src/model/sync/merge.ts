@@ -2,7 +2,7 @@
 import { validStageDocument } from '../ProgressRepository'
 import { validInput } from '../factory/program'
 import { validDate } from '../history'
-import { allStages } from '../stages'
+import { playableStages as allStages } from '../stages'
 import { challenges } from '../challenges'
 import { isRecord, validHistoryEvent } from '../history'
 import { parseHistory, summarizeVisit } from '../historySummary'

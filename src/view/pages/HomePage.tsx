@@ -8,8 +8,8 @@ import { t, i18n, languageControl, type Locale } from '../../i18n/I18n'
 import { continueStageIndex, courseCompleted, stageCards } from '../../controller/flow'
 import { stages as unit1Stages } from '../../model/stages'
 
-type Props = { onWorld?: (world: typeof worlds[number]) => void; onFactory?: () => void; onAdmin?: () => void; onLearning?: () => void; onResetDemos?: () => void; locale?: Locale; onLanguageChange?: () => void; progress: Progress; onStart: () => void; onContinue: (index: number) => void; onList: () => void; persistent?: boolean; onClear?: () => boolean }
-export function HomePage({ onWorld, onFactory, onAdmin, onLearning, progress, onStart, onContinue, onList, persistent = false, onClear, locale = 'ko', onLanguageChange, onResetDemos }: Props) {
+type Props = { onAlgorithms?: () => void; onWorld?: (world: typeof worlds[number]) => void; onFactory?: () => void; onAdmin?: () => void; onLearning?: () => void; onResetDemos?: () => void; locale?: Locale; onLanguageChange?: () => void; progress: Progress; onStart: () => void; onContinue: (index: number) => void; onList: () => void; persistent?: boolean; onClear?: () => boolean }
+export function HomePage({ onAlgorithms, onWorld, onFactory, onAdmin, onLearning, progress, onStart, onContinue, onList, persistent = false, onClear, locale = 'ko', onLanguageChange, onResetDemos }: Props) {
   const [resetDemo, setResetDemo] = useState(false)
   const [credits, setCredits] = useState(false)
   const [info, setInfo] = useState(false)
@@ -51,6 +51,7 @@ export function HomePage({ onWorld, onFactory, onAdmin, onLearning, progress, on
       <div className="ui-actions ui-actions--center home-navigation">
         <LearningButton onClick={onLearning} />
         {onFactory && <button className="factory-entry ui-button ui-button--secondary" type="button" onClick={onFactory}><Symbol name="diamond" /><span>{t('factory.title')}</span></button>}
+        {onAlgorithms && <button className="algorithms-entry ui-button ui-button--secondary" type="button" onClick={onAlgorithms}>{t('algorithmsEntry')}</button>}
         <button className="ui-button ui-button--secondary" type="button" onClick={onList}>{t('stageList')}</button>
       </div>
     </div>
