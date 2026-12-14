@@ -1289,3 +1289,12 @@ svg .board-ghost-turn { pointer-events:none; }
 @media (prefers-reduced-motion:reduce) { .world-preview--button:hover { animation:none; } }
 .admin-unlock-switch { display:flex; align-items:center; gap:10px; min-height:48px; font-weight:700; }
 .admin-unlock-switch input { width:28px; height:28px; }
+
+/* T102: 결과 창 버튼 배치 — 주 행동(다음 스테이지·다음 단원·고쳐 보기)은 한 줄 전체, 나머지는 남은 줄을 같은 폭으로 나눔.
+   오른쪽 정렬 flex-wrap이라 테마 글꼴 폭에 따라 '닫기'만 다음 줄로 밀리거나 버튼이 제각각 놓이던 문제(사용자 2026-12-14, 아이패드) */
+.result-modal { width: min(100%, 460px); max-height: 90dvh; }
+.result-modal .review-toggle { display: flex; margin: 0 auto; }
+.result-modal .playback-controls.ui-actions--dialog.ui-actions { display: flex; flex-flow: row wrap; align-items: stretch; gap: 8px; }
+.result-modal .playback-controls.ui-actions--dialog.ui-actions > .ui-button { flex: 1 1 104px; width: auto; min-width: 0; justify-content: center; }
+.result-modal .playback-controls.ui-actions--dialog.ui-actions > .ui-button--primary { flex-basis: 100%; }
+.result-modal .playback-controls.ui-actions .ui-button small { white-space: normal; overflow-wrap: normal; word-break: keep-all; }

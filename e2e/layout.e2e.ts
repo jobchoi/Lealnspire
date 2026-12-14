@@ -186,3 +186,26 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 667 
   }
   expect(problems, '팔레트가 블록 수 표시와 겹치는 스테이지').toEqual([])
 })
+
+// T102: 결과 창 버튼이 창·화면 밖으로 밀리거나 겹치지 않음(사용자 2026-12-14, 아이패드). 단원 마지막(8)이라 '다음 단원'까지 함께 뜨는 경우 포함
+for (const viewport of [{ width: 820, height: 1180 }, { width: 1180, height: 820 }, { width: 1024, height: 768 }, { width: 375, height: 667 }]) for (const world of ['sketchbook', 'sea', 'handheld'] as const) for (const program of ['2[F L F R] F', 'F']) {
+  test(`@layout 결과 창 ${world} ${viewport.width}x${viewport.height} ${program === 'F' ? '실패' : '성공'}: 버튼이 창 안에 있고 겹치지 않음`, async ({ page }, info) => {
+    await page.setViewportSize(viewport)
+    const g = await startIn(page, 8, world)
+    await g.clear()
+    await g.build(program)
+    await g.runToEnd()
+    await fontsReady(page)
+    const d = (await g.dialog.boundingBox())!
+    expect(d.x >= 0 && d.y >= 0 && d.x + d.width <= viewport.width + 0.5 && d.y + d.height <= viewport.height + 0.5, '결과 창이 화면 안').toBe(true)
+    const boxes = await g.dialog.getByRole('button').evaluateAll(es => es.map(e => { const r = e.getBoundingClientRect(); return { name: e.textContent?.trim() ?? '', x: r.x, y: r.y, w: r.width, h: r.height, clipped: e.scrollWidth > e.clientWidth + 1 } }))
+    expect(boxes.length).toBeGreaterThanOrEqual(2)
+    for (const b of boxes) {
+      expect(b.x >= d.x - 0.5 && b.x + b.w <= d.x + d.width + 0.5, `${b.name}: 창 안(가로)`).toBe(true)
+      expect(b.w >= 44 && b.h >= 44, `${b.name}: 44px 이상`).toBe(true)
+      expect(b.clipped, `${b.name}: 글자 잘림 없음`).toBe(false)
+    }
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5 || b.y + b.h <= a.y + 0.5, `${a.name}·${b.name} 겹치지 않음`).toBe(true)
+    await page.screenshot({ path: `e2e-results/screens/result-${world}-${viewport.width}x${viewport.height}-${program === 'F' ? 'fail' : 'success'}-${info.project.name}.png` })
+  })
+}
