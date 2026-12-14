@@ -1,5 +1,8 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-14 T103 시험 주소 배포 (Claude)
+- 파이 `~/lealnspire/site/releases/feature_T103-loop-drop-gap-142df6d`(T102 결과 창 포함)를 `staging`으로 전환. 8443에서 `index-koFrlAi0.js` 확인. 공개판(`current` → v1.31.0)은 그대로. 되돌리기: `ln -sfn releases/feature_T102-result-modal-layout-9e8ee79 staging`
+- 검증: verify 602 통과, `e2e/drag.e2e.ts` 30 통과·3 실패(자기 몸체/가득 찬 프로그램 거부 phone·small-phone, 키보드 Enter 추가 phone — 변경 전 기준선에서도 같은 실패). T103 스크린샷 36장 중 768 기본·375 게임기 직접 확인: 빈칸·▼ 보임, 768에서 끄는 블록 미리보기가 빈칸 일부를 가림(▼와 틀은 보임). 실제 아이패드 미검증.
 ## 2026-12-14 — T103 반복 블록 넣을 자리 (구현 Codex, 시험 배포 전)
 
 - C안 빈칸과 ▼를 추가했다. 90ms 대기, 빈칸 위 목적지 유지, 9px 이동 기준으로 재배치에 따른 판정 변화를 줄였다. 기존 타일은 160ms 동안 이동하고 동작 줄이기를 따른다.
