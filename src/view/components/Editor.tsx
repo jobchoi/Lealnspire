@@ -7,7 +7,7 @@ import { MAX_PROGRAM_BLOCKS } from '../../model/program'
 import { EditorController } from '../../controller/EditorController'
 import { useController } from '../hooks/useController'
 import type { BlockType, Frame, Program, Condition, ConditionAtom } from '../../model/types'
-import { DragTile, DropArea, EditorDrag } from './EditorDrag'
+import { DragTile, DropGap, DropArea, EditorDrag } from './EditorDrag'
 import { BlockTiles } from './BlockTiles'
 import { Symbol } from '../theme/Symbols'
 import { t } from '../../i18n/I18n'
@@ -133,7 +133,7 @@ export function Editor({ hintPalette = false, hintWorkspace = false, searchEnabl
     <DropArea id="main" destination={{ target: {}, index: program.length, label: t('workspace'), area: true }} disabled={locked}><div className="workspace" role="region" aria-label={t('workspace')} tabIndex={0} onClick={event => {
       if (!locked && !(event.target as HTMLElement).closest('button')) controller.clear()
     }}>
-      {program.length ? <BlockTiles onChooseBody={controller.chooseBody} activeHandlerId={events?.handler?.onId} theme={theme} program={program} functions={controller.functions} returned={returned} call={call} selectedId={!controller.functionId && selectedPath ? selectedId : null} targetId={!controller.functionId && targetPath ? targetId : null} targetElse={controller.targetElse} activeBlockId={activeBlockId} check={check} checks={checks} loops={loops} failedBlockId={failedBlockId} locked={locked} onSelect={id => controller.selectFunctionBlock(undefined, id)} />: <p>{t('empty')}</p>}
+      {program.length ? <BlockTiles onChooseBody={controller.chooseBody} activeHandlerId={events?.handler?.onId} theme={theme} program={program} functions={controller.functions} returned={returned} call={call} selectedId={!controller.functionId && selectedPath ? selectedId : null} targetId={!controller.functionId && targetPath ? targetId : null} targetElse={controller.targetElse} activeBlockId={activeBlockId} check={check} checks={checks} loops={loops} failedBlockId={failedBlockId} locked={locked} onSelect={id => controller.selectFunctionBlock(undefined, id)} />: <><DropGap target={{}} index={0} /><p>{t('empty')}</p></>}
     {theme.world === 'handheld' && <div className="cartridge-slots" aria-hidden="true">{Array.from({ length: Math.max(0, 10 - total) }, (_, i) => <span key={i} />)}</div>}
     </div></DropArea>
     </div></div>
@@ -144,7 +144,7 @@ export function Editor({ hintPalette = false, hintWorkspace = false, searchEnabl
         {returned?.fn === fn.id && returned.skippedIds.length > 0 && <p className="return-skipped-notice">⊘ {t('returns.skipped')}</p>}
         <p className="function-delete-notice">{t('functions.deleteNotice')}</p>
         <DropArea id={`body:${fn.id}`} destination={{ target: { functionId: fn.id }, index: fn.body.length, label: t(`functions.body.${fn.icon}`), area: true }} disabled={locked}><div className="function-body workspace" data-hint-focus={hintWorkspace ? 'workspace' : undefined} role="group" aria-label={t(`functions.body.${fn.icon}`)} tabIndex={0}>
-          {fn.body.length ? <BlockTiles onChooseBody={controller.chooseBody} insertionTarget={{ functionId: fn.id }} theme={theme} returned={returned?.fn === fn.id ? returned : undefined} program={fn.body} selectedId={controller.functionId === fn.id ? selectedId : null} targetId={controller.functionId === fn.id ? targetId : null} targetElse={controller.targetElse} activeBlockId={activeBlockId} loops={loops} failedBlockId={failedBlockId} locked={locked} onSelect={id => controller.selectFunctionBlock(fn.id, id)} /> : <p>{t('empty')}</p>}
+          {fn.body.length ? <BlockTiles onChooseBody={controller.chooseBody} insertionTarget={{ functionId: fn.id }} theme={theme} returned={returned?.fn === fn.id ? returned : undefined} program={fn.body} selectedId={controller.functionId === fn.id ? selectedId : null} targetId={controller.functionId === fn.id ? targetId : null} targetElse={controller.targetElse} activeBlockId={activeBlockId} loops={loops} failedBlockId={failedBlockId} locked={locked} onSelect={id => controller.selectFunctionBlock(fn.id, id)} /> : <><DropGap target={{ functionId: fn.id }} index={0} /><p>{t('empty')}</p></>}
         </div></DropArea>
       </article>)}
     </section>}

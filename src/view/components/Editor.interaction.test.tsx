@@ -1,3 +1,4 @@
+import { matchesGap, holdDestination } from './dragPreview'
 import type { ReactElement } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { EditorController } from '../../controller/EditorController'
@@ -415,4 +416,21 @@ it('selects an empty else body directly and keeps the matching branch as the cli
   expect(controller.targetElse).toBe(true)
   controller.add('forward')
   expect(controller.program[0]).toMatchObject({ body: [], else: [{ type: 'forward' }] })
+})
+
+it('빈칸은 함수, 부모, 분기와 순서가 모두 일치하는 한 곳에 표시한다', () => {
+  const target = { parentId: 'loop', functionId: 'star' }
+  const drop = { target, index: 1 }
+  expect(matchesGap(drop, { ...target, alternative: false }, 1)).toBe(true)
+  expect(matchesGap(drop, target, 0)).toBe(false)
+  expect(matchesGap(drop, { ...target, alternative: true }, 1)).toBe(false)
+  expect(matchesGap(drop, { parentId: 'loop' }, 1)).toBe(false)
+  expect(matchesGap(drop, { functionId: 'star' }, 1)).toBe(false)
+})
+
+it('재배치와 미세 움직임은 무시하고 빈칸을 벗어나 충분히 움직이면 새로 판정한다', () => {
+  const start = { x: 0, y: 0 }
+  expect(holdDestination(start, { x: 5, y: 6 }, false)).toBe(true)
+  expect(holdDestination(start, { x: 50, y: 0 }, true)).toBe(true)
+  expect(holdDestination(start, { x: 9, y: 0 }, false)).toBe(false)
 })

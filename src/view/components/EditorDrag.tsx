@@ -1,12 +1,12 @@
 import { DndContext, DragOverlay, KeyboardSensor, pointerWithin, useDndContext, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 import type { CollisionDetection, DragEndEvent, KeyboardCoordinateGetter } from '@dnd-kit/core'
-import { cloneElement, createContext, useContext, useEffect, useRef, useState } from 'react'
+import { cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react'
 import type { EditorController } from '../../controller/EditorController'
 import type { InsertionTarget } from '../../model/program'
 import type { BlockType } from '../../model/types'
 import { t } from '../../i18n/I18n'
-import { dragPreviewTransform } from './dragPreview'
+import { dragPreviewTransform, matchesGap, holdDestination } from './dragPreview'
 import { MousePointerSensor } from './MousePointerSensor'
 import { QuickTouchSensor } from './QuickTouchSensor'
 
@@ -17,6 +17,53 @@ type Div = ReactElement<ComponentPropsWithRef<'div'>>
 
 const DropValidation = createContext<(item: Source, drop: Destination) => boolean>(() => false)
 
+type Placement = Exclude<Destination, { trash: true }>
+const Preview = createContext<{ drop: Placement; icon: ReactNode } | undefined>(undefined)
+
+export function DropGap({ target, index, list = false }: { target: InsertionTarget; index: number; list?: boolean }) {
+  const preview = useContext(Preview)
+  if (!preview || !matchesGap(preview.drop, target, index)) return null
+  const Tag = list ? 'li' : 'span'
+  return <Tag className="drop-gap" data-index={index} aria-hidden="true">
+    <span>{preview.icon ?? '+'}</span>
+  </Tag>
+}
+
+function GapPreview({ children }: { children: ReactNode }) {
+  const { active, over, measureDroppableContainers } = useDndContext()
+  const canDrop = useContext(DropValidation)
+  const item = active?.data.current?.source as Source | undefined
+  const drop = over?.data.current?.destination as Destination | undefined
+  const id = item && drop && !('trash' in drop) && canDrop(item, drop) ? over?.id : undefined
+  const [settled, setSettled] = useState<string | number>()
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(id), 90)
+    return () => clearTimeout(timer)
+  }, [id])
+  const visible = id !== undefined && id === settled
+  const previous = useRef(new Map<HTMLElement, DOMRect>())
+  const activeId = active?.id
+  useLayoutEffect(() => {
+    const before = previous.current
+    const after = new Map<HTMLElement, DOMRect>()
+    if (activeId !== undefined) {
+      document.querySelectorAll<HTMLElement>('.editor .workspace [data-block-id]').forEach(tile => {
+        after.set(tile, tile.getBoundingClientRect())
+      })
+      measureDroppableContainers([])
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        after.forEach((rect, tile) => {
+          const old = before.get(tile)
+          if (!old || old.left === rect.left && old.top === rect.top) return
+          tile.animate([{ transform: 'translate(' + (old.left - rect.left) + 'px,' + (old.top - rect.top) + 'px)' }, { transform: 'none' }], { duration: 160, easing: 'ease-out' })
+        })
+      }
+    }
+    previous.current = after
+  }, [activeId, visible, measureDroppableContainers])
+  const value = visible && item && drop && !('trash' in drop) ? { drop, icon: item.content } : undefined
+  return <Preview.Provider value={value}>{children}</Preview.Provider>
+}
 
 function useDropHighlight(isOver: boolean, destination: Destination) {
   const canDrop = useContext(DropValidation)
@@ -107,22 +154,43 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
     keyboardDrop.current = next.id
     return { x: rect.left + (rect.width - (sourceRect?.width ?? 0)) / 2, y: rect.top + (rect.height - (sourceRect?.height ?? 0)) / 2 }
   }
+  const anchor = useRef<{ id: string | number; x: number; y: number; scroll: number } | undefined>(undefined)
+  const initialRects = useRef<Parameters<CollisionDetection>[0]['droppableRects'] | undefined>(undefined)
   const collision: CollisionDetection = args => {
     if (!args.active.data.current?.source) return []
     const pointer = args.pointerCoordinates
     const hitElement = pointer && document.elementFromPoint(pointer.x, pointer.y)
-    const hits = pointer ? pointerWithin(args).filter(({ id }) => {
+    const workspace = hitElement?.closest('.workspace')
+    const scroll = workspace?.scrollTop ?? 0
+    const last = anchor.current
+    const onGap = !!hitElement?.closest('.drop-gap')
+    if (pointer && last && workspace && last.scroll === scroll &&
+      holdDestination(last, pointer, onGap)) return [{ id: last.id }]
+    // Keep dnd-kit's Rect objects. Their edge getters track ancestor scroll
+    // offsets, while remeasuring the DOM would include the gap and animation.
+    if (pointer && !initialRects.current && args.droppableRects.size) {
+      initialRects.current = new Map(args.droppableRects)
+    }
+    const droppableRects = initialRects.current ?? args.droppableRects
+    const hits = pointer ? pointerWithin({ ...args, droppableRects }).filter(({ id }) => {
       const node = args.droppableContainers.find(container => container.id === id)?.node.current
+      // The original slot may now be covered by a different tile.
+      if (node?.closest('.workspace')) {
+        const rect = droppableRects.get(id)
+        return workspace === node.closest('.workspace') && rect && rect.width > 0 && rect.height > 0
+      }
       const surface = node?.classList.contains('drop-slot') ? node.parentElement : node
       return surface?.contains(hitElement)
     }) : keyboardDrop.current === undefined ? [] : [{ id: keyboardDrop.current }]
     const destination = (id: string | number) => args.droppableContainers.find(container => container.id === id)?.data.current?.destination as Destination | undefined
     // Prefer tile and body slots over areas; among areas (workspace, repeat frames) the innermost wins.
-    const size = (id: string | number) => { const rect = args.droppableRects.get(id); return rect ? rect.width * rect.height : Infinity }
+    const size = (id: string | number) => { const rect = droppableRects.get(id); return rect ? rect.width * rect.height : Infinity }
     const hit = hits.find(hit => {
       const drop = destination(hit.id)
       return drop && ('trash' in drop || !drop.area)
     }) ?? [...hits].sort((a, b) => size(a.id) - size(b.id))[0]
+    if (!hit || !pointer || !workspace) anchor.current = undefined
+    else anchor.current = { id: hit.id, ...pointer, scroll }
     return hit ? [hit] : []
   }
 
@@ -131,7 +199,7 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
     useSensor(QuickTouchSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: coordinates, keyboardCodes: { start: ['Space'], end: ['Space', 'Enter'], cancel: ['Escape', 'Tab'] }, scrollBehavior: 'auto' }),
   )
-  const clear = () => { setSource(undefined); setPreviewTransform(undefined); keyboardDrop.current = undefined }
+  const clear = () => { initialRects.current = undefined; anchor.current = undefined; setSource(undefined); setPreviewTransform(undefined); keyboardDrop.current = undefined }
   const finish = ({ active, over, activatorEvent }: DragEndEvent) => {
     const item = active.data.current?.source as Source | undefined
     const drop = over?.data.current?.destination as Destination | undefined
@@ -173,7 +241,7 @@ export function EditorDrag({ controller, children }: { controller: EditorControl
         onDragCancel: () => t('drag.cancel'),
       },
     }}>
-    {children}
+    <GapPreview>{children}</GapPreview>
     {source && <WorkspaceAutoScroll />}
     <DragOverlay dropAnimation={null} style={{ pointerEvents: 'none' }}>{source && <div aria-hidden="true" style={{ transform: previewTransform }} className={`drag-preview ${source.className ?? ''}`}>{source.content}</div>}</DragOverlay>
   </DndContext></DropValidation.Provider>

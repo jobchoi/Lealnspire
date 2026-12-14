@@ -243,3 +243,43 @@
 }
 
 .editor .palette button[aria-disabled="true"]:enabled { opacity: .6; }
+
+.editor .drop-gap {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: max(44px, var(--tile-size));
+  height: max(44px, var(--tile-size));
+  display: grid;
+  place-items: center;
+  background: #d1fae5;
+  color: #064e3b;
+  border: 3px dashed #047857;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #d1fae5;
+}
+.editor .drop-gap::before {
+  content: '▼';
+  position: absolute;
+  top: -11px;
+  font: bold 18px/18px sans-serif;
+  text-shadow: 0 0 3px white, 0 0 3px white;
+}
+.editor .drop-gap > span { opacity: .65; font-size: 26px; pointer-events: none; }
+.editor .drop-gap > span > :not(.block-symbol) { display: none; }
+.editor .drop-gap > span:not(:has(.block-symbol))::after { content: '+'; }
+.editor .drop-gap .block-symbol svg { width: 26px; height: 26px; }
+.editor .workspace button.empty-repeat:has(> .drop-gap) { position: relative; overflow: visible; }
+.editor .workspace button.empty-repeat > .drop-gap { position: absolute; inset: -2px; width: auto; height: auto; }
+.editor .workspace .drop-gap + p,
+.editor .workspace:has(.drop-gap) .cartridge-slots > :last-child { display: none; }
+.editor .repeat-frame:has(> :is(.tile-list, .empty-repeat) > .drop-gap, > .if-branch > :is(.tile-list, .empty-repeat) > .drop-gap, > .else-branches > .branch-content > :is(.tile-list, .empty-repeat) > .drop-gap) {
+  outline: 3px solid var(--drop-ink);
+  outline-offset: -2px;
+}
+/* A display:contents frame has no box. Trace its range on the tiles. */
+.editor .repeat-frame:has(> :is(.tile-list, .empty-repeat) > .drop-gap) .block-tile {
+  outline: 3px solid var(--drop-ink);
+  outline-offset: -3px;
+}
+.play-page:has(.drop-gap) .drag-preview { opacity: .4; }

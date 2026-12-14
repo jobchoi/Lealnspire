@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, fontsReady, Game, test } from './helpers'
 
-async function drag(page: Page, from: Locator, to: Locator, touch: boolean, fraction = .5, outcome: 'drop' | 'reject' | 'disabled' = 'drop', yFraction = .5) {
+async function drag(page: Page, from: Locator, to: Locator, touch: boolean, fraction = .5, outcome: 'drop' | 'reject' | 'disabled' = 'drop', yFraction = .5, inspect?: (move: (x: number, y: number) => Promise<void>) => Promise<void>) {
   await fontsReady(page)
   await from.scrollIntoViewIfNeeded()
   await to.scrollIntoViewIfNeeded()
@@ -25,6 +25,7 @@ async function drag(page: Page, from: Locator, to: Locator, touch: boolean, frac
       if (outcome !== 'disabled') await expect(page.locator('.drag-preview')).toBeVisible()
       for (let i = 1; i <= 10; i++) await send('touchMove', [{ x: start.x + (end.x - start.x) * i / 10, y: start.y + (end.y - start.y) * i / 10 }])
       await checkPreview()
+      await inspect?.(async (x, y) => { await send('touchMove', [{ x, y }]) })
       await send('touchEnd', [])
     } finally {
       await cdp.detach()
@@ -151,4 +152,53 @@ test.describe('블록 끌어 놓기 @layout', () => {
     await page.keyboard.press('Enter')
     await expect(game.tile('2')).toHaveAccessibleName(/왼쪽/)
   })
+})
+
+test.describe('T103 반복 빈칸', () => {
+  test.use({ hasTouch: true, isMobile: true })
+  for (const [width, height] of [[768, 1024], [375, 667], [1024, 768]]) {
+    for (const world of ['default', 'handheld']) {
+      test(`터치 ${width} ${world}`, async ({ page }, info) => {
+        await page.setViewportSize({ width, height })
+        const game = new Game(page)
+        await game.fresh()
+        if (world === 'handheld') {
+          await page.evaluate(() => localStorage.setItem('lealnspire.progress', JSON.stringify({
+            version: 1, stages: { 1: { completed: true, bestStars: 3, lastProgram: [] } },
+          })))
+          await page.reload()
+          await game.press(game.button('스테이지 목록'))
+          await game.press(page.locator('.stage-card').first())
+          await game.press(game.button('나의 게임기 월드로 바꾸기'))
+        } else await game.start()
+        await game.add('N')
+        await game.press(game.button('여기에 넣기'))
+        await game.add('L')
+        await game.press(game.action(/넣기 해제$|선택 해제$/))
+        const check = (place: string, inside: boolean) => async (move: (x: number, y: number) => Promise<void>) => {
+          const gap = game.workspace.locator('.drop-gap')
+          await expect(gap).toHaveAttribute('data-index', '1')
+          await expect(game.workspace.locator('.repeat-frame .drop-gap')).toHaveCount(inside ? 1 : 0)
+          await expect(gap).toBeInViewport({ ratio: .95 })
+          const box = (await gap.boundingBox())!
+          expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+          const node = await gap.elementHandle()
+          await move(box.x + box.width / 2, box.y + box.height / 2)
+          await page.waitForTimeout(500)
+          expect(await gap.evaluate((current, initial) => current === initial, node)).toBe(true)
+          await page.screenshot({ path: `e2e-results/screens/t103-${info.project.name}-${width}-${world}-${place}.png` })
+        }
+        await drag(page, game.palette('F'), game.tile('1'), true, .6, 'drop', .5, check('end', true))
+        await expect(game.tile('1.2')).toHaveAccessibleName(/앞으로/)
+        await drag(page, game.palette('R'), game.workspace, true, .8, 'drop', .85, check('outside', false))
+        await expect(game.tile('2')).toHaveAccessibleName(/오른쪽/)
+        await drag(page, game.palette('R'), game.tile('1.2'), true, .2, 'drop', .5, check('middle', true))
+        await expect(game.tile('1.1')).toHaveAccessibleName(/왼쪽/)
+        await expect(game.tile('1.2')).toHaveAccessibleName(/오른쪽/)
+        await expect(game.tile('1.3')).toHaveAccessibleName(/앞으로/)
+        await expect(game.tile('2')).toHaveAccessibleName(/오른쪽/)
+        await expect(game.workspace.locator('.drop-gap')).toHaveCount(0)
+      })
+    }
+  }
 })

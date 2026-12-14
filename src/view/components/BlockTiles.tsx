@@ -6,7 +6,7 @@ import type { Block, Frame, Program, FunctionDef, Condition } from '../../model/
 import glossary from '../../i18n/glossary.json'
 import { t } from '../../i18n/I18n'
 import './BlockTiles.css'
-import { DragTile, DropArea, DropSlot } from './EditorDrag'
+import { DragTile, DropGap, DropArea, DropSlot } from './EditorDrag'
 import type { InsertionTarget } from '../../model/program'
 
 type Props = { insertionTarget?: InsertionTarget; onChooseBody?: (target: InsertionTarget) => void; activeHandlerId?: string; returned?: Frame['returned']; functions?: FunctionDef[]; call?: Frame['call']; theme?: Theme; program: Program; selectedId: string | null; targetId: string | null; targetElse?: boolean; activeBlockId?: string | null; check?: Frame['check']; checks?: NonNullable<Frame['check']>[]; loops?: Frame['loops']; failedBlockId?: string | null; locked: boolean; onSelect: (id: string) => void; parent?: number[]; offset?: number; branch?: string; ribbons?: { ink: string; selected: boolean; conditional: boolean; skipped: boolean }[] }
@@ -27,7 +27,7 @@ function compactCondition(condition: Condition): string {
 }
 
 export function BlockTiles({ insertionTarget = {}, onChooseBody, activeHandlerId, returned, functions, call, theme = defaultTheme, program, selectedId, targetId, targetElse = false, activeBlockId, check, checks, loops, failedBlockId, locked, onSelect, parent = [], offset = 0, branch, ribbons = [] }: Props) {
-  return <ol className="tile-list">{program.map((block, index) => {
+  return <ol className="tile-list">{program.flatMap((block, index) => {
     const branchCheck = checks?.find(item => item.blockId === block.id) ?? check
     const path = [...parent, index + offset]
     const order = path.map(i => i + 1).join('.')
@@ -59,7 +59,9 @@ export function BlockTiles({ insertionTarget = {}, onChooseBody, activeHandlerId
       const target = { ...bodyTarget, alternative }
       return <DropArea id={`empty:${block.id}:${alternative}`} destination={{ target, index: 0, label: t('drag.inside', { order }) }} disabled={locked}>
         <button type="button" className="empty-repeat" disabled={locked} aria-pressed={targetId === block.id && targetElse === alternative}
-          title={searchMatch && !alternative ? text : undefined} onClick={() => onChooseBody(target)}>{t('emptyRepeat')}</button>
+          title={searchMatch && !alternative ? text : undefined} onClick={() => onChooseBody(target)}>
+          {t('emptyRepeat')}<DropGap target={target} index={0} />
+        </button>
       </DropArea>
     }
     // T98: a block dropped anywhere on a repeat-like frame (header tile or bracket) goes inside, at the end.
@@ -88,6 +90,7 @@ export function BlockTiles({ insertionTarget = {}, onChooseBody, activeHandlerId
         </div>
       </div>}
     </li>
-    return wrapsInside && onChooseBody ? <DropArea key={block.id} id={`frame:${block.id}`} destination={{ target: bodyTarget, index: block.body.length, label: t('drag.inside', { order }), area: true }} disabled={locked}>{frame}</DropArea> : frame
-  })}</ol>
+    const entry = wrapsInside && onChooseBody ? <DropArea key={block.id} id={`frame:${block.id}`} destination={{ target: bodyTarget, index: block.body.length, label: t('drag.inside', { order }), area: true }} disabled={locked}>{frame}</DropArea> : frame
+    return [<DropGap key={`gap:${block.id}`} target={insertionTarget} index={index} list />, entry]
+  })}<DropGap target={insertionTarget} index={program.length} list /></ol>
 }

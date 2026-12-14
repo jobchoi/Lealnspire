@@ -2,7 +2,13 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신: 2026-12-13 (클라우드 세션) · **T100 홈 월드 카드 바로 시작·테스트용 전체 개방 v1.31.0**(`feature/T100-home-world-start`, `feature/T99-turn-preview` v1.30.0 위). 공개 주소는 아직 v1.30.0
+마지막 갱신 2026-12-14 · **T103 반복 블록 넣을 자리** (feature/T103-loop-drop-gap) · 진행 중 — 시험 배포 전
+
+- Codex 구현은 작업 트리에 있다. 검증용 복사본에서 lint·Vitest threads 602건·빌드 통과. 기본 verify와 Playwright는 권한 문제로 완료하지 못했다.
+- 다음 QC에서 npm run verify와 npm run e2e -- drag.e2e.ts를 실행하고 e2e-results/screens/t103-*.png를 직접 확인한다. 아이패드에서 반복 안팎·줄바꿈·자동 스크롤·취소를 확인한다. [설계안](design/drop-indicator-proposals.md)
+- T102 결과 창 버튼은 시험 주소에 배포된 상태로 아이패드 확인과 공개 전환 승인을 기다린다.
+
+이전 인계 기록 2026-12-13 (클라우드 세션) · **T100 홈 월드 카드 바로 시작·테스트용 전체 개방 v1.31.0**(`feature/T100-home-world-start`, `feature/T99-turn-preview` v1.30.0 위). 공개 주소는 아직 v1.30.0
 
 **사용자 할 일**: v1.29.3·v1.30.0 태그 만들기(클라우드·파이는 태그 push 권한 없음 — DEPLOY.md '공개 배포 전 규칙'). 그 뒤 v1.31.0 공개 승인. 시험 주소(:8443)에서 홈 월드 카드·교사·보호자 화면 '모든 단계 열기' 확인
 
