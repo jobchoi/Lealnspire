@@ -1,5 +1,11 @@
 # 작업 기록 (WORK_HISTORY)
 
+## 2026-12-27 — v1.31.1 공개 (T102·T103, Claude)
+- 사용자 승인으로 시험 주소에 있던 T103(142df6d, T102 포함)을 공개. 앱 파일은 시험하던 것과 같은 `index-koFrlAi0.js`. T104(코딩 RPG 코드)·공장 미션·ALG1은 넣지 않음
+- 검증: verify 602 통과, e2e:prod 4 통과, 전체 E2E 939건 중 925 통과·6 건너뜀·8 실패. 6건은 T100에서 바뀐 홈 카드 이름을 옛 시험이 못 가린 것(T104의 시험 수정을 가져와 재실행 10건 통과). 2건(`drag.e2e.ts` 가득 찬 프로그램 거부, phone·small-phone)은 v1.31.0에서도 똑같이 실패 — 남은 문제
+- 기록 유지: v1.31.0 배포 파일에서 1번을 깬 뒤 v1.31.1, 다시 v1.31.0으로 바꿔 열어 localStorage가 그대로인 것을 확인
+- 미검증: 실제 아이패드에서 새 공개판
+
 ## 2026-12-14 T103 시험 주소 배포 (Claude)
 - 파이 `~/lealnspire/site/releases/feature_T103-loop-drop-gap-142df6d`(T102 결과 창 포함)를 `staging`으로 전환. 8443에서 `index-koFrlAi0.js` 확인. 공개판(`current` → v1.31.0)은 그대로. 되돌리기: `ln -sfn releases/feature_T102-result-modal-layout-9e8ee79 staging`
 - 검증: verify 602 통과, `e2e/drag.e2e.ts` 30 통과·3 실패(자기 몸체/가득 찬 프로그램 거부 phone·small-phone, 키보드 Enter 추가 phone — 변경 전 기준선에서도 같은 실패). T103 스크린샷 36장 중 768 기본·375 게임기 직접 확인: 빈칸·▼ 보임, 768에서 끄는 블록 미리보기가 빈칸 일부를 가림(▼와 틀은 보임). 실제 아이패드 미검증.

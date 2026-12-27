@@ -9,7 +9,7 @@ async function openStage(page: Page, g: Game, id: string, lang = '') {
   const index = allStages.findIndex(s => s.id === id)
   await page.evaluate(ids => localStorage.setItem('lealnspire.progress.v2', JSON.stringify({ version: 2, stages: Object.fromEntries(ids.map(sid => [sid, { completed: true, bestStars: 3 }])) })), allStages.slice(0, index).map(s => s.id))
   await page.goto('/' + lang)
-  await g.press(page.getByRole('button', { name: lang ? 'Stages' : '스테이지 목록' }))
+  await g.press(page.getByRole('button', { name: lang ? 'Stages' : '스테이지 목록', exact: true }))
   await g.press(page.locator('.stage-card').nth(index))
 }
 
