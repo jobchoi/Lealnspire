@@ -2,7 +2,14 @@
 
 > 이 파일은 작업이 끝날 때마다 덮어씁니다. 작업 목록은 [TASKS.md](TASKS.md), 과거 기록은 [WORK_HISTORY.md](WORK_HISTORY.md)에 있습니다.
 
-마지막 갱신 2026-12-14 · **T103 반복 블록 넣을 자리** (feature/T103-loop-drop-gap) · 진행 중 — 시험 배포 전
+마지막 갱신 2026-12-27 · **v1.31.1 공개 완료**(T102·T103)
+
+- 공개 주소: v1.31.1 (`index-koFrlAi0.js`). 되돌리기: 파이 `~/lealnspire/site`에서 `ln -sfn releases/v1.31.0 current`
+- 사용자 결정 대기: MISSION1(로봇 미션), EMB1(임베디드) 기획. 결정 전 구현하지 않음
+- 남은 문제: `drag.e2e.ts` 가득 찬 프로그램 거부가 phone·small-phone에서 실패(v1.31.0에도 있음)
+- 합치지 않은 브랜치: T101c 공장 미션·ALG1(v1.35.0), T104 코딩 RPG 코드. develop·master에는 v1.29.0까지만 있음
+
+이전 인계 기록 2026-12-14 · **T103 반복 블록 넣을 자리** (feature/T103-loop-drop-gap) · 진행 중 — 시험 배포 전
 
 - Codex 구현은 작업 트리에 있다. 검증용 복사본에서 lint·Vitest threads 602건·빌드 통과. 기본 verify와 Playwright는 권한 문제로 완료하지 못했다.
 - 다음 QC에서 npm run verify와 npm run e2e -- drag.e2e.ts를 실행하고 e2e-results/screens/t103-*.png를 직접 확인한다. 아이패드에서 반복 안팎·줄바꿈·자동 스크롤·취소를 확인한다. [설계안](design/drop-indicator-proposals.md)
