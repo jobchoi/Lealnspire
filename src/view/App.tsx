@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage'
 import { StageSelectPage } from './pages/StageSelectPage'
 import { i18n, resolveLocale, type Locale } from '../i18n/I18n'
 const FactoryProjectsPage = lazy(() => import('./pages/FactoryPage').then(module => ({ default: module.FactoryProjectsPage })))
+const BoltPage = lazy(() => import('./pages/BoltPage').then(module => ({ default: module.BoltPage })))
 const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ default: module.AdminPage })))
 const PredictionPage = lazy(() => import('./pages/PredictionPage').then(module => ({ default: module.PredictionPage })))
 const PlayPage = lazy(() => import('./pages/PlayPage').then(module => ({ default: module.PlayPage })))
@@ -42,8 +43,9 @@ function App({ controller: supplied, onLanguageChange }: { controller?: AppContr
   const progress = controller.progress
   return <main className="app" ref={main}>
     <Suspense key={pageKey} fallback={<p role="status">{i18n.t('loading')}</p>}>
-    {screen.page === 'home' && <HomePage onWorld={controller.openWorld} onFactory={controller.factory} onAdmin={controller.admin} onLearning={controller.learning} onResetDemos={controller.repository.resetDemos} locale={locale} onLanguageChange={changeLanguage} progress={progress} onStart={controller.start} onContinue={controller.openStage} onList={controller.list} persistent={controller.repository.persistent} onClear={controller.clearProgress} />}
+    {screen.page === 'home' && <HomePage onWorld={controller.openWorld} onFactory={controller.factory} onBolt={controller.openBolt} onAdmin={controller.admin} onLearning={controller.learning} onResetDemos={controller.repository.resetDemos} locale={locale} onLanguageChange={changeLanguage} progress={progress} onStart={controller.start} onContinue={controller.openStage} onList={controller.list} persistent={controller.repository.persistent} onClear={controller.clearProgress} />}
     {screen.page === 'factory' && <FactoryProjectsPage repository={controller.repository} onHome={controller.home} />}
+    {screen.page === 'bolt' && controller.bolt && <BoltPage controller={controller.bolt} onHome={controller.home} />}
     {screen.page === 'list' && <StageSelectPage onLearning={controller.learning} isReview={controller.isReview} onReview={controller.setReview} progress={progress} onSelect={controller.openStage} onHome={controller.home} onPrediction={controller.openPrediction} />}
     {screen.page === 'admin' && <AdminPage data={controller.adminData} onHome={controller.home} onUnlockAll={controller.setUnlockAll} />}
     {screen.page === 'learning' && <LearningPage data={controller.learningData} onHome={controller.home} onList={controller.list} onUnit={controller.unitList} onSelect={controller.openStage} onRemove={id => controller.setReview(id, false)} />}

@@ -7,11 +7,13 @@ import { continueStageIndex, stageCards, nextUnit } from './flow'
 import { GameController } from './GameController'
 import { predictions } from '../model/predictions'
 import { PredictionController } from './PredictionController'
-export type Screen = { page: 'home' | 'learning' | 'admin' | 'factory' } | { page: 'list'; unit?: number } | { page: 'play'; index: number } | { page: 'prediction'; id: string }
+import { BoltController } from './BoltController'
+export type Screen = { page: 'home' | 'learning' | 'admin' | 'factory' | 'bolt' } | { page: 'list'; unit?: number } | { page: 'play'; index: number } | { page: 'prediction'; id: string }
 export class AppController extends Observable<Screen> {
   readonly repository: ProgressRepository
   prediction?: PredictionController
   game?: GameController
+  bolt?: BoltController
   constructor(repository = new ProgressRepository()) { super({ page: 'home' }); this.repository = repository }
   get progress() { return this.repository.getProgress() }
   get continueIndex() { return continueStageIndex(this.progress) }
@@ -26,6 +28,7 @@ export class AppController extends Observable<Screen> {
   }
   get adminData() { return { ...adminSummary(this.repository.getHistory(), this.progress, stages, this.repository.getProgressDocument()), persistent: this.repository.persistent, unlockAll: this.repository.getUnlockAll() } }
   factory = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'factory' }) }
+  openBolt = () => { this.prediction?.dispose(); this.game?.dispose(); this.bolt = new BoltController(this.repository); this.update({ page: 'bolt' }) }
   admin = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'admin' }) }
   get reviews() { return summarizeHistory(this.repository.getHistory(), this.progress, stages).puzzles }
   setReview = (id: string, selected: boolean) => {
@@ -90,7 +93,7 @@ export class AppController extends Observable<Screen> {
   start = () => this.openStage(0)
   continue = () => { if (this.continueIndex !== undefined) this.openStage(this.continueIndex) }
   list = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'list' }) }
-  home = () => { this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'home' }) }
+  home = () => { this.bolt?.dispose(); this.prediction?.dispose(); this.game?.dispose(); this.update({ page: 'home' }) }
   nextUnit = () => {
     if (this.state.page !== 'play') return
     const target = nextUnit(stages[this.state.index].id)

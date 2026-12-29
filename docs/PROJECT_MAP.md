@@ -45,6 +45,7 @@ E2E는 Chromium과 로컬 포트 실행 권한이 필요합니다. 실행 못 �
 | `main.tsx` | 브라우저 storage 주입, ?lang 선택, React mount |
 | `model/ProgressRepository.test.ts` | 손상·버전·검증·예외·복사·최고 별·저장·잠금 |
 | `model/ProgressRepository.ts` | 주입 storage의 진행 v3·학습 이력 v1 저장, v1·v2 이행(원본 보존)·검증·복사·메모리 대체와 잠금 계산 |
+| `src/model/bolt.ts`, `src/controller/BoltController.ts`, `src/view/pages/BoltPage.tsx`·`.css` | BOLT1 로봇 볼트 길찾기: 10단계·절대 방향 실행기·코드 보기·기록 검증, 편집·재생, 화면 — 퍼즐 실행기와 분리 |
 | `src/model/factory/` | T84-7 규칙 분류 공장 타입·프로그램 검증(30블록)·실행기·단원 개방(`unlocks.ts`) — 퍼즐 실행기와 분리 |
 | `src/model/history.ts`, `historySummary.ts` | T84 학습 이력 이벤트 타입·봉투·검증, 보존 정리·집계(`summarizeHistory`) — 저장은 ProgressRepository만 |
 | `model/editor.test.ts` | ID 경로·중첩 탐색·새 블록 생성 |
@@ -183,6 +184,7 @@ T12에서 새로 참고한 API 공식 문서(Context7 도구 없음):
 | `fix.e2e.ts` | T15 실패 지점 고치기, T22 닫은 뒤 바로 편집 |
 | `hint.e2e.ts` | T16 2단계 힌트, 모든 힌트가 정답 순서를 말하지 않음 |
 | `home-worlds.e2e.ts` | T100 홈 월드 카드 바로 시작·잠긴 월드는 목록·마우스 오버 흔들림, 교사·보호자 화면 전체 개방(공장 코드 포함) |
+| `bolt.e2e.ts` | BOLT1 볼트 길찾기: 부딪힌 블록 고치기, 반복 안·밖, 코드, 3크기 배치·대비, 퍼즐 기록과 분리 |
 | `factory.e2e.ts` | T84-7 규칙 분류 공장: 1단원 전 잠금, 스택 맨 위, 빈 벨트 오류, 3크기 44px·대비 |
 | (src) `view/components/MousePointerSensor.ts`·`dragPreview.ts` | T95 끌어 놓기: 놓은 뒤 클릭 차단 해제 센서, 터치 미리보기 위치 계산 |
 | (src) `view/components/QuickTouchSensor.ts` | T98 터치 끌기: 누르고 기다리지 않고 바로 시작, 블록에서 시작한 제스처는 스크롤 안 함, 놓은 뒤 클릭 차단은 새 터치에서 해제 |

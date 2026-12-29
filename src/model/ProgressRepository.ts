@@ -1,5 +1,6 @@
 import { validInput as validFactoryInput } from './factory/program'
 import type { RunInput as FactoryInput } from './factory/types'
+import { emptyBoltRecord, parseBoltRecord, type BoltRecord } from './bolt'
 import { stageChallenges, evaluateChallenge } from './challenges'
 import type { ChallengeState } from './challenges'
 import { emptyHistory, validHistoryEvent, validDate } from './history'
@@ -29,6 +30,7 @@ const newIdentity = () => `local-${Date.now().toString(36)}-${(++identitySequenc
 export type ProgressV2 = { version: 2; stages: Record<string, Omit<StageProgress, 'lastProgram'> & { lastProgram: ProgramDocument }> }
 export const demoIds = ['add-run', 'rotation', 'repeat', 'condition', 'else', 'while', 'function', 'variable', 'logic', 'parameter', 'return', 'event', 'list', 'search']
 export const settingsKey = 'lealnspire.settings'
+export const boltKey = 'lealnspire.bolt.v1'
 const empty = (): Progress => ({ version: 1, stages: {} })
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -190,6 +192,13 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
     if (record(settings) && settings.version === 2 && settings.unlockAll === true) unlockAll = true
     if (record(settings) && (settings.version === 1 || settings.version === 2) && ('lang' in settings || 'seenDemos' in settings)) persistSettings()
   } catch { /* Invalid or unavailable settings use the default language. */ }
+  // 볼트 길찾기 기록은 퍼즐 진행과 따로 둔다. 더 새 버전이 저장한 기록은 덮어쓰지 않는다.
+  let bolt = emptyBoltRecord(), boltWritable = true
+  try {
+    const raw: unknown = JSON.parse(storage?.getItem(boltKey) ?? 'null')
+    bolt = parseBoltRecord(raw)
+    boltWritable = !(record(raw) && typeof raw.version === 'number' && raw.version > 1)
+  } catch { /* An invalid bolt record starts empty. */ }
   function persistSettings() {
     try {
       const raw = JSON.stringify({ version: 2, ...(language ? { lang: language } : {}), seenDemos, ...(unlockAll ? { unlockAll: true } : {}) })
@@ -357,6 +366,12 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
         return true
       } catch { return false }
     },
+    getBolt: () => clone(bolt),
+    saveBolt(record: BoltRecord) {
+      bolt = parseBoltRecord(clone(record))
+      try { if (boltWritable) storage?.setItem(boltKey, JSON.stringify(bolt)) }
+      catch { /* The bolt record remains available for this session. */ }
+    },
     getSeenDemos: () => [...seenDemos],
     markDemoSeen(id: string) { if (!demoIds.includes(id)) return; seenDemos = [...new Set([...seenDemos, id])]; persistSettings() },
     resetDemos() { seenDemos = []; persistSettings() },
@@ -372,13 +387,14 @@ function makeStore(storage?: ProgressStorage, options: HistoryOptions = {}) {
       if (deletionStorage) {
         if (!deletionStorage.removeItem) return false
         let removed = true
-        for (const key of [progressKey, progressV2Key, progressV3Key, progressV4Key, legacyHistoryKey, historyV2Key, historyKey, projectsKey]) {
+        for (const key of [progressKey, progressV2Key, progressV3Key, progressV4Key, legacyHistoryKey, historyV2Key, historyKey, projectsKey, boltKey]) {
           try { deletionStorage.removeItem(key) }
           catch { removed = false }
         }
         if (!removed) return false
       }
       projects = { version: 1, projects: [] }; projectsBytes = 0; projectsWritable = true
+      bolt = emptyBoltRecord(); boltWritable = true
       progress = empty()
       history = emptyHistory(); historyBytes = 0; historyDirty = false; learnerId = createId(); historyStartedAt = now(); pastDetailsUnavailable = false
       progressWritable = true; historyWritable = true; preservedBytes = 0; identityPersisted = false; progressBytes = 0; recovered = false
@@ -435,6 +451,8 @@ export class ProgressRepository {
   getProjects = () => this.store.getProjects()
   saveProject = (id: string | undefined, name: string, input: FactoryInput, replaceSnapshotId?: string) => this.store.saveProject(id, name, input, replaceSnapshotId)
   deleteProject = (id: string) => this.store.deleteProject(id)
+  getBolt = () => this.store.getBolt()
+  saveBolt = (record: BoltRecord) => this.store.saveBolt(record)
   getSeenDemos = () => this.store.getSeenDemos()
   markDemoSeen = (id: string) => this.store.markDemoSeen(id)
   resetDemos = () => this.store.resetDemos()
